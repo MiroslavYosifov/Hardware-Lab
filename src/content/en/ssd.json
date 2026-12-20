@@ -1,0 +1,307 @@
+{
+  "course": {
+    "topic": "Flash memory and storage",
+    "terms": [
+      [
+        null,
+        "M.2 describes the form factor and the connector, PCIe carries the data, and NVMe defines the commands and queues. There are also M.2 drives that use SATA."
+      ],
+      [
+        "NAND · page · block",
+        "In the model, a page is the unit of programming. A block contains many pages and is erased all at once."
+      ],
+      [
+        null,
+        "The controller maps the logical addresses that the operating system sees to physical locations in NAND."
+      ],
+      [
+        null,
+        "IOPS is the number of operations completed per second. Queue depth is the number of operations submitted but not yet completed."
+      ],
+      [
+        null,
+        "How many bytes the memory physically wrote for each byte the host asked to write."
+      ],
+      [
+        "TBW · endurance",
+        "The number of terabytes written by the host that is specified for a model under stated conditions. It is not a timer for the exact moment of failure."
+      ]
+    ],
+    "refs": [
+      null,
+      null,
+      [
+        "SPDK · NVMe queues and commands"
+      ]
+    ],
+    "final": [
+      "Slow photo import",
+      "The first 8 GB are written quickly, then the speed drops. After a pause it is high again. How would you tell a full cache from a temperature limit?",
+      "With the same amount of data, the same free space and the same input, track the GB written, the current MB/s and the temperature over time. Compare several runs with different cooling. A repeatable drop at about the same amount points to the cache. If the moment follows the temperature, check the thermal limits. Both causes can act at the same time."
+    ]
+  },
+  "strings": {
+    "nvme_ssd_s_konektor": "An NVMe SSD with a connector, controller, buffer and NAND chips"
+  },
+  "lessons": {
+    "reading-from-ssd": {
+      "name": "Reading from an SSD",
+      "title": "How does the SSD find the file?",
+      "lead": "You open a local texture for a game. We assume the data is not in RAM yet. Follow one read from the operating system's request to the finished buffer.",
+      "phases": [
+        {
+          "label": "Request",
+          "title": "1 · A read command",
+          "text": "The file system finds the file's logical blocks. The driver places a command in an NVMe queue in RAM and notifies the controller over PCIe."
+        },
+        {
+          "label": "Address",
+          "title": "2 · The logical address becomes physical",
+          "text": "The controller looks up the FTL table. For example, logical page 7 may currently sit in chip 0, block 21, page 12. On the next write the location can change."
+        },
+        {
+          "title": "3 · Reading the cells",
+          "text": "The NAND chip measures the state of the cells by comparing them with thresholds. The page lands in an internal buffer. Several independent channels can serve different requests at the same time."
+        },
+        {
+          "label": "Check",
+          "title": "4 · Error correction",
+          "text": "On a read, the controller uses the error-correcting information (ECC) added during the write. If needed, it can repeat the measurement with different thresholds."
+        },
+        {
+          "title": "5 · The result arrives",
+          "text": "Using DMA, the controller transfers the data into RAM and records the completion in an NVMe queue. The driver learns about it through an interrupt or by polling."
+        }
+      ],
+      "why": {
+        "title": "Why does the request carry an address?",
+        "body": "The SSD receives addresses and sizes. File and directory names are managed by the file system. One file may need several reads."
+      },
+      "try": "Choose “Address”, then “NAND”. Which layer lets the drive move the physical data without the file's name changing?",
+      "extra": {
+        "title": "What happens on a second read?",
+        "body": [
+          "If the pages needed are still in the operating system's file cache, the read can finish without a request to the SSD. A browser has other levels of caching too.",
+          "With <code>await readFile(path)</code> in Node.js, the promise lets the code wait asynchronously. The API itself does not say whether the source is RAM or NAND. The diagram is logical. ECC and the FTL can be in one controller. The I/O part stands for the handling of input and output data."
+        ]
+      },
+      "quiz": {
+        "question": "Who usually knows that the blocks being read belong to sprite.png?",
+        "options": [
+          "The file system",
+          "The NAND cells themselves",
+          "The PCIe controller"
+        ],
+        "feedback": [
+          "The file's name and location are part of how the file system is organized.",
+          "The cells hold encoded bits.",
+          "PCIe is a link that carries commands and data."
+        ]
+      },
+      "sources": [
+        { "label": "OSTEP · Flash-based SSDs", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" },
+        { "label": "Wikipedia · NVM Express", "url": "https://en.wikipedia.org/wiki/NVM_Express" },
+        { "label": "Wikipedia · Flash memory controller", "url": "https://en.wikipedia.org/wiki/Flash_memory_controller" }
+      ]
+    },
+    "bits-per-cell": {
+      "name": "Bits per cell",
+      "title": "How many bits fit in one cell?",
+      "lead": "In NAND, a write changes the threshold voltage of a transistor. Choose a number of bits and see how many different regions the controller has to tell apart.",
+      "why": {
+        "title": "More bits, less margin",
+        "body": "b bits need 2ᵇ distinguishable states. Over the same range, QLC tells apart 16 levels, while SLC needs only two. Higher density usually requires more precise programming."
+      },
+      "try": "Set the shift to +5% and switch between TLC and QLC. With which type does the upper dot leave the region that was written?",
+      "extra": {
+        "title": "What does the scale simplify?",
+        "body": [
+          "Here the regions are equal, and the measurement starts at the center. In real NAND the distributions depend on wear, temperature and time. The values are not a chip specification.",
+          "Here MLC means 2 bits per cell. The indices show the order of the levels, and the manufacturer decides how they are encoded as bits."
+        ]
+      },
+      "quiz": {
+        "question": "How many states have to be told apart with 3 bits per cell?",
+        "feedback": [
+          "Each bit has two possibilities, so the number of combinations grows exponentially.",
+          "2 × 2 × 2 gives eight different combinations.",
+          "You have to multiply the three pairs of possibilities, not add them."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Multi-level cell", "url": "https://en.wikipedia.org/wiki/Multi-level_cell" },
+        { "label": "Kingston · Flash Memory Guide", "url": "https://media.kingston.com/pdfs/MKF-283.3-Flash-Memory-Guide_EN.pdf" }
+      ],
+      "strings": {
+        "izhodno_nivo": "Written level ",
+        "otcheteno_nivo": ", read level ",
+        "kletka": "Cell",
+        "zapisano_nivo_otdolu": "Written level (bottom)",
+        "greshno_razcheteno_nivo": "Misread level",
+        "chislata_sa_indeksi_na": "The numbers are the indices of the regions. The upper dot shows the measurement.",
+        "otklonenie_ot_tsentara_na": "Shift from the center of the written level",
+        "ot_skalata": "% of the scale",
+        "bitove": "Bits",
+        "niva": "Levels",
+        "do_granitsata": "To the boundary*",
+        "izmervaneto_e_v_pravilnata": "The measurement is in the right region",
+        "sasedno_nivo": "Neighboring level",
+        "otklonenieto_zasega_e": "So far the shift is acceptable.",
+        "kodat_za_korektsiya_mozhe_da": "The error-correcting code can recover the data, within its limits.",
+        "zapisano_e_nivo_procheteno_e": "Level {i} was written and level {j} was read. {p0} *The margin shown is from the center to the boundary, before any shift."
+      }
+    },
+    "write-erase": {
+      "name": "Write and erase",
+      "title": "Why does one write lead to more writes?",
+      "lead": "Two blocks have four pages each. Change A and B, then free the old block. See what happens to the rest of the valid data.",
+      "why": {
+        "title": "Page and block",
+        "body": "In this model a write programs an empty page. An erase covers a whole block. The extra writes made when valid pages are moved are called <b>write amplification</b>."
+      },
+      "try": "Go to “Erase” and switch to “TRIM for C”. How many physical writes did the hint save? Why did C not become free right away?",
+      "extra": {
+        "title": "Wear and free space",
+        "body": [
+          "The controller spreads the wear across the blocks (wear leveling). Spare space gives more freedom in choosing a free page. Real garbage collection can run in parallel with the main work.",
+          "TRIM says that certain logical data is no longer needed. By itself it does not guarantee an immediate physical erase. Here we do not count writes of metadata."
+        ]
+      },
+      "quiz": {
+        "question": "The host has written 2 pages, and the controller has copied one more. What is the WAF?",
+        "feedback": [
+          "That is the ratio of the extra writes alone to the requested ones.",
+          "Three is the number of physical writes. Divide it by the two requested.",
+          "Three pages in NAND in total for two from the host give 3 / 2 = 1.5."
+        ]
+      },
+      "sources": [
+        { "label": "OSTEP · Flash-based SSDs", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" },
+        { "label": "Wikipedia · Write amplification", "url": "https://en.wikipedia.org/wiki/Write_amplification" }
+      ],
+      "strings": {
+        "palen_blok": "Full block",
+        "a_b_c_i_d_sa_validni": "A, B, C and D are valid. The counters start here. The second block is erased and can be programmed.",
+        "nova_versiya_na_a": "A new version of A",
+        "ftl_zapisva_a_na_svobodno": "The FTL writes A′ to a free place and updates the mapping. The old A physically stays in the first block.",
+        "nova_versiya_na_b": "A new version of B",
+        "starata_b_veche_e_nevalidna": "The old B is now invalid. An invalid page is not free until its block is erased.",
+        "trim_za_c": "TRIM for C",
+        "operatsionnata_sistema": "The operating system reports that C is no longer needed. The controller will not copy it.",
+        "c_ostava_nuzhna": "C is still needed",
+        "bez_podskazka_za": "Without a hint that C can be released, the controller has to keep C and D.",
+        "sabirane_na_validnite": "Collecting the valid pages",
+        "samo_d": "only D",
+        "c_i_d": "C and D",
+        "kontrolerat_kopira_i": "The controller copies {p0} and updates the addresses. Extra page writes by the controller: {move}.",
+        "iztrivane_na_blok_0": "Erasing block 0",
+        "edna_operatsiya_po_iztrivane": "One erase operation freed four pages. The WAF counts the pages programmed, not the erase itself.",
+        "zapazi_c": "Keep C",
+        "sadba_na_c": "Fate of C",
+        "waf_nand_host": "WAF = NAND / host",
+        "blok_0": "Block 0",
+        "blok_1": "Block 1",
+        "validna": "Valid",
+        "nevalidna": "Invalid",
+        "svobodna": "Free",
+        "start": "Start",
+        "kopie": "Copy",
+        "iztriy": "Erase",
+        "ot_hosta": "From the host · pages",
+        "v_nand": "In NAND · pages"
+      }
+    },
+    "iops-queues": {
+      "name": "IOPS and queues",
+      "title": "Small requests, big difference",
+      "lead": "Compare 4 KiB reads with large sequential chunks. Change the number of requests in flight at once (QD) without changing the link.",
+      "why": {
+        "title": "How much work is in one operation?",
+        "body": "Throughput in B/s is IOPS × bytes per request. With a steadily full queue, the average time per request is QD / IOPS. A single number for peak speed does not describe every workload."
+      },
+      "try": "Choose 64 KiB and 100 µs. Find the first QD value at which you reach 3500 MB/s. Double it and compare the time per request.",
+      "extra": {
+        "title": "Limits of the model, and asynchronous code",
+        "body": [
+          "We use the smaller of two limits in B/s: QD × size / base time, and the transfer ceiling. We assume enough channels and a continuous stream. In reality there are also limits on the number of operations, queues in the OS and contention.",
+          "For independent reads in Node.js, a bounded pool can keep several tasks running at once. If each read depends on the content of the previous one, the algorithm limits the parallelism. The number of Promise objects is not a direct measure of NVMe QD."
+        ]
+      },
+      "quiz": {
+        "question": "What throughput in decimal MB/s do 100,000 operations/s of 4096 B give?",
+        "feedback": [
+          "We get 409,600,000 B/s, that is 409.6 MB/s.",
+          "Each operation transfers 4096 bytes, not 1000.",
+          "That would need a million such operations per second."
+        ]
+      },
+      "sources": [
+        { "label": "SPDK · NVMe queues and commands", "url": "https://spdk.io/doc/nvme_spec.html" },
+        { "label": "Wikipedia · IOPS", "url": "https://en.wikipedia.org/wiki/IOPS" }
+      ],
+      "strings": {
+        "razmer_na_zayavka": "Request size",
+        "zayavki_v_polet_qd": "Requests in flight · QD",
+        "bazovo_vreme_za_operatsiya": "Base time per operation",
+        "nezavarsheni_zayavki": "Pending requests",
+        "prenos_tavan_3500_mb_s": "Throughput · ceiling 3500 MB/s",
+        "operatsii_s": "Operations / s",
+        "sredno_vreme": "Average time",
+        "izpolzvane": "Utilization",
+        "vrazkata_e_nasitena": "The link is saturated",
+        "ima_myasto_za_paralelizam": "There is room for parallelism",
+        "dopalnitelnite_zayavki": "The extra requests wait. The speed stays the same, but the average time to complete grows.",
+        "pri_dostatachno_nezavisimi": "With enough independent operations, more requests in flight hide part of the waiting. A single dependent chain cannot do that."
+      }
+    },
+    "sustained-write": {
+      "name": "Sustained write",
+      "title": "Why does writing suddenly slow down?",
+      "lead": "You are copying an archive. At first the controller uses a fast zone in one-bit-per-cell mode. Once that zone is full, writing continues at a lower speed.",
+      "why": {
+        "title": "Compare the time for the whole file",
+        "body": "The average speed is the total size divided by the total time. In the slower phase, each gigabyte takes longer."
+      },
+      "try": "Set a target under 30 s for 40 GB at 600 MB/s after the cache. What is the smallest fast zone, in GB, that you need? Check with the slider.",
+      "extra": {
+        "title": "How to read a benchmark result",
+        "body": [
+          "The model has two phases and uses decimal units. Nothing frees the cache in the background during the write. In a real drive the free fast zone often depends on how full the drive is and on earlier writes.",
+          "The operating system's cache is a separate layer. If you measure an application, say whether you track when the system call returns or when the data is confirmed as durably written."
+        ]
+      },
+      "quiz": {
+        "question": "For 40 GB at 3000 and 600 MB/s, what is the smallest whole amount of free cache that gives a time under 30 s?",
+        "feedback": [
+          "27 / 3 + 13 / 0.6 is about 30.67 s.",
+          "28 / 3 + 12 / 0.6 is about 29.33 s. With 27 GB you are over the target.",
+          "29 GB is enough, but 28 GB also gives a time under 30 s."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Write amplification", "url": "https://en.wikipedia.org/wiki/Write_amplification" },
+        { "label": "Wikipedia · Multi-level cell", "url": "https://en.wikipedia.org/wiki/Multi-level_cell" }
+      ],
+      "strings": {
+        "skorost_v_barzata_zona_3000": "Speed in the fast zone · 3000 MB/s",
+        "arhiv": "Archive",
+        "svoboden_barz_kesh": "Free fast cache",
+        "sled_kesha": "After the cache",
+        "barza_zona": "Fast zone",
+        "sled_zapalvane": "After filling",
+        "dyal_ot_dannite": "Share of the data",
+        "dyal_ot_vremeto": "Share of the time",
+        "obshto": "Total",
+        "sredno": "Average",
+        "v_bavnata_faza": "In the slow phase",
+        "pikat_ne_se_zapazva": "The peak does not last",
+        "arhivat_se_pobira_v_kesha": "The archive fits in the cache",
+        "ostanalite": "The remaining ",
+        "gb_opredelyat_oshte": " GB take another ",
+        "s_ot_vremeto": " s.",
+        "tseliyat_zapis_zavarshva_v": "The whole write finishes in the first phase.",
+        "ot_obshto_gb_v_barzata_zona": "Of the {gb} GB in total, {a} GB go to the fast zone. {p0}"
+      }
+    }
+  }
+}

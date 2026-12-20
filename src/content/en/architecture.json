@@ -1,0 +1,360 @@
+{
+  "sources": [
+    { "label": "Linux · DMA", "url": "https://docs.kernel.org/core-api/dma-api.html" },
+    { "label": "UEFI · Specifications", "url": "https://uefi.org/specifications" },
+    { "label": "MIT · Computer architecture", "url": "https://computationstructures.org/" }
+  ],
+  "lessons": {
+    "motherboard": {
+      "name": "Motherboard",
+      "title": "Which devices share one path?",
+      "core": "A processor has a limited number of direct PCIe lanes. Some devices connect straight to them, while the rest go through the chipset, an extra controller on the board with a single shared link to the processor (the uplink). Everything behind the chipset shares that link, so two fast devices there can slow each other down.",
+      "assume": "The chipset's link to the CPU carries 4 GB/s, and the separate SSD port has its own 4 GB/s. The network controller always goes through the chipset and has priority on the shared link. Both streams go to RAM, and memory can take their sum.",
+      "terms": [
+        { "name": "Chipset", "def": "A controller that connects extra ports and devices to the processor.", "example": "Two fast slots may use one shared link to the CPU." },
+        { "name": "Uplink", "def": "The link from an intermediate controller to the host.", "example": "Two streams of 3 GB/s compete for a 4 GB/s uplink." }
+      ],
+      "inputs": [
+        { "label": "SSD", "options": ["Through the chipset", "Direct to CPU"] },
+        { "label": "Network", "options": ["1 GB/s", "3 GB/s"] },
+        { "label": "SSD request", "options": ["2 GB/s", "4 GB/s"] }
+      ],
+      "fields": ["Needed through chipset", "Free for SSD", "SSD · GB/s"],
+      "target": "Move a total of 7 GB/s into RAM with 3 GB/s of network traffic.",
+      "hint": "The chipset cannot carry both streams at that speed.",
+      "trade": { "a": "Total transfer · GB/s", "b": "Direct CPU lanes for SSD", "text": "A direct port frees the shared link, but uses the processor's limited lanes. The real topology depends on the specific board." },
+      "takeaways": [
+        "Devices behind the chipset share one link to the processor, and their total traffic cannot exceed it.",
+        "An SSD connected directly to the CPU does not compete with the network and USB for the shared link.",
+        "The processor's direct lanes are limited, so the board decides which slots get them."
+      ],
+      "where": "A motherboard manual usually lists which M.2 and PCIe slots are wired to the processor and which to the chipset. A fast SSD in a slot behind the chipset can slow down during heavy network or USB traffic at the same time.",
+      "quiz": {
+        "question": "The SSD is behind the chipset, the network uses 3 GB/s, and the SSD asks for 4 GB/s. How much does the SSD get?",
+        "options": [
+          "4 GB/s, as much as it asks for",
+          "1 GB/s, because the network already takes 3 of the shared 4 GB/s",
+          "2 GB/s, because the link is split equally"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The SSD is behind the chipset and shares the 4 GB/s link with the network.",
+          "Yes. The network has priority and takes 3 GB/s, so 1 GB/s is left for the SSD.",
+          "No. In the model the network has priority, not an equal share."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Chipset", "url": "https://en.wikipedia.org/wiki/Chipset" },
+        { "label": "Wikipedia · PCI Express", "url": "https://en.wikipedia.org/wiki/PCI_Express" }
+      ],
+      "strings": {
+        "chipset": "Chipset",
+        "tarsene_po_vrazkata_na": "Demand on the chipset link",
+        "vhod": "Input",
+        "i_dvata_potoka_sa_kam_ram": "Both streams go to RAM. We assume memory can take their sum.",
+        "mrezha": "Network",
+        "mrezhoviyat_kontroler_polzva": "The network controller uses {net} GB/s with priority on the shared link.",
+        "marshrut": "Route",
+        "otdelniyat_port_za_ssd_ima": "The separate SSD port has its own 4 GB/s.",
+        "ostanalata_chast_ot_vrazkata": "The rest of the link is available to the SSD.",
+        "dostavka": "Delivery",
+        "dostavkata_ot_ssd_e_po": "The SSD delivers the smaller of the requested {disk} and the available {rem} GB/s."
+      }
+    },
+    "pcie-lanes": {
+      "name": "PCIe lanes",
+      "title": "How do you split eight lanes?",
+      "core": "PCI Express (PCIe) connects devices with serial lanes. A link uses 1, 2, 4, 8 or 16 lanes, and its bandwidth grows with their number. The platform can split a group of lanes into several narrower ports (bifurcation), but a port's negotiated width is not handed over to its neighbor on the fly.",
+      "assume": "There are eight lanes and three allowed splits: ×8 for the GPU, ×4 + ×4, or ×2 for the GPU and ×4 for the SSD with two lanes free. Each lane carries 1 GB/s of useful data in one direction, after overhead. Both ports work at the same time.",
+      "terms": [
+        { "name": "Lane", "def": "An independent two-way path for serial data.", "example": "At the same generation, ×4 has four times the capacity of ×1, before other limits." },
+        { "name": "Bifurcation", "def": "Splitting a group of lanes into separate ports, where the configuration is supported.", "example": "A ×8 port can serve two ×4 ports if the platform allows it." }
+      ],
+      "inputs": [
+        { "label": "Split GPU / SSD", "options": ["8 / 0", "4 / 4", "2 / 4 + 2 free"] },
+        { "label": "GPU demand", "options": ["3 GB/s", "7 GB/s"] },
+        { "label": "SSD", "options": ["1 GB/s", "4 GB/s"] }
+      ],
+      "fields": ["GPU · GB/s", "SSD · GB/s", "Total · GB/s"],
+      "target": "With the GPU asking for 7 GB/s, give each device at least 4 GB/s.",
+      "hint": "You are looking for balanced ports. The SSD needs enough work.",
+      "trade": { "a": "GPU · GB/s", "b": "SSD · GB/s", "text": "A wide port gives one device the maximum, while splitting guarantees a share to both." },
+      "takeaways": [
+        "The bandwidth of a PCIe port is the number of lanes times the speed of one lane.",
+        "Unused bandwidth on one port does not help another port.",
+        "Splitting the lanes is a trade-off: less for the fastest device, but room to work for the second."
+      ],
+      "where": "When you add a second NVMe drive, some boards drop the graphics card slot from ×16 to ×8. For most games the difference is small, because a graphics card rarely saturates ×8, but it is good to know where it comes from.",
+      "quiz": {
+        "question": "The GPU asks for 7 GB/s and the SSD for 1 GB/s, with a 4 / 4 split. Can the GPU use the lanes the SSD is not using?",
+        "options": [
+          "Yes, the bandwidth is redistributed automatically",
+          "No, the GPU stays at 4 GB/s on its ×4 port",
+          "Yes, but only if the SSD is switched off"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Each port's width is negotiated separately, and free bandwidth in one does not move to the other.",
+          "Yes. The GPU is limited by its four lanes, and the spare capacity of the SSD port goes unused.",
+          "No. Even without the SSD its port stays separate. More lanes need a different split, such as 8 / 0."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · PCI Express", "url": "https://en.wikipedia.org/wiki/PCI_Express" }
+      ],
+      "strings": {
+        "pcie_8_linii": "PCIe · 8 lanes",
+        "1_gb_s_na_liniya": "1 GB/s per lane",
+        "aktivna_gpu": "Active GPU",
+        "aktivna_ssd": "Active SSD",
+        "neizpolzvana": "Unused",
+        "resurs": "Resource",
+        "imame_osem_linii_v_uchebna": "We have eight lanes in a simplified port matrix. The GPU and the SSD read towards the host.",
+        "gpu_poluchava_no_iska_samo": "The GPU gets ×{g}, but asks for only {p0} GB/s. For the ports we use the allowed widths ×2, ×4 or ×8.",
+        "dve_linii_ostavat_za_drug": "Two lanes remain for another ×2 port.",
+        "vsichki_linii_sa": "All lanes are assigned.",
+        "ssd_izpolzva_4": "The SSD uses ×4. {p0}",
+        "nyama_aktiven_vtori_port": "There is no active second port, so this SSD does not take part.",
+        "sbor": "Total",
+        "nezaetata_lenta_v_edin": "Unused bandwidth in one negotiated port does not move to the other automatically."
+      }
+    },
+    "dma-interrupts": {
+      "name": "DMA and interrupts",
+      "title": "Does the processor have to watch every chunk?",
+      "core": "There are two separate questions here: who moves the data, and how the processor learns that it is ready. With programmed I/O the processor copies the data itself, while with DMA (direct memory access) the device writes it straight into a prepared buffer in RAM. To learn that the operation has finished, the processor can check regularly (polling) or wait for an interrupt (IRQ) raised by the device.",
+      "assume": "The data becomes ready after 9 µs or 17 µs. Copying by the processor costs another 6 µs of CPU time, and setting up DMA costs 1 µs. Every check costs 0.2 µs of CPU time. With an interrupt the processor learns about completion 2 µs later and spends 1 µs handling it. We do not model an extra copy to the application.",
+      "terms": [
+        { "name": "DMA (direct memory access)", "def": "A device accessing a prepared area of memory directly.", "example": "An SSD controller writes data into RAM after the driver has described the buffer." },
+        { "name": "Polling", "def": "Checking again and again for a ready result.", "example": "With checks at 4, 8 and 12 µs, completion at 9 µs is seen at 12 µs." },
+        { "name": "IRQ (interrupt request)", "def": "An interrupt signal that can make the processor run a handler.", "example": "A device tells the processor that an operation has finished." }
+      ],
+      "inputs": [
+        { "label": "Transfer", "options": ["CPU", "DMA"] },
+        { "label": "Notification", "options": ["Poll every 1 µs", "Every 4 µs", "IRQ + 2 µs"] },
+        { "label": "Ready at", "options": ["9 µs", "17 µs"] }
+      ],
+      "fields": ["Copying · µs CPU", "Waiting · µs", "Finish · µs"],
+      "target": "With the data ready at 9 µs, finish by 11 µs and use at most 2 µs of CPU time.",
+      "hint": "Frequent checks win time, but each one adds cost.",
+      "trade": { "a": "CPU time · µs", "b": "Total time · µs", "text": "Frequent watching reduces latency, but keeps the processor busy. DMA and interrupts can be combined, because they solve different problems." },
+      "takeaways": [
+        "DMA frees the processor from copying: the device writes straight into memory.",
+        "Frequent polling notices completion quickly, but every check costs CPU time.",
+        "An interrupt wastes no time on checks, but adds latency for its handling."
+      ],
+      "where": "Network cards and NVMe drives use DMA and interrupts. Under very heavy traffic Linux temporarily switches to polling (NAPI), because an interrupt for every packet would overload the processor.",
+      "quiz": {
+        "question": "Transfer by DMA, the data is ready at 9 µs, and polling happens every 4 µs. When does the processor notice completion?",
+        "options": [
+          "At 9 µs, as soon as the data is ready",
+          "At 12 µs, at the next check",
+          "At 11 µs, because DMA always adds 2 µs"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The processor learns about completion only when it checks.",
+          "Yes. The checks are at 4, 8 and 12 µs, and the first one after the data is ready is at 12 µs.",
+          "No. The 2 µs delay applies to an interrupt, but here the processor checks by itself."
+        ]
+      },
+      "sources": [
+        { "label": "Linux · DMA API", "url": "https://docs.kernel.org/core-api/dma-api.html" },
+        { "label": "Linux · NAPI", "url": "https://docs.kernel.org/networking/napi.html" },
+        { "label": "Wikipedia · Direct memory access (DMA)", "url": "https://en.wikipedia.org/wiki/Direct_memory_access" }
+      ],
+      "strings": {
+        "bufer": "Buffer",
+        "gotovnost": "Ready · ",
+        "vreme_do_zavarshvane": "Time to completion",
+        "zayavka": "Request",
+        "pri_dma_nastroykata_struva_1": "With DMA, the setup costs 1 µs of CPU time and is included in the interval until ready.",
+        "gotovnost_2": "Ready",
+        "v_ram_chrez_dma": "in RAM via DMA",
+        "v_bufer_na_ustroystvoto": "in the device's buffer",
+        "v_t_s_dannite_sa": "At t = {t} µs the data is {p0}.",
+        "signal": "Signal",
+        "cpu_zabelyazva_kraya_v_t_s": "The CPU notices completion at t = {seen} µs. We count 0.2 µs of CPU time per check, or 1 µs of handling within the interrupt delay.",
+        "rezultat": "Result",
+        "drayverat_ima_gotov_bufer_ne": "The driver has a ready buffer. We do not model an extra copy to the application.",
+        "v_tozi_variant_protsesorat": "In this variant the processor copies the data into RAM for another 6 µs."
+      }
+    },
+    "clock-sync": {
+      "name": "Clock and synchronization",
+      "title": "When does the second block notice the signal?",
+      "core": "The blocks in a chip often run on different clock signals. A signal from one clock domain can change very close to an edge of the other and violate the setup time. The receiving flip-flop can then enter metastability: for a short while its output is neither 0 nor 1. A synchronizer made of two flip-flops in a row gives the first one a whole cycle to settle. A short pulse between two edges is not captured at all.",
+      "assume": "The receiving clock has edges at 8, 16 and 24 ns. The pulse starts at 2 or 7 ns and lasts 2 or 12 ns. Sampling is ideal: we do not simulate analogue metastability, only when the signal is visible.",
+      "terms": [
+        { "name": "Metastability", "def": "A temporary uncertain state when a change happens very close to an edge.", "example": "A second flip-flop lowers the chance that the uncertain state reaches the next logic." },
+        { "name": "Setup time", "def": "The interval during which D must be stable before the active edge.", "example": "A last-moment change can violate this condition." }
+      ],
+      "inputs": [
+        { "label": "Start", "options": ["2 ns", "7 ns"] },
+        { "label": "Width", "options": ["2 ns", "12 ns"] },
+        { "label": "Flip-flops", "options": ["1", "2"] }
+      ],
+      "fields": ["Pulse · ns", "Captured", "Visible from"],
+      "target": "Capture a pulse starting at 2 ns with two flip-flops.",
+      "hint": "Lengthen the pulse so that it covers the first edge.",
+      "trade": { "a": "Window for 1–2 samples · ns", "b": "Flip-flops", "text": "The second flip-flop gives time to settle at the cost of one more cycle of delay. Short events need a handshake protocol or a suitable synchronizer." },
+      "takeaways": [
+        "A signal from another clock domain becomes visible only at the next edge of the receiving clock.",
+        "A pulse shorter than the receiving clock period can slip by unnoticed between two edges.",
+        "Two flip-flops reduce the risk of metastability, but add one cycle of delay."
+      ],
+      "where": "A button, a sensor or a signal from another chip arrives with no relation to the processor's clock. That is why every such input goes through a synchronizer, and short events are held in a register until the receiving side acknowledges them.",
+      "quiz": {
+        "question": "The pulse starts at 2 ns and lasts 2 ns, and the edges are at 8, 16 and 24 ns. What does the receiver see?",
+        "options": [
+          "It captures it at the edge at 8 ns",
+          "Nothing, because the pulse ends before the first edge",
+          "It captures it if we add a second flip-flop"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. At 8 ns the signal has already dropped: the pulse is in the interval [2, 4) ns.",
+          "Yes. The pulse is gone before the first edge, and no sample sees it.",
+          "No. The second flip-flop only stabilizes a value that was already captured. It cannot bring back a missed pulse."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Metastability (electronics)", "url": "https://en.wikipedia.org/wiki/Metastability_(electronics)" },
+        { "label": "Wikipedia · Clock domain crossing", "url": "https://en.wikipedia.org/wiki/Clock_domain_crossing" }
+      ],
+      "strings": {
+        "impuls": "Pulse",
+        "takt": "Clock",
+        "izhod": "Output",
+        "iztochnik": "Source",
+        "signalat_e_visok_v_intervala": "The signal is high in the interval [{t}, {p0}) ns.",
+        "proba": "Sample",
+        "priemashtiyat_chasovnik_ima": "The receiving clock has edges at 8, 16 and 24 ns. We assume ideal settling, far from the boundary.",
+        "da": "yes",
+        "ne": "no",
+        "sinhronizatsiya": "Synchronization",
+        "vtoriyat_triger_ulavya": "The second flip-flop captures the output of the first at the next edge.",
+        "s_edin_triger_dannite_sa": "With one flip-flop the data is available right after the first sample. The potential risk is higher.",
+        "mezhdu_frontovete_impulsat_e": "The pulse disappeared between the edges. An extra flip-flop does not bring it back.",
+        "propusnat": "missed"
+      }
+    },
+    "thermals-power": {
+      "name": "Temperature and power",
+      "title": "How long does the boost last?",
+      "core": "Power is energy per second, and almost all the energy a chip uses turns into heat. If the chip produces more heat than the cooling removes, its temperature rises. When it reaches the limit, it lowers its clock speed (throttling) to cut power. That is why a short boost can be much faster than sustained work.",
+      "assume": "The chip starts at 50 °C, and its heat capacity is 4 J/°C: every 4 J the cooling does not remove raise the temperature by 1 °C. The temperature is checked at the end of each second, and at 80 °C power drops to 30 W for the rest of the run. Work is in notional units: at 30, 60, 70 and 100 W the chip does 3, 5, 6 and 8 units per second. Energy for cooling is not counted.",
+      "terms": [
+        { "name": "Throttling", "def": "Lowering the clock speed or power to stay within a limit.", "example": "When it reaches the temperature limit, the model drops to 30 W." },
+        { "name": "Energy", "def": "At constant power, the product of power and time.", "example": "60 W for 2 s is 120 J." }
+      ],
+      "inputs": [
+        { "label": "Mode", "options": ["60 W", "100 W"] },
+        { "label": "Cooling", "options": ["20 W", "50 W"] },
+        { "label": "Power budget", "options": ["70 W", "110 W"] }
+      ],
+      "fields": ["Temperature °C", "Power W", "Work · units"],
+      "target": "Do exactly 30 units of work in 5 s without reaching 80 °C.",
+      "hint": "Look for a mode with 6 units of work per second. At 60, 70 and 100 W the chip does 5, 6 and 8 units of work.",
+      "trade": { "a": "Work · units", "b": "Chip energy · J", "text": "Higher power does more work per second, but brings the chip to its limit sooner. Twice the power does not give twice the work." },
+      "takeaways": [
+        "The temperature rises as long as the heat produced exceeds the heat removed.",
+        "When throttling, power and work per second both drop, so sustained work is slower than a short boost.",
+        "More power gives less than proportionally more work: the energy per unit of work grows."
+      ],
+      "where": "A laptop compiles quickly for the first few seconds and then slows down, because the chip has reached its temperature limit and lowered its clock speed. Thin laptops and phones limit power sooner, because their cooling removes less heat.",
+      "quiz": {
+        "question": "Mode 100 W, budget 110 W, cooling 20 W. How much does the temperature rise in the first second?",
+        "options": [
+          "By 80 °C",
+          "By 20 °C",
+          "By 25 °C"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. 80 J stay in the chip, but they are spread over the heat capacity of 4 J/°C.",
+          "Yes. (100 − 20) / 4 = 20 °C, from 50 °C to 70 °C.",
+          "No. The cooling removes 20 W, so only the difference counts."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Thermal design power", "url": "https://en.wikipedia.org/wiki/Thermal_design_power" },
+        { "label": "Wikipedia · Dynamic frequency scaling", "url": "https://en.wikipedia.org/wiki/Dynamic_frequency_scaling" }
+      ],
+      "strings": {
+        "istoriya_c": "History · °C",
+        "prag_80_c": "Limit 80 °C",
+        "moshtnost": "Power",
+        "nachalo": "Start",
+        "toplinniyat_kapatsitet_e_4_j": "The heat capacity is 4 J/°C. One interval lasts a second. We ignore the other components.",
+        "aktivno_ogranichavane": "Throttling active.",
+        "byudzhetat_ogranichava": "The budget limits the request.",
+        "normalen_rezhim": "Normal mode.",
+        "ot_sledvashtata_stapka": " From the next step we reduce power.",
+        "za_tazi_sekunda_t_4_c": "{p0} For this second ΔT = ({watts} − {remove}) / 4 = {p1} °C.{p2}"
+      }
+    },
+    "boot": {
+      "name": "Booting",
+      "title": "Where does the computer stop when it starts?",
+      "core": "At power-on the processor starts from the board's firmware. Firmware following the UEFI standard checks and initializes the hardware, and the boot manager picks a boot entry. The entry points to a bootloader, which loads the operating system kernel. The kernel initializes the drivers and starts the first user processes.",
+      "assume": "The power supply is stable and RAM works. Full checks are four checks of one second each, and short checks are one. Each attempt to boot from an entry takes 1 s, and if the main entry is broken the manager tries the backup. Loading the kernel and starting user space add 2 s.",
+      "terms": [
+        { "name": "UEFI (Unified Extensible Firmware Interface)", "def": "A standard interface between the firmware and the boot environment.", "example": "A boot entry points to an EFI program on a system partition." },
+        { "name": "Bootloader", "def": "A program that prepares the start of a kernel.", "example": "It can load the kernel and an initial file system image." }
+      ],
+      "inputs": [
+        { "label": "Main disk", "options": ["Broken entry", "Works"] },
+        { "label": "Backup", "options": ["None", "Works"] },
+        { "label": "Startup", "options": ["Full checks", "Short checks"] }
+      ],
+      "fields": ["Attempts", "Time · s", "Result"],
+      "target": "With a broken main entry, boot in no more than 5 s.",
+      "hint": "Enable a backup source and compare the time for the initial checks.",
+      "trade": { "a": "Time to output · s", "b": "Checks", "text": "Fewer checks speed up booting, but give less diagnostic information. Compare times only for successful boots." },
+      "takeaways": [
+        "Booting is a chain: firmware, boot manager, bootloader, kernel. Each link prepares the next.",
+        "A backup entry lets the system boot even when the main one is broken.",
+        "Full checks find more problems, but make booting longer."
+      ],
+      "where": "The “Fast Boot” option in the UEFI settings skips some of the hardware checks. If a computer will not start after an update, the boot selection menu, opened with a key such as F12, lets you choose another entry.",
+      "quiz": {
+        "question": "The main entry is broken and there is no backup. Where does booting stop?",
+        "options": [
+          "In the kernel, which cannot find drivers",
+          "In the firmware, because there is no working boot entry",
+          "In the bootloader"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The kernel is never reached, because no working bootloader loads it.",
+          "Yes. The manager finds no working entry, and control never leaves the firmware.",
+          "No. The broken entry does not lead to a working bootloader."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · UEFI", "url": "https://en.wikipedia.org/wiki/UEFI" },
+        { "label": "Wikipedia · Booting", "url": "https://en.wikipedia.org/wiki/Booting" }
+      ],
+      "strings": {
+        "greshka": "error",
+        "disk_a": "Disk A",
+        "lipsva": "missing",
+        "rezerven": "Backup",
+        "izminalo_vreme": "Elapsed time",
+        "zahranvane": "Power",
+        "sled_stabilizirane_na": "Once the power is stable, the CPU starts running the firmware.",
+        "izpalnyavat_se_uchebni": "{base} simplified checks run, one second each. In both modes we assume working RAM.",
+        "izbor": "Choice",
+        "osnovniyat_zapis_vodi_do": "The main entry leads to a working application.",
+        "parviyat_opit_e_neuspeshen": "The first attempt fails. The manager finds a second working entry.",
+        "nyama_rabotesht_zapis_za": "There is no working boot entry.",
+        "yadro": "Kernel",
+        "zarezhdashtata_programa": "The bootloader hands control to the kernel. We add 2 s for loading and starting user space.",
+        "modelat_spira_vav_farmuera": "The model stops in the firmware. Operating system settings cannot have an effect yet.",
+        "startira": "boots",
+        "spira": "stops"
+      }
+    }
+  }
+}

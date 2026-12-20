@@ -87,7 +87,17 @@
           "ADD тук записва в регистър.",
           "STORE използва регистъра като източник и адрес в паметта като цел."
         ]
-      }
+      },
+      "sources": [
+        {
+          "label": "Cornell CS 3410 · Процесор и път на данните",
+          "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html"
+        },
+        {
+          "label": "Wikipedia · Цикъл на инструкцията (instruction cycle)",
+          "url": "https://en.wikipedia.org/wiki/Instruction_cycle"
+        }
+      ]
     },
     "pipeline": {
       "name": "Конвейер",
@@ -113,6 +123,20 @@
           "Това би било изпълнение без застъпване."
         ]
       },
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        },
+        {
+          "label": "Wikipedia · Класически RISC конвейер (classic RISC pipeline)",
+          "url": "https://en.wikipedia.org/wiki/Classic_RISC_pipeline"
+        },
+        {
+          "label": "Wikipedia · Конфликти в конвейера (hazards)",
+          "url": "https://en.wikipedia.org/wiki/Hazard_(computer_architecture)"
+        }
+      ],
       "strings": {
         "tri_instruktsii_za": "Три инструкции за ",
         "takta_aktiven_takt": " такта. Активен такт ",
@@ -163,6 +187,16 @@
           "Броячът винаги задава една от двете прогнози."
         ]
       },
+      "sources": [
+        {
+          "label": "Wikipedia · Предсказване на преходи (branch predictor)",
+          "url": "https://en.wikipedia.org/wiki/Branch_predictor"
+        },
+        {
+          "label": "Dan Luu · Branch prediction",
+          "url": "https://danluu.com/branch-prediction/"
+        }
+      ],
       "strings": {
         "na_grupi": "На групи",
         "reduvane": "Редуване",
@@ -213,6 +247,16 @@
           "Линия 4 е в група 4 mod 4 = 0 с различен етикет."
         ]
       },
+      "sources": [
+        {
+          "label": "Cornell CS 3410 · Кешове",
+          "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html"
+        },
+        {
+          "label": "Wikipedia · Разполагане в кеша (cache placement policies)",
+          "url": "https://en.wikipedia.org/wiki/Cache_placement_policies"
+        }
+      ],
       "strings": {
         "direkten": "Директен",
         "asotsiativnost": "Асоциативност",
@@ -259,6 +303,20 @@
           "Двете стойности са отделни, но споделят линия."
         ]
       },
+      "sources": [
+        {
+          "label": "Wikipedia · False sharing",
+          "url": "https://en.wikipedia.org/wiki/False_sharing"
+        },
+        {
+          "label": "MDN · Atomics.add",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/add"
+        },
+        {
+          "label": "MDN · SharedArrayBuffer",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer"
+        }
+      ],
       "strings": {
         "sasedni": "Съседни",
         "na_64_b": "На 64 B",

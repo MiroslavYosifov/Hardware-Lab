@@ -1,0 +1,306 @@
+{
+  "course": {
+    "topic": "Main memory and addresses",
+    "terms": [
+      [
+        null,
+        "Memory in which the charge in tiny capacitors encodes the bits. It needs periodic refreshing."
+      ],
+      [
+        "DIMM · channel · rank",
+        "A DIMM is a module. A channel is the path for exchanging data with the controller. A rank is a group of chips that take part in a data transfer together."
+      ],
+      [
+        "Bank · row · column",
+        "A bank holds an array of cells and the circuits for reading them. Activation selects a row, then the controller requests particular columns."
+      ],
+      [
+        null,
+        "DDR transfers data on both edges of the clock signal. MT/s means millions of transfers per second on each data pin."
+      ],
+      [
+        "Timings",
+        "tRCD is the interval between activation and a column access command. CL describes the delay to the first data after READ. tRP is the preparation time before a new activation."
+      ]
+    ],
+    "refs": [
+      [
+        "CMU · DRAM latency and cell charging time"
+      ],
+      [
+        "MDN · Typed arrays, buffers and views"
+      ],
+      [
+        "OSTEP · Beyond physical memory: policies"
+      ]
+    ],
+    "final": [
+      "Why does the tab close on import?",
+      "The file is only 24 MiB. After decompressing it you get 32 images of 2048 × 2048 in RGBA8, and you keep the original buffer. How much memory does the data take? What would you change?",
+      "One image is 16 MiB. Together with the input they take 536 MiB, before any temporary copies or graphics memory. Decode in small groups, release copies you no longer need and measure the peak usage. If in the end you must keep all 32 in RAM, processing in groups will not remove that minimum."
+    ]
+  },
+  "strings": {
+    "modul_dimm_i_kontakti_kam": "A DIMM module and its contacts to the controller",
+    "shema_na_banka_s_aktiven_red": "Diagram of a bank with an active row and a row buffer"
+  },
+  "lessons": {
+    "inside-dram": {
+      "name": "Inside DRAM",
+      "title": "From charge to byte",
+      "lead": "The processor needs data that is not in the caches. See how the memory controller reaches it, and why DRAM has to be refreshed.",
+      "phases": [
+        {
+          "label": "Module",
+          "title": "1 · The controller picks a location",
+          "text": "The physical address is split into channel, rank, bank, row and column. An example DIMM is shown. In a real read, several chips often each supply a different part of the data."
+        },
+        {
+          "label": "Row",
+          "title": "2 · Activating a row",
+          "text": "The ACT command connects a row of cells to the read lines. Sense amplifiers detect the tiny changes in voltage and hold the row they read as a buffer."
+        },
+        {
+          "label": "Column",
+          "title": "3 · Selecting a column",
+          "text": "READ selects part of the active row. The diagram marks one position. A DDR transfer usually returns a run of data called a burst."
+        },
+        {
+          "label": "Charge",
+          "title": "4 · Restoring",
+          "text": "Connecting the cells during activation disturbs their charge. The amplifiers restore it as part of the activation. Separately, periodic refresh makes up for leakage even when nothing is read."
+        },
+        {
+          "label": "Transfer",
+          "title": "5 · The data comes back",
+          "text": "Several transfers arrive over the channel at the controller. For an ordinary cacheable read, the processor can fill a whole cache line, even if the code wants only one byte."
+        }
+      ],
+      "why": {
+        "title": "Why is the content temporary?",
+        "body": "A typical DRAM cell uses one transistor and one capacitor. The charge leaks away gradually. Without power and refresh, the data is not reliably kept."
+      },
+      "try": "Switch between “Row” and “Column”. Which part of the array has already been read if the next address is in the same row?",
+      "extra": {
+        "title": "DRAM and SRAM",
+        "body": [
+          "In static RAM (SRAM), a bit is held by a feedback circuit for as long as there is power. There is no periodic refresh as in DRAM. The cell takes more area and usually allows faster access. That is why SRAM is used for caches.",
+          "The steps separate the functions so they are easier to watch. The physical operations can overlap."
+        ]
+      },
+      "quiz": {
+        "question": "Why is an unused row in DRAM refreshed?",
+        "options": [
+          "To change its address",
+          "Because the charge decreases",
+          "To save it to the SSD"
+        ],
+        "feedback": [
+          "The address stays the same.",
+          "The gradual leakage means the state has to be restored periodically.",
+          "Refresh is an operation inside the memory."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Dynamic random-access memory", "url": "https://en.wikipedia.org/wiki/Dynamic_random-access_memory" },
+        { "label": "Wikipedia · Memory refresh", "url": "https://en.wikipedia.org/wiki/Memory_refresh" },
+        { "label": "Wikipedia · Static random-access memory", "url": "https://en.wikipedia.org/wiki/Static_random-access_memory" }
+      ]
+    },
+    "rows-banks": {
+      "name": "Rows and banks",
+      "title": "When is the next read faster?",
+      "lead": "Eight reads look for two different rows. Change the order of the requests or spread the data across two banks. Each bank keeps its own active row.",
+      "why": {
+        "title": "The order of access matters",
+        "body": "On a hit in the active row, the precharge and the activation are skipped. More banks allow more rows to stay open at the same time."
+      },
+      "try": "Skip to the end with “Alternating”. Compare the total time with “Grouped” and “Two banks”. Both have six hits. Which extra operation explains the 10 ns difference?",
+      "extra": {
+        "title": "Why is the model simplified?",
+        "body": [
+          "Each colored phase takes 10 ns, by assumption. We count up to the first data, serve the requests one after another and leave out the extra constraints between commands. A real controller can reorder independent requests and overlap the work of the banks.",
+          "In JavaScript you can change the order in which you walk an array. You have no direct control over how the data is laid out across DRAM banks."
+        ]
+      },
+      "quiz": {
+        "question": "In one closed bank we read R0, R0, R1. What time does this model give?",
+        "feedback": [
+          "The first row is not active yet, and changing rows also costs time.",
+          "Going from R0 to R1 also needs PRE.",
+          "20 ns for the first opening and read, 10 ns for the hit and 30 ns for the conflict."
+        ]
+      },
+      "sources": [
+        { "label": "Ulrich Drepper · What every programmer should know about memory", "url": "https://lwn.net/Articles/250967/" },
+        { "label": "Wikipedia · Memory bank", "url": "https://en.wikipedia.org/wiki/Memory_bank" }
+      ],
+      "strings": {
+        "reduvane": "Alternating",
+        "grupirane": "Grouped",
+        "dve_banki": "Two banks",
+        "shema": "Pattern",
+        "banka": "Bank ",
+        "zatvorena": "closed",
+        "red": "row ",
+        "read_danni_10_ns": "READ → data · 10 ns",
+        "posledno_chetene": "Last read",
+        "savpadeniya": "Row hits",
+        "obshto": "Total",
+        "sredno": "Average",
+        "nyama_aktiven_red": "No active row",
+        "popadenie_v_otvoren_red": "Hit in an open row",
+        "parvo_aktivirane": "First activation",
+        "konflikt_na_redove": "Row conflict",
+        "procheti_parvite_dve": "Read the first two positions. Loading a new row will need ACT.",
+        "zatvaryame_stariya_red_pre": "we close the old row (PRE), open the new one (ACT) and read.",
+        "e_aktiven_i_mozhem_vednaga": " is active, so we can issue READ right away.",
+        "aktivirame_red": "we activate row ",
+        "posle_izdavame_read": ", then issue READ.",
+        "v_banka": "In bank {p0}, {p1}"
+      }
+    },
+    "ddr-timings": {
+      "name": "DDR and timings",
+      "title": "Does a higher CL mean slower?",
+      "lead": "Compare two example configurations by the time from READ to the first data and by the peak transfer rate. These are different properties of the memory.",
+      "why": {
+        "title": "Measure in the same units",
+        "body": "DDR transfers data twice per clock cycle. At 6000 MT/s the interface clock is 3000 MHz. CL is a number of cycles, while the absolute time is in nanoseconds."
+      },
+      "try": "At 6000 MT/s and CL30, double the width from 64 to 128 bits. What doubled? Then lower the speed to 4800 MT/s and find the CL that gives the same 10 ns.",
+      "extra": {
+        "title": "How to read the specifications",
+        "body": [
+          "The examples are idealized, without ECC or overhead traffic. We choose a total width of useful data, because module, subchannel and channel are not interchangeable terms. DDR5 can split 64 bits into two 32-bit subchannels.",
+          "CAS is only part of the full access time. The state of the bank, the queue, the controller and the path to the core all matter. An arbitrary combination of the sliders may not exist in a real module."
+        ]
+      },
+      "quiz": {
+        "question": "What is the CAS time at 4800 MT/s and CL24?",
+        "feedback": [
+          null,
+          "Data is transferred twice per cycle, so the clock frequency is 2400 MHz.",
+          "24 is the number of cycles. One cycle here is about 0.417 ns."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Memory timings", "url": "https://en.wikipedia.org/wiki/Memory_timings" },
+        { "label": "Wikipedia · CAS latency", "url": "https://en.wikipedia.org/wiki/CAS_latency" },
+        { "label": "Wikipedia · DDR5 SDRAM", "url": "https://en.wikipedia.org/wiki/DDR5_SDRAM" }
+      ],
+      "strings": {
+        "referentsiya_3200_mt_s_cl16": "Reference · 3200 MT/s · CL16 · 64 bits",
+        "skorost": "Speed",
+        "tsikala": " cycles",
+        "obshta_shirina_na_dannite": "Total data width",
+        "64_bita": "64 bits",
+        "128_bita": "128 bits",
+        "shirina": "Width",
+        "cas_po_malko_e_po_dobre": "CAS · lower is better",
+        "referentno_cas": "Reference CAS",
+        "prenos_teoretichen": "Transfer rate · theoretical",
+        "referenten_prenos": "Reference transfer rate",
+        "takt_na_shinata": "Bus clock",
+        "edin_tsikal": "One cycle",
+        "ednakva_cas_latentnost": "Same CAS latency",
+        "po_kratko_chakane_sled_read": "Shorter wait after READ",
+        "po_dalgo_chakane_sled_read": "Longer wait after READ",
+        "2000_ns_prenosat_e_miliona": "{cl} × 2000 / {v} = {p0} ns. The transfer rate is {v} million transfers of {p1} bytes per second. Changing the width alone does not change CAS."
+      }
+    },
+    "bytes-in-js": {
+      "name": "Bytes in JS",
+      "title": "One buffer, two numbers",
+      "lead": "Read two neighboring bytes as a 16-bit number. Change the order they are interpreted in and see why a value from the network can look wrong.",
+      "why": {
+        "title": "A view does not copy memory",
+        "body": "<code>ArrayBuffer</code> holds a sequence of bytes. <code>DataView</code> reads them with a particular size, sign and byte order. The offset is measured in bytes."
+      },
+      "try": "Choose buffer B and offset 0. Switch the byte order and compare Int16 with Uint16. Then set the offset to 1.",
+      "extra": {
+        "title": "Try it in the console",
+        "body": [
+          null,
+          "The model calls the DataView operations directly in the browser. Typed arrays such as Uint16Array follow the platform's byte order. DataView also allows an odd offset. If the two bytes fall outside the view, you get a RangeError."
+        ]
+      },
+      "quiz": {
+        "question": "What is the last valid offset for getUint16 in a 4-byte buffer?",
+        "feedback": [
+          "At 3 only one byte is left.",
+          "The bytes at positions 2 and 3 are the last possible pair.",
+          "You can start one position later."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Typed arrays", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays" },
+        { "label": "MDN · DataView", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" },
+        { "label": "Wikipedia · Endianness", "url": "https://en.wikipedia.org/wiki/Endianness" }
+      ],
+      "strings": {
+        "bufer_a": "Buffer A",
+        "bufer_b": "Buffer B",
+        "primer": "Example",
+        "baytov_red": "Byte order",
+        "nachalno_otmestvane": "Starting offset",
+        "mladshiyat_bayt_e_parvi": "Low byte first",
+        "starshiyat_bayt_e_parvi": "High byte first",
+        "baytat_s_teglo_256_e": "The byte worth 256 is {p0}. Changing the order changes the reading, but the array still holds the same four bytes."
+      }
+    },
+    "memory-peak": {
+      "name": "Memory peak",
+      "title": "How many images fit?",
+      "lead": "The app processes 24 photos and sends the results one after another. Limit how many images are decoded at once so you stay within the memory budget.",
+      "why": {
+        "title": "File size and size in RAM",
+        "body": "RGBA8 uses four bytes per pixel. A compressed file can be small and still take tens of MiB after decoding. What matters is the moment when the old and the new buffers exist at the same time."
+      },
+      "try": "At 2048² and a budget of 256 MiB, find the largest group with a second copy. Remove the copy and repeat. What happens if you double both dimensions?",
+      "extra": {
+        "title": "Why Promise.all can raise the peak",
+        "body": [
+          "If you start all the decodes at once and keep the results, many buffers can stay alive at the same time. When you process in groups, wait until the current results have been used, and release what you no longer need before you continue.",
+          "The model includes a fixed 64 MiB overhead and the pixel buffers listed. A real browser also has input data, intermediate representations, graphics memory and delayed release. You need headroom."
+        ]
+      },
+      "quiz": {
+        "question": "How many 2048² images, each with two RGBA8 copies, fit in 256 MiB if 64 MiB are already in use?",
+        "feedback": [
+          "This ignores the fixed 64 MiB.",
+          "Twelve would fit only with one buffer per image.",
+          "192 MiB free, divided by 32 MiB per image, gives six."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Memory management", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management" },
+        { "label": "MDN · Promise.all()", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all" },
+        { "label": "MDN · ImageBitmap.close()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close" }
+      ],
+      "strings": {
+        "razmer_v_pikseli": "Size in pixels",
+        "ednovremenno_aktivni": "Active at once",
+        "byudzhet": "Budget",
+        "bez_kopie": "No copy",
+        "s_vtoro_kopie": "With a second copy",
+        "buferi": "Buffers",
+        "prilozhenie": "App",
+        "pikseli": "Pixels",
+        "kopiya": "Copies",
+        "pik": "Peak",
+        "edna_snimka": "One photo",
+        "maks_aktivni": "Max. active",
+        "nedostig": "Shortfall",
+        "ostavat": "Left",
+        "pikat_nadhvarlya_byudzheta": "The peak exceeds the budget",
+        "pikat_e_v_byudzheta": "The peak is within the budget",
+        "namali_razmera_ili_premahni": "Reduce the size or remove the copy.",
+        "vsichki_24_se_pobirat": "All 24 fit at once.",
+        "pri_tezi_nastroyki_mozhesh": "With these settings you can process all 24 in ",
+        "grupi": " groups.",
+        "izobrazheniya_mib_bufera_64": "{n} images × {one} MiB × {p0} buffers + 64 MiB for the app. {p1}"
+      }
+    }
+  }
+}

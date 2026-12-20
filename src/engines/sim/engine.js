@@ -11,7 +11,7 @@ const tx = scoped('ui:');
  * opts: { mod, lessons (prepared), store, sources, part, title, next, start, onRoute, onModule, onLang, langLabel }
  */
 export function mount(root, opts) {
-const { mod, lessons, store, sources, part, title, next, seeAlso = () => '', start, onRoute = () => {}, onModule = () => {}, onLang = () => {}, home = '#/' } = opts;
+const { mod, lessons, store, sources, part, title, next, seeAlso = () => '', readMore = () => '', start, onRoute = () => {}, onModule = () => {}, onLang = () => {}, home = '#/' } = opts;
 const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
 const $ = q => root.querySelector(q);
 const coll = collator();
@@ -234,10 +234,10 @@ function notePanel(){
  noteStats();
 }
 function recap(){
- const {takeaways,where,quiz}=topic,k=mod+'/'+topic.slug;
- if(!takeaways&&!where&&!quiz){$('#recap').innerHTML='';return}
+ const {takeaways,where,quiz}=topic,k=mod+'/'+topic.slug,more=readMore(topic.slug);
+ if(!takeaways&&!where&&!quiz&&!more){$('#recap').innerHTML='';return}
  const chosen=store.get().answers[k],right=quiz&&chosen===quiz.answer;
- $('#recap').innerHTML=`<section class="recap">${takeaways?`<h2>${tx("lesson.takeaways")}</h2><ul class="takeaways">${takeaways.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${where?`<p class="where"><strong>${tx("lesson.where")}</strong> ${where}</p>`:''}</section>`+(quiz?`<section class="check quiz" aria-label="${tx("lesson.quiz")}">
+ $('#recap').innerHTML=`<section class="recap">${takeaways?`<h2>${tx("lesson.takeaways")}</h2><ul class="takeaways">${takeaways.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${where?`<p class="where"><strong>${tx("lesson.where")}</strong> ${where}</p>`:''}${more}</section>`+(quiz?`<section class="check quiz" aria-label="${tx("lesson.quiz")}">
  <div class="row spread"><div class="tag">${right?tx("lesson.solved"):tx("lesson.quiz")}</div></div>
  <div class="question">${quiz.question}</div>
  <div class="options">${quiz.options.map((x,i)=>`<button data-answer="${i}" aria-pressed="${i===chosen}" class="choice ${chosen===i?(right?'correct':'wrong'):''}"><span class="letter">${chosen===i?ico(right?'tick':'cross',15):'ABCD'[i]}</span><span>${x}</span></button>`).join('')}</div>

@@ -97,7 +97,21 @@
           "Клетките пазят кодирани битове.",
           "PCIe е връзка за пренос на команди и данни."
         ]
-      }
+      },
+      "sources": [
+        {
+          "label": "OSTEP · SSD с флаш памет (flash-based SSDs)",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        },
+        {
+          "label": "Wikipedia · NVM Express (NVMe)",
+          "url": "https://en.wikipedia.org/wiki/NVM_Express"
+        },
+        {
+          "label": "Wikipedia · Контролер за флаш памет (flash memory controller)",
+          "url": "https://en.wikipedia.org/wiki/Flash_memory_controller"
+        }
+      ]
     },
     "bits-per-cell": {
       "name": "Битове в клетка",
@@ -123,6 +137,16 @@
           "Трябва да умножиш три двойки възможности, вместо да ги събираш."
         ]
       },
+      "sources": [
+        {
+          "label": "Wikipedia · Многобитова клетка (multi-level cell)",
+          "url": "https://en.wikipedia.org/wiki/Multi-level_cell"
+        },
+        {
+          "label": "Kingston · Flash Memory Guide",
+          "url": "https://media.kingston.com/pdfs/MKF-283.3-Flash-Memory-Guide_EN.pdf"
+        }
+      ],
       "strings": {
         "izhodno_nivo": "Изходно ниво ",
         "otcheteno_nivo": ", отчетено ниво ",
@@ -166,6 +190,16 @@
           "Общо три страници в NAND за две от хоста дават 3 / 2 = 1,5."
         ]
       },
+      "sources": [
+        {
+          "label": "OSTEP · SSD с флаш памет (flash-based SSDs)",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        },
+        {
+          "label": "Wikipedia · Усилване на записа (write amplification)",
+          "url": "https://en.wikipedia.org/wiki/Write_amplification"
+        }
+      ],
       "strings": {
         "palen_blok": "Пълен блок",
         "a_b_c_i_d_sa_validni": "A, B, C и D са валидни. Броячите започват оттук. Вторият блок е изтрит и може да се програмира.",
@@ -190,13 +224,12 @@
         "blok_1": "Блок 1",
         "validna": "Валидна",
         "nevalidna": "Невалидна",
-        "svobodna": "· Свободна",
+        "svobodna": "Свободна",
         "start": "Старт",
         "kopie": "Копие",
         "iztriy": "Изтрий",
-        "ot_hosta": "От хоста",
-        "str": " стр.",
-        "v_nand": "В NAND"
+        "ot_hosta": "От хоста · страници",
+        "v_nand": "В NAND · страници"
       }
     },
     "iops-queues": {
@@ -223,6 +256,16 @@
           "Това би изисквало един милион такива операции в секунда."
         ]
       },
+      "sources": [
+        {
+          "label": "SPDK · Опашки и команди в NVMe",
+          "url": "https://spdk.io/doc/nvme_spec.html"
+        },
+        {
+          "label": "Wikipedia · IOPS",
+          "url": "https://en.wikipedia.org/wiki/IOPS"
+        }
+      ],
       "strings": {
         "razmer_na_zayavka": "Размер на заявка",
         "zayavki_v_polet_qd": "Заявки в полет · QD",
@@ -262,6 +305,16 @@
           "29 GB стигат, но и 28 GB дават време под 30 s."
         ]
       },
+      "sources": [
+        {
+          "label": "Wikipedia · Усилване на записа (write amplification)",
+          "url": "https://en.wikipedia.org/wiki/Write_amplification"
+        },
+        {
+          "label": "Wikipedia · Многобитова клетка (multi-level cell)",
+          "url": "https://en.wikipedia.org/wiki/Multi-level_cell"
+        }
+      ],
       "strings": {
         "skorost_v_barzata_zona_3000": "Скорост в бързата зона · 3000 MB/s",
         "arhiv": "Архив",

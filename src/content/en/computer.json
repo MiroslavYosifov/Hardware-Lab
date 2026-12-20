@@ -1,0 +1,655 @@
+{
+  "sources": [
+    { "label": "MIT · Computation Structures", "url": "https://computationstructures.org/" },
+    { "label": "Cornell · Control signals", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" }
+  ],
+  "lessons": {
+    "two-transistors": {
+      "name": "The two transistors",
+      "title": "1. Connect the output of an inverter",
+      "core": "An inverter has two switches. The pMOS at the top connects the output to the supply when the input is 0, and the nMOS at the bottom connects it to ground when the input is 1. If one of them is missing, for one of the input values the output is connected to nothing. It is then in a high-impedance state (Z) and has no defined logical value.",
+      "assume": "The transistors are ideal switches in a logic simulation, with no voltages, currents or delays. We apply input 0 first, then input 1.",
+      "terms": [
+        { "name": "nMOS", "def": "The lower switch in the model closes at 1.", "example": "Input 1 connects the output to 0." },
+        { "name": "pMOS", "def": "The upper switch closes at 0.", "example": "Input 0 connects the output to 1." },
+        { "name": "Z", "def": "The high-impedance state.", "example": "With no conducting path, the model assigns no logical value." }
+      ],
+      "inputs": [
+        { "label": "Upper pMOS", "options": ["Off", "Connected"] },
+        { "label": "Lower nMOS", "options": ["Off", "Connected"] }
+      ],
+      "fields": ["Input", "Path", "Both outputs"],
+      "target": "Build an inverter that returns 1, then 0.",
+      "hint": "You need a path for each of the two values.",
+      "trade": { "a": "Transistors", "b": "Undefined outputs", "text": "Removing one of the switches reduces the number of elements, but leaves a floating output." },
+      "takeaways": [
+        "At any moment exactly one of the two switches must connect the output.",
+        "Without the pMOS the output cannot become 1, and without the nMOS it cannot become 0.",
+        "A floating output (Z) is neither 0 nor 1, and the next logic cannot rely on it."
+      ],
+      "where": "That is why every CMOS logic gate has two networks of transistors: one that pulls the output to 1 and another that pulls it to 0. Three-state outputs use the same Z state to let chips disconnect from a shared bus.",
+      "quiz": {
+        "question": "Only the lower nMOS is connected. What is the output for input 0?",
+        "options": [
+          "1",
+          "0",
+          "Z, because no switch connects it"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. A 1 needs a pMOS connecting the output to the supply, and it is missing.",
+          "No. With input 0 the nMOS is off, so there is no path to ground either.",
+          "Yes. No switch conducts, and the output stays floating."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · CMOS", "url": "https://en.wikipedia.org/wiki/CMOS" },
+        { "label": "Wikipedia · Three-state logic", "url": "https://en.wikipedia.org/wiki/Three-state_logic" }
+      ],
+      "strings": {
+        "test_na_invertor": "Inverter test",
+        "vhod_izhod": "Input / output",
+        "logicheski_niva": "Logic levels",
+        "kontakti": "Contacts",
+        "oshte_ne_sme_podali_vhod": "We have not applied an input yet.",
+        "nisak_vhod": "Low input",
+        "pmos_provezhda_svarzvame": "The pMOS conducts. We connect the output to 1 V.",
+        "bez_gorniya_klyuch_nikoy_ne": "Without the upper switch, nothing sets a high level.",
+        "nyama": "none",
+        "visok_vhod": "High input",
+        "nmos_provezhda_kam_masa": "The nMOS conducts to ground.",
+        "pri_vhod_1_nyama_pat_kam": "With input 1 there is no path to ground."
+      }
+    },
+    "logic-gate": {
+      "name": "Logic gate",
+      "title": "2. Build AND from NAND and an inverter",
+      "core": "NAND gives 0 only when both inputs are 1. If we invert its output, we get AND. NAND is a universal gate: any other gate can be built from it. A truth table lists the output for every combination of inputs and is the simplest way to check a circuit.",
+      "assume": "A CMOS NAND takes 4 transistors, and the inverter 2 more. We check either only the combinations 00 and 11, or all four.",
+      "terms": [
+        { "name": "NAND", "def": "Inverted conjunction.", "example": "NAND(1,1) = 0." },
+        { "name": "Truth table", "def": "The outputs for every combination of inputs.", "example": "For AND, in the order 00, 01, 10, 11 we get 0001." }
+      ],
+      "inputs": [
+        { "label": "Output inverter", "options": ["Bypass", "Enable"] },
+        { "label": "Test vectors", "options": ["00 and 11", "All"] }
+      ],
+      "fields": ["A and B", "NAND", "Output row"],
+      "target": "Build AND and check the outputs 0001 for all four combinations.",
+      "hint": "Invert the result of the NAND.",
+      "trade": { "a": "CMOS transistors", "b": "Combinations checked", "text": "The inverter adds two transistors and one more level. Checking only 00 and 11 can miss a mistake." },
+      "takeaways": [
+        "AND is NOT(NAND): one inverter after a NAND gives AND.",
+        "A full truth table checks every combination. A partial one can miss a mistake.",
+        "Every extra element costs transistors and one more level of delay."
+      ],
+      "where": "Much of the logic in chips is built from NAND gates, because in CMOS they are small and fast. Software tests follow the same idea as the truth table: if you check only the obvious cases, you miss the mistakes in the rest.",
+      "quiz": {
+        "question": "You test only 00 and 11. Which wrong gate will pass the check for AND?",
+        "options": [
+          "NAND",
+          "OR",
+          "NOR"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. NAND gives 1 for 00 and 0 for 11, the opposite of AND.",
+          "Yes. OR gives 0 for 00 and 1 for 11, exactly like AND. The difference shows only for 01 and 10.",
+          "No. NOR gives 1 for 00, while AND gives 0."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · NAND gate", "url": "https://en.wikipedia.org/wiki/NAND_gate" },
+        { "label": "Wikipedia · NAND logic", "url": "https://en.wikipedia.org/wiki/NAND_logic" }
+      ],
+      "strings": {
+        "baypas": "Bypass",
+        "tablitsa": "Table · ",
+        "4_reda": "4 rows",
+        "2_reda": "2 rows",
+        "vhodove_izhod": "Inputs → output",
+        "podgotovka": "Preparation",
+        "dvata_vhoda_sa_nezavisimi": "The two inputs are independent. We test the combinations in binary order.",
+        "invertorat_obrashta_nivoto": "The inverter flips the level.",
+        "izvezhdame_go_direktno": "We output it directly.",
+        "nand_dava": "NAND gives {n}. {p0}"
+      }
+    },
+    "full-adder": {
+      "name": "Full adder",
+      "title": "3. Connect two half adders",
+      "core": "A half adder adds two bits: XOR gives the sum and AND gives the carry. A full adder also adds a third bit, the carry in, Cin. It is built from two half adders: the second adds Cin to the first sum, and OR merges the two possible carries into Cout.",
+      "assume": "A half adder is 2 logic gates, and a full adder 5. The longest path is measured in levels: a half adder is one level, a full adder three.",
+      "terms": [
+        { "name": "Half adder", "def": "Adds two bits without a carry in.", "example": "1 + 1 gives sum 0 and carry 1." },
+        { "name": "Full adder", "def": "Adds two bits and a carry in.", "example": "1 + 0 + 1 gives binary 10." }
+      ],
+      "inputs": [
+        { "label": "Inputs", "options": ["0 + 0", "1 + 0", "1 + 1"] },
+        { "label": "Carry Cin", "options": ["0", "1"] },
+        { "label": "Second half adder", "options": ["Bypass", "Connect"] }
+      ],
+      "fields": ["Sum", "Carry", "Cout and S"],
+      "target": "Get binary 10 from 1 + 0 and a carry in.",
+      "hint": "Feed a one into the second half adder.",
+      "trade": { "a": "Logic gates", "b": "Longest path · levels", "text": "For the lowest bit of a plain addition, a half adder is enough. Subtraction by complement uses Cin even there." },
+      "takeaways": [
+        "A full adder adds three bits: A, B and the carry in.",
+        "The two half adders never produce a carry at the same time, so OR is enough for Cout.",
+        "Without the second half adder, the carry in is lost."
+      ],
+      "where": "Every addition in a processor, including address calculation, goes through chains of full adders. Their number and the carry path decide how fast the ALU adds.",
+      "quiz": {
+        "question": "1 + 0 with a carry in of 1. What does the full adder give?",
+        "options": [
+          "S = 1, Cout = 0",
+          "S = 0, Cout = 1, that is binary 10",
+          "S = 1, Cout = 1"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. That is the result without the carry in.",
+          "Yes. 1 + 0 + 1 = 2, which is 10 in binary.",
+          "No. Binary 11 is 3, but here we add only two ones."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Adder (electronics)", "url": "https://en.wikipedia.org/wiki/Adder_(electronics)" }
+      ],
+      "strings": {
+        "baypas": "Bypass",
+        "vhoden_prenos": "Carry in",
+        "bitove": "Bits",
+        "sabirame_dvata_osnovni_bita": "We add the two main bits and track the carry separately.",
+        "xor_i_and": "XOR and AND",
+        "parva_suma_i_prenos": "First sum {u} and carry {v}.",
+        "vtori_etap": "Second stage",
+        "dobavyame_cin_vtoriyat": "We add Cin = {b}. The second carry is {p0}.",
+        "patyat_ot_cin_e_izklyuchen": "The path from Cin is switched off.",
+        "obedinyavame_prenosite": "We merge the carries. The left bit weighs 2, the right bit weighs 1."
+      }
+    },
+    "eight-bits": {
+      "name": "Eight bits",
+      "title": "4. Connect the eight adders",
+      "core": "Eight full adders connected in a chain add two bytes: the carry from each bit becomes the Cin of the next. This is ripple carry. Subtraction uses the same chain: B is inverted and the first Cin is 1, so A − B = A + ¬B + 1. If you break the link between bit 3 and bit 4, the byte splits into two independent halves of four bits (nibbles).",
+      "assume": "The cost is how many bits the longest carry chain spans: 8 with the halves connected and 4 with the C4 link broken. The second measure counts the Cin inputs that receive a carry from outside.",
+      "terms": [
+        { "name": "Nibble", "def": "Four bits.", "example": "In 0x10 the upper nibble is 1." },
+        { "name": "Ripple carry", "def": "The carry is passed along one bit after another.", "example": "In 15 + 1 the carry passes through four ones." }
+      ],
+      "inputs": [
+        { "label": "Operands", "options": ["15 and 1", "31 and 1", "255 and 1"] },
+        { "label": "Mode", "options": ["ADD", "SUB"] },
+        { "label": "C4 link", "options": ["Break", "Connect"] }
+      ],
+      "fields": ["Bit", "Cout", "Byte"],
+      "target": "Make 15 + 1 = 16 with a carry between the two halves.",
+      "hint": "Bit 4 receives the one from bit 3.",
+      "trade": { "a": "Carry chain · bits", "b": "Linked Cin inputs", "text": "Two short chains allow independent 4-bit operations, but an 8-bit sum needs a carry between them." },
+      "takeaways": [
+        "The carry travels bit by bit, so in the worst case all eight are waited for.",
+        "Subtraction is addition with B inverted and an initial carry of 1.",
+        "A broken carry chain turns one 8-bit adder into two independent 4-bit adders."
+      ],
+      "where": "15 + 1 = 16 is the classic case where the carry travels through four whole bits. Early 4-bit processors, such as the Intel 4004, added larger numbers in parts, keeping the carry between the steps.",
+      "quiz": {
+        "question": "15 + 1 with the C4 link broken. What is the result?",
+        "options": [
+          "16",
+          "0, because the carry from bit 3 is lost",
+          "15"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. For 16 the carry has to reach bit 4, and the link is broken.",
+          "Yes. The lower half becomes 0000, and the one from bit 3 does not reach the upper half.",
+          "No. The lower four bits overflow and become 0000."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Adder (electronics)", "url": "https://en.wikipedia.org/wiki/Adder_(electronics)" },
+        { "label": "Wikipedia · Intel 4004", "url": "https://en.wikipedia.org/wiki/Intel_4004" }
+      ],
+      "strings": {
+        "ot_bit_0_kam_bit_7": "From bit 0 to bit 7",
+        "vrazka_c4": "C4 link",
+        "nachalen_cin_1": "Initial Cin = 1",
+        "nachalen_cin_0": "Initial Cin = 0",
+        "ima": "yes",
+        "nyama": "no",
+        "vhodove": "Inputs",
+        "a_vtoriyat_vhod_e_i_cin": "A = {p0}, the second input is {p1}, and Cin = {u}.",
+        "vrazkata_e_prekasnata_cin": "The link is broken, Cin becomes 0. ",
+        "bit_i_prenos": "{p0}{left} + {right} + {carry} → bit {z} and carry {u}."
+      }
+    },
+    "register-file": {
+      "name": "Register file",
+      "title": "5. Send the result to R3",
+      "core": "A register file groups several registers that share one data input. A 2-to-4 decoder turns the two-bit address into one active line and so selects which register takes the data. The write happens only on a rising edge, and only if the write enable WE is 1.",
+      "assume": "The file has four 8-bit registers, R0…R3, made of D flip-flops, and at the start they all hold zeros. The bus carries 16 or 30.",
+      "terms": [
+        { "name": "WE (write enable)", "def": "Permission to write.", "example": "With WE = 0 the old values are kept." },
+        { "name": "2-to-4 decoder", "def": "Turns a two-bit code into one active line.", "example": "11 activates the fourth line, for R3." }
+      ],
+      "inputs": [
+        { "label": "Destination", "options": ["R1", "R2", "R3"] },
+        { "label": "WE", "options": ["0", "1"] },
+        { "label": "Bus", "options": ["16", "30"] }
+      ],
+      "fields": ["Decoder", "Bus", "R3"],
+      "target": "Write 30 into R3 on the edge.",
+      "hint": "Choose the last line, give permission and apply 30.",
+      "trade": { "a": "Bits enabled", "b": "Writes", "text": "The enable lets registers hold their value without needless updates. With one shared input we can write to an independently chosen register." },
+      "takeaways": [
+        "The address chooses one register, and WE decides whether there is a write at all.",
+        "All registers see the same data on the bus, but only the chosen one takes it.",
+        "With WE = 0 no register changes, whatever is on the bus."
+      ],
+      "where": "A processor's register file works the same way: the instruction ADD R3,R1,R2 contains the address of R3, and only that register changes on the write. Modern cores have hundreds of physical registers, but the selection by decoder is the same.",
+      "quiz": {
+        "question": "The address selects R3, the bus carries 30, and WE = 0. What is in R3 after the edge?",
+        "options": [
+          "30",
+          "0, the old value",
+          "16"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Without write permission, R3 does not take the bus value.",
+          "Yes. With WE = 0 every register keeps its value, and R3 holds 0.",
+          "No. 16 is the other possible bus value, but writing is disabled."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Register file", "url": "https://en.wikipedia.org/wiki/Register_file" },
+        { "label": "Wikipedia · Binary decoder", "url": "https://en.wikipedia.org/wiki/Binary_decoder" }
+      ],
+      "strings": {
+        "adres": "Address ",
+        "nuliray": "Reset",
+        "r0_r3_sadarzhat_nuli": "R0…R3 hold zeros.",
+        "izberi": "Select",
+        "adres_aktivira_r_redat_na": "Address {p0} activates R{k}. The decoder's order is R3 to R0.",
+        "razreshi": "Enable",
+        "propuskame_izbranata_liniya": "We pass the selected line through.",
+        "we_0_izklyuchva_vsichki": "WE = 0 switches off every write input.",
+        "front": "Edge",
+        "samo_r_priema": "Only R{k} takes {v}.",
+        "vsichki_registri_zadarzhat": "All registers keep their value."
+      }
+    },
+    "ram-256x8": {
+      "name": "RAM 256 × 8",
+      "title": "6. Address the last byte",
+      "core": "RAM is an array of cells, and the address bus selects one of them. With 8 address bits we can select 2⁸ = 256 cells, from 0x00 to 0xFF. The data bus carries the value being written or read. As with registers, a write happens only when enabled and on the clock edge.",
+      "assume": "Data memory is separate from program memory and has 256 cells of one byte each. At the start they all hold 0. Every write takes one access to the shared port, and a check by reading is one more.",
+      "terms": [
+        { "name": "Address bus", "def": "The bits that select a cell.", "example": "8 bits select 256 cells." },
+        { "name": "Data bus", "def": "The bits carried at the same time.", "example": "Here the value 30 is carried in one byte." }
+      ],
+      "inputs": [
+        { "label": "Address", "options": ["0x0F", "0xFE", "0xFF"] },
+        { "label": "Data", "options": ["R0 = 0", "R3 = 30"] },
+        { "label": "Write", "options": ["Off", "On"] }
+      ],
+      "fields": ["Address", "Data", "RAM[255]"],
+      "target": "Write 30 into the last cell.",
+      "hint": "0xFF is 15 × 16 + 15.",
+      "trade": { "a": "Accesses", "b": "Bits written", "text": "An extra read checks the result, and every write takes an access to the shared port." },
+      "takeaways": [
+        "8 address bits select one of 256 cells.",
+        "0xFF is the last cell, 255 in decimal.",
+        "Without write permission, the cell keeps its old value."
+      ],
+      "where": "The width of the address limits how much memory can be used. 32-bit addresses reach only 4 GiB, which is why a 32-bit program cannot use more memory, while 64-bit programs have no such practical limit.",
+      "quiz": {
+        "question": "How many cells can an 8-bit address select?",
+        "options": [
+          "8",
+          "255",
+          "256"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. 8 is the number of bits in the address, not the number of cells.",
+          "No. 255 is the largest address, but counting starts at 0.",
+          "Yes. 2⁸ = 256 addresses, from 0 to 255."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Random-access memory", "url": "https://en.wikipedia.org/wiki/Random-access_memory" },
+        { "label": "Wikipedia · Memory address", "url": "https://en.wikipedia.org/wiki/Memory_address" }
+      ],
+      "strings": {
+        "izbrani_kletki_ram": "Selected cells · RAM",
+        "nachalo": "Start",
+        "vsichki_kletki_sadarzhat_0": "All cells hold 0.",
+        "shini": "Buses",
+        "dvoichniyat_adres_izbira": "The binary address {p0} selects cell {k}.",
+        "zapis": "Write",
+        "pri_fronta_ram_priema": "On the edge, RAM[{k}] takes {v}.",
+        "we_e_0_i_vhodat_ne_se": "WE is 0, and the input is not stored.",
+        "chetene": "Read",
+        "svarzvame_adres_255_i_chetem": "We connect address 255 and read the contents without changing them."
+      }
+    },
+    "clock-generator": {
+      "name": "Clock generator",
+      "title": "7. Choose a safe period",
+      "core": "The clock signal decides when registers take new values. Between two edges the data has to leave one register, pass through the logic and reach the next register early enough to meet the setup time. The shortest safe clock period is the sum of these delays, and the frequency is its inverse.",
+      "assume": "The register outputs its value after 2 ns, the logic takes 6 ns plus 0 or 3 ns of extra logic, and the setup time is 2 ns. We ignore differences in when the clock arrives and assume the hold time is met.",
+      "terms": [
+        { "name": "Clock period", "def": "The time between matching neighboring edges.", "example": "At 10 ns the frequency is 100 MHz." },
+        { "name": "Setup time", "def": "How long the input must be stable before the edge.", "example": "With 2 ns and an edge at 10 ns, the data must be ready by 8 ns." }
+      ],
+      "inputs": [
+        { "label": "Period", "options": ["8 ns", "10 ns", "14 ns"] },
+        { "label": "Extra logic", "options": ["0 ns", "3 ns"] }
+      ],
+      "fields": ["Data ready", "Margin · ns", "Reliability"],
+      "target": "Add 3 ns of logic and choose the shortest reliable period offered.",
+      "hint": "Include the setup time too.",
+      "trade": { "a": "Frequency · MHz", "b": "Positive margin · ns", "text": "A shorter period raises the frequency, but reduces the margin. Checking a real chip also needs the other timing conditions." },
+      "takeaways": [
+        "The minimum period is the register delay plus the logic plus the setup time.",
+        "More logic between registers means a longer period and a lower frequency.",
+        "When the setup time is violated, the result is unpredictable, not just a little late."
+      ],
+      "where": "That is why processors are built as a pipeline: each stage has little logic, so the period can be short. Overclocking shortens the period, and when the margin runs out the system becomes unstable.",
+      "quiz": {
+        "question": "Register 2 ns, logic 6 + 3 ns, setup 2 ns. Which is the shortest reliable period of 8, 10 and 14 ns?",
+        "options": [
+          "8 ns",
+          "10 ns",
+          "14 ns"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. The logic alone takes 9 ns.",
+          "No. You need 2 + 9 + 2 = 13 ns.",
+          "Yes. 13 ns fit into 14 ns with 1 ns of margin."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Clock signal", "url": "https://en.wikipedia.org/wiki/Clock_signal" },
+        { "label": "Wikipedia · Static timing analysis", "url": "https://en.wikipedia.org/wiki/Static_timing_analysis" }
+      ],
+      "strings": {
+        "taktov_interval": "Clock interval",
+        "zapas": "Margin",
+        "front_0": "Edge 0",
+        "podavame_novata_stoynost_kam": "We send the new value into the circuit.",
+        "izhod": "Output",
+        "sled_2_ns_registarat_podava": "After 2 ns the register outputs a stable value.",
+        "kombinatsionnata_logika": "The combinational logic adds {p0} ns. The deadline is {p1} ns.",
+        "front_1": "Edge 1",
+        "uslovieto_e_narusheno_ne": "The condition is violated. We cannot predict which wrong value will appear.",
+        "vremevoto_uslovie_e_pokrito": "According to the model, the timing condition is met.",
+        "bez_garantsiya": "not guaranteed",
+        "v_srok": "on time"
+      }
+    },
+    "program-counter": {
+      "name": "Program counter",
+      "title": "8. Supply the address of the next instruction",
+      "core": "The program counter (PC) holds the address of the next instruction. On every fetch the PC grows by 1, so the program runs in order. A conditional jump, such as JZ, can write a different address into the PC: if the Z flag is 1, execution continues from the target address.",
+      "assume": "Program memory is separate and holds 16-bit words, one instruction per word. Every instruction goes through three phases: fetch, decode and execute.",
+      "terms": [
+        { "name": "Program counter", "def": "The register for the next instruction.", "example": "After address 3 the normal continuation is 4." },
+        { "name": "JZ", "def": "A conditional jump on a zero result.", "example": "With Z = 1 the instruction JZ 7 sets the PC to 7." }
+      ],
+      "inputs": [
+        { "label": "Instruction", "options": ["Ordinary", "JZ 7"] },
+        { "label": "Z flag", "options": ["0", "1"] },
+        { "label": "Initial PC", "options": ["3", "5"] }
+      ],
+      "fields": ["Fetched", "Z", "Next PC"],
+      "target": "Fetch an instruction from address 3 and move on to 7.",
+      "hint": "JZ needs the Z flag to be set.",
+      "trade": { "a": "Phases", "b": "PC updates", "text": "A conditional jump allows loops with a small program, but adds an alternative path for writing the PC." },
+      "takeaways": [
+        "Without jumps, the PC simply counts: 3, 4, 5…",
+        "A conditional jump changes the PC only when the condition holds.",
+        "Loops and conditions in programs come down to writing a new address into the PC."
+      ],
+      "where": "Every `if` and every loop in your code is translated into conditional jumps. That is why a mispredicted branch is expensive: the processor has already fetched instructions from the wrong address.",
+      "quiz": {
+        "question": "PC = 3, the instruction is JZ 7, but Z = 0. What is the next PC?",
+        "options": [
+          "7",
+          "4",
+          "3"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. JZ jumps only when Z = 1.",
+          "Yes. The condition does not hold, and the PC continues with the address after 3.",
+          "No. The PC has already grown during the fetch."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Program counter", "url": "https://en.wikipedia.org/wiki/Program_counter" },
+        { "label": "Cornell CS 3410 · Processor and datapath", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" }
+      ],
+      "strings": {
+        "programna_pamet": "Program memory",
+        "nachalo": "Start",
+        "pc_sadarzha_adres_izmeren_v": "The PC holds an address measured in instructions.",
+        "izvlichane": "Fetch",
+        "chetem_programnata_pamet_i": "We read program memory and increment the PC.",
+        "dekodirane": "Decode",
+        "jz_proveryava_flaga_ot": "JZ checks the flag from the last operation.",
+        "tazi_komanda_ne_promenya": "This instruction does not change the sequential order.",
+        "izpalnenie": "Execute",
+        "z_e_1_zatova_vhodat_na_pc": "Z is 1, so the input of the PC becomes 7.",
+        "ostava_veche_izchisleniyat": "The address already computed stays."
+      }
+    },
+    "decoder": {
+      "name": "Decoder",
+      "title": "9. Decode the machine word",
+      "core": "A machine instruction is a 16-bit word split into fields. The top 4 bits are the operation code (opcode), the next 2 select the register D, and the low byte carries an immediate value or an address. The decoder reads the fields and switches on the control signals: which registers to read, which operation the ALU should choose, and whether to write to a register or to memory.",
+      "assume": "The codes are 0001 for LOAD, 0010 for ADD and 0011 for STORE. In arithmetic, bits 9…8 and 7…6 select the two sources. Unused bits are zeros.",
+      "terms": [
+        { "name": "Opcode", "def": "The field for the kind of instruction.", "example": "In our architecture 0010 is ADD and 0011 is STORE." },
+        { "name": "Immediate", "def": "A literal value inside the instruction.", "example": "LOAD R1,10 puts the number 10 into R1." }
+      ],
+      "inputs": [
+        { "label": "Opcode", "options": ["0001", "0010", "0011"] },
+        { "label": "Field D", "options": ["01", "11"] },
+        { "label": "Operands", "options": ["0x00A", "0x180", "0x0FF"] }
+      ],
+      "fields": ["Word", "Action", "Active write"],
+      "target": "Decode STORE R3,0xFF.",
+      "hint": "STORE has code 0011, and R3 is 11.",
+      "trade": { "a": "Registers read", "b": "Writes to RAM", "text": "A fixed length simplifies fetching, but leaves unused bits. Different instructions load different ports." },
+      "takeaways": [
+        "A fixed word length makes fetching simple, but leaves unused bits.",
+        "The opcode decides how the remaining fields are read.",
+        "Different instructions use different resources: ADD reads two registers, while STORE writes to RAM."
+      ],
+      "where": "Real instruction sets such as ARM and RISC-V also have fixed-length words with fields for the operation, the registers and constants. x86 uses variable-length instructions, which is why decoding it is more complex.",
+      "quiz": {
+        "question": "The word starts with 0011, and the field D is 11. What is the instruction?",
+        "options": [
+          "LOAD R3",
+          "STORE R3",
+          "ADD R3"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. LOAD is 0001.",
+          "Yes. 0011 is STORE, and 11 selects R3.",
+          "No. ADD is 0010."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Instruction set architecture", "url": "https://en.wikipedia.org/wiki/Instruction_set_architecture" },
+        { "label": "Wikipedia · Opcode", "url": "https://en.wikipedia.org/wiki/Opcode" }
+      ],
+      "strings": {
+        "mashinna_duma_16_bita": "Machine word · 16 bits",
+        "mladsh_bayt": "low byte",
+        "dekodirano": "Decoded",
+        "duma": "Word",
+        "prochitame_instruktsiyata_za": "We read the instruction. For this exercise the extra bits are ignored.",
+        "kod": "Code",
+        "gornite_chetiri_bita_izbirat": "The top four bits select ",
+        "operandi": "Operands",
+        "sabirame_r_i_r": "We add R{p0} and R{p1}.",
+        "mladshiyat_bayt_e_poleto_d": "The low byte is {p0}. The field D selects R{id}.",
+        "kontrol": "Control",
+        "izvezhdame_r_i_vklyuchvame": "We output R{id} and enable the memory write.",
+        "razreshavame_zapis_v": "We enable the write to the selected register."
+      }
+    },
+    "cpu-control": {
+      "name": "CPU control",
+      "title": "10. Coordinate the datapath",
+      "core": "The datapath is the registers, the buses and the ALU, and the control word decides how they are used in a given phase. For ADD R3,R1,R2 the control has to send R1 and R2 to the ALU, choose addition and enable the write to R3. One wrong signal gives a wrong result, even if everything else is wired correctly.",
+      "assume": "R1 = 10 and R2 = 20. The path through the ALU is measured in steps: ADD carries through all eight positions, while XOR compares every pair of bits at once, in one step. The write to R3 is 8 bits.",
+      "terms": [
+        { "name": "Datapath", "def": "The connected registers, buses and ALU that a value travels along.", "example": "Two ports send R1 and R2 to the adder." },
+        { "name": "Control word", "def": "The signals for one phase of execution.", "example": "ALU = ADD and RegWrite = 1 choose addition and a write." }
+      ],
+      "inputs": [
+        { "label": "Second port", "options": ["R1", "R2"] },
+        { "label": "ALU", "options": ["XOR", "ADD"] },
+        { "label": "RegWrite", "options": ["0", "1"] }
+      ],
+      "fields": ["Inputs", "ALU result", "R3"],
+      "target": "Run ADD correctly and keep 30 in R3.",
+      "hint": "With these two numbers XOR also returns 30. Check the ALU control signal too.",
+      "trade": { "a": "Path through ALU · steps", "b": "Bits written", "text": "Two operations sometimes agree for particular inputs. To check the circuit, include examples with a carry." },
+      "takeaways": [
+        "Every instruction is a set of control signals: port selection, ALU operation and write enable.",
+        "One test may not reveal a mistake: 10 XOR 20 also gives 30.",
+        "Without RegWrite, the result stays on the bus and is lost."
+      ],
+      "where": "Hardware tests, like software tests, look for inputs where different mistakes give different results. Here an example with a carry, such as 15 + 1, immediately exposes XOR in place of ADD: 15 XOR 1 is 14.",
+      "quiz": {
+        "question": "Why does XOR instead of ADD pass the check with 10 and 20?",
+        "options": [
+          "Because XOR and ADD are the same operation",
+          "Because 10 and 20 have no ones in common, so adding them produces no carry",
+          "Because RegWrite is 1"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. They differ whenever the addition produces a carry.",
+          "Yes. 01010 and 10100 have no ones in the same positions, so the sum and the XOR agree.",
+          "No. RegWrite decides whether there is a write, not which operation the ALU performs."
+        ]
+      },
+      "sources": [
+        { "label": "Cornell CS 3410 · Processor and datapath", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" },
+        { "label": "Wikipedia · Datapath", "url": "https://en.wikipedia.org/wiki/Datapath" },
+        { "label": "Wikipedia · Control unit", "url": "https://en.wikipedia.org/wiki/Control_unit" }
+      ],
+      "strings": {
+        "v_ir_vliza_0x2d80_pc_se": "0x2D80 goes into the IR. The PC grows by 1.",
+        "ochakvame_r1_i_r2": "We expect R1 and R2. We check how the ports are actually wired.",
+        "prenosite_svarzvat_vsichki": "The carries link all eight positions.",
+        "xor_sravnyava_vseki_chift": "XOR compares each pair of bits independently.",
+        "front": "Edge",
+        "zapisvame_izhoda_na_alu_v_r3": "We write the ALU output into R3.",
+        "bez_regwrite_rezultatat": "Without RegWrite the result stays only on the bus."
+      }
+    },
+    "assembler": {
+      "name": "Assembler",
+      "title": "11. Translate the mnemonic into bits",
+      "core": "An assembler translates mnemonics such as LOAD R2,20 into machine words. Each field is encoded in its own bits: the operation, the register and the number. Hexadecimal notation is handy because each digit is exactly 4 bits, so the fields are visible in the word.",
+      "assume": "For LOAD the top 4 bits are 0001, followed by 2 bits for the register, two zeros and a byte with the constant. Every instruction takes 2 bytes of code, whatever the length of the text.",
+      "terms": [
+        { "name": "Mnemonic", "def": "The name of a machine operation.", "example": "Here LOAD loads a constant. READ reads memory." },
+        { "name": "Hexadecimal", "def": "One digit represents 4 bits.", "example": "0x14 is 1 × 16 + 4, that is 20." }
+      ],
+      "inputs": [
+        { "label": "Register", "options": ["R1", "R2", "R3"] },
+        { "label": "Number", "options": ["10", "20", "255"] },
+        { "label": "Notation", "options": ["Decimal", "HEX"] }
+      ],
+      "fields": ["Opcode", "Instruction", "Machine word"],
+      "target": "Write LOAD R2 with the hexadecimal constant for 20. Get 0x1814.",
+      "hint": "20 is 0x14, and R2 is 10 in binary.",
+      "trade": { "a": "Characters of text", "b": "Bytes of code", "text": "HEX makes the fields easy to tell apart by eye. The length of the text does not decide the size of the machine code." },
+      "takeaways": [
+        "The assembler translates the text one to one into machine words.",
+        "Decimal 20 and hexadecimal 0x14 give the same bits.",
+        "One HEX digit is 4 bits, so a 16-bit word is 4 HEX digits."
+      ],
+      "where": "Debuggers and disassemblers show machine code in HEX for exactly this reason. WebAssembly also has a text format (WAT) that is translated into binary code in a similar way.",
+      "quiz": {
+        "question": "What is the machine word for LOAD R2,20?",
+        "options": [
+          "0x1214",
+          "0x1814",
+          "0x2814"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The register sits in bits 11…10, so R2 (10) makes the second digit 8.",
+          "Yes. 0001 10 00 0001 0100 is 0x1814.",
+          "No. A first digit of 2 is the code for ADD, while LOAD is 1."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Assembly language", "url": "https://en.wikipedia.org/wiki/Assembly_language" },
+        { "label": "Wikipedia · Hexadecimal", "url": "https://en.wikipedia.org/wiki/Hexadecimal" }
+      ],
+      "strings": {
+        "mashinna_duma_16_bita": "Machine word · 16 bits",
+        "mladsh_bayt": "low byte",
+        "dekodirano": "Decoded",
+        "tekst": "Text",
+        "imeto_i_chislata_sa_udobni": "The name and the numbers are easy for a person to read.",
+        "kodiray": "Encode",
+        "load_0001_r_dobavyame_00": "LOAD → 0001. R{k} → {p0}. We add 00.",
+        "bayt": "Byte",
+        "zaema_osemte_mladshi_bita": "{v} takes the eight low bits {p0}.",
+        "duma": "Word",
+        "obedinyavame_poletata": "We combine the fields. Writing the operand in decimal or hexadecimal gives the same instruction."
+      }
+    },
+    "program-the-cpu": {
+      "name": "Program the CPU",
+      "title": "12. Run your own program",
+      "core": "Now all the parts work together. Every instruction goes through three cycles: fetching into the instruction register (IR), decoding and executing. The ALU raises the Z and C flags, and conditional jumps use them. The program is a sequence of machine words that the assembler creates from your text.",
+      "assume": "The computer has four 8-bit registers, 256 B of RAM and a separate program memory for 256 instructions of 16 bits. Execution stops at HALT.",
+      "terms": [
+        { "name": "IR (instruction register)", "def": "The register for the current instruction.", "example": "After fetching ADD R3,R1,R2, the IR holds 0x2D80." },
+        { "name": "Z and C", "def": "The ALU flags for a zero result and a carry.", "example": "255 + 1 gives 0, Z = 1 and C = 1. For SUB, C = 1 means no borrow." },
+        { "name": "HALT", "def": "Stops execution after the current cycle.", "example": "Put HALT after the last STORE." }
+      ],
+      "target": "With a working circuit, write a program that adds 17 and 25 with ADD R3,R1,R2, stores the sum from R3 in RAM[255] and stops with HALT. The two numbers may also be in the reverse order.",
+      "hint": "Load the two constants into R1 and R2. Save the result with STORE R3,0xFF before HALT. Click “Assemble and load” to apply your edits.",
+      "takeaways": [
+        "Every instruction goes through three cycles: fetch, decode, execute.",
+        "A result in a register reaches memory only through STORE.",
+        "Without HALT, the processor keeps fetching the words after the program."
+      ],
+      "where": "Emulators of old consoles and processors run the same cycle: fetch, decode, execute, millions of times a second. If you enjoyed this exercise, the Nand2Tetris course takes you from logic gates all the way to an operating system.",
+      "quiz": {
+        "question": "The program runs ADD R3,R1,R2, but has no STORE. What is in RAM[255]?",
+        "options": [
+          "The sum, because ADD also writes to memory",
+          "The old value, because ADD writes only to R3",
+          "The value of R1"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. ADD writes only to a register. Only STORE reaches memory.",
+          "Yes. Without STORE the result stays in R3, and RAM does not change.",
+          "No. No instruction has written R1 to memory."
+        ]
+      },
+      "sources": [
+        { "label": "Nand2Tetris · From NAND to Tetris", "url": "https://www.nand2tetris.org/" },
+        { "label": "MIT · Computation Structures", "url": "https://computationstructures.org/" }
+      ]
+    }
+  }
+}

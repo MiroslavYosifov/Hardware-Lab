@@ -28,19 +28,21 @@ const json = (l, name) => {
   const f = join(SRC, 'content', l, name + '.json');
   return existsSync(f) ? JSON.parse(read(f)) : null;
 };
+/** String leaves that are data, not text: never translated, must match the source language. */
+const VALUE_KEYS = new Set(['url']);
 const flatten = (obj, prefix = '', out = {}) => {
   for (const [k, v] of Object.entries(obj ?? {})) {
     if (v && typeof v === 'object') flatten(v, `${prefix}${k}.`, out);
-    else if (typeof v === 'string') out[prefix + k] = v;
+    else if (typeof v === 'string' && !VALUE_KEYS.has(k)) out[prefix + k] = v;
   }
   return out;
 };
 const holes = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
-/** Non-text leaves (quiz answer index …) as "path=value", which a translation must keep. */
+/** Non-text leaves (quiz answer index, source url …) as "path=value", which a translation must keep. */
 const values = (obj, prefix = '', out = []) => {
   for (const [k, v] of Object.entries(obj ?? {})) {
     if (v && typeof v === 'object') values(v, `${prefix}${k}.`, out);
-    else if (typeof v !== 'string') out.push(`${prefix}${k}=${v}`);
+    else if (typeof v !== 'string' || VALUE_KEYS.has(k)) out.push(`${prefix}${k}=${v}`);
   }
   return out.sort().join('|');
 };
@@ -54,6 +56,7 @@ if (MODULES.length === 0) err('registry: no modules found (did the PATH/DEEP_DIV
 // ── keys as the app registers them (see src/core/content.js) ────────────────
 /** key → text, per language; `origin` remembers which source file/lang owns a key. */
 const defined = { bg: new Map(), en: new Map() };
+const noSources = []; // "module/lesson" without its own sources
 const define = (l, prefix, obj) => { for (const [k, v] of Object.entries(flatten(obj))) defined[l].set(prefix + k, v); };
 
 for (const l of LANGS) define(l, 'ui:', json(l, 'ui'));
@@ -88,6 +91,13 @@ for (const m of MODULES) {
       else if (values(src[field]) !== values(v)) err(`${tr}/${m.slug}: lessons.${lesson}.${field} changes a non-text value (e.g. quiz answer) of ${m.source}`);
     }
   }
+  // lesson sources: a non-empty list of { label, url } with https links
+  for (const [lesson, v] of Object.entries(content[m.source].lessons ?? {})) {
+    if (v.sources === undefined) { noSources.push(`${m.slug}/${lesson}`); continue; }
+    const ok = Array.isArray(v.sources) && v.sources.length > 0 &&
+      v.sources.every(s => typeof s?.label === 'string' && s.label.trim() && /^https:\/\/\S+$/.test(s.url ?? ''));
+    if (!ok) err(`${m.source}/${m.slug}: lessons.${lesson}.sources must be a list of { label, url: "https://…" }`);
+  }
   for (const [lesson] of Object.entries(content[tr]?.lessons ?? {}))
     if (!content[m.source].lessons?.[lesson]) err(`${tr}/${m.slug}: lesson "${lesson}" does not exist in ${m.source}`);
 
@@ -119,6 +129,9 @@ for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
   if (!defined[src].has(key)) { err(`${tr}/${file}: "${key}" exists only in the translation (stale key?)`); continue; }
   if (!defined[tr].has(key)) { const k = `${tr}/${file}`; pending.set(k, (pending.get(k) ?? 0) + 1); continue; }
   if (holes(defined.bg.get(key)) !== holes(defined.en.get(key))) err(`${key}: placeholders differ (bg {${holes(defined.bg.get(key))}} / en {${holes(defined.en.get(key))}})`);
+  // fragments joined in code ("lose " + n + " cycles") need the same edge spaces in both languages
+  const edges = v => (/^\s/.test(v) ? 'lead ' : '') + (/\s$/.test(v) ? 'trail' : '');
+  if (edges(defined.bg.get(key)) !== edges(defined.en.get(key))) err(`${key}: leading/trailing space differs between bg and en`);
 }
 
 // ── keys used by code ───────────────────────────────────────────────────────
@@ -148,12 +161,15 @@ const simField = key => {
   const [lesson, field] = key.slice(`mod:${m.slug}:`.length).split('.');
   return json(m.source, m.slug)?.lessons?.[lesson]?.[field] !== undefined && field !== 'strings';
 };
+// every engine: lesson sources are rendered by src/app/open.js
+const sourcesField = key => /^mod:[\w-]+:[\w-]+\.sources\./.test(key);
 const unused = [...new Set([...defined.bg.keys(), ...defined.en.keys()])]
-  .filter(k => !used.has(k) && !simField(k) && !/^mod:[\w-]+:course\.guide/.test(k));
+  .filter(k => !used.has(k) && !simField(k) && !sourcesField(k) && !/^mod:[\w-]+:course\.guide/.test(k));
 
 // ── report ──────────────────────────────────────────────────────────────────
 const total = l => defined[l].size;
 notes.push(`keys: bg ${total('bg')}, en ${total('en')}; used by code ${used.size}`);
+if (noSources.length) notes.push(`lessons without their own sources: ${noSources.length}`);
 if (pending.size) {
   notes.push('pending translation:');
   for (const [k, n] of [...pending].sort()) notes.push(`  ${k.padEnd(18)} ${n}`);

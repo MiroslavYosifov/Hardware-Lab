@@ -113,7 +113,17 @@
           "Площта на правоъгълника нараства 2 × 2 пъти.",
           "Една и съща текстура може да се използва при различни мащаби."
         ]
-      }
+      },
+      "sources": [
+        {
+          "label": "MDN · Урок за WebGL (WebGL tutorial)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial"
+        },
+        {
+          "label": "WebGL2 Fundamentals · Как работи WebGL",
+          "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-how-it-works.html"
+        }
+      ]
     },
     "rasterization": {
       "name": "Растеризация",
@@ -143,7 +153,17 @@
           "Отрицателното тегло означава, че сме преминали срещуположния ръб.",
           "На ръба едно тегло би било нула, а останалите две биха били неотрицателни."
         ]
-      }
+      },
+      "sources": [
+        {
+          "label": "Scratchapixel · Растеризация (rasterization)",
+          "url": "https://www.scratchapixel.com/lessons/3d-basic-rendering/rasterization-practical-implementation/overview-rasterization-algorithm.html"
+        },
+        {
+          "label": "WebGL2 Fundamentals · Шейдъри и GLSL",
+          "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-shaders-and-glsl.html"
+        }
+      ]
     },
     "textures-uv": {
       "name": "Текстури и UV",
@@ -170,6 +190,20 @@
           "Един единствен тексел би имал 100% при Nearest."
         ]
       },
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals · Текстури",
+          "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-3d-textures.html"
+        },
+        {
+          "label": "MDN · Текстури в WebGL (using textures in WebGL)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Using_textures_in_WebGL"
+        },
+        {
+          "label": "Wikipedia · Билинейно филтриране (bilinear filtering)",
+          "url": "https://en.wikipedia.org/wiki/Bilinear_filtering"
+        }
+      ],
       "strings": {
         "chetiri_teksela_i_tochka_na": "Четири тексела и точка на вземане на проба",
         "uvelichena_tekstura_sled": "Увеличена текстура след филтриране",
@@ -206,9 +240,19 @@
           "Изпълняват се 6 стъпки за A и 2 за B."
         ]
       },
+      "sources": [
+        {
+          "label": "NVIDIA · Модел на програмиране в CUDA",
+          "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html"
+        },
+        {
+          "label": "Wikipedia · SIMT (single instruction, multiple threads)",
+          "url": "https://en.wikipedia.org/wiki/Single_instruction,_multiple_threads"
+        }
+      ],
       "strings": {
         "grupa": "Група ",
-        "stapki": " стъпки",
+        "stapki": "Стъпки · {n}",
         "pat": "Път {k} × {p0}",
         "smeseni": "Смесени",
         "grupirani": "Групирани",
@@ -252,6 +296,16 @@
           "Дисплеят не ускорява графичните операции."
         ]
       },
+      "sources": [
+        {
+          "label": "MDN · Добри практики за WebGL (WebGL best practices)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices"
+        },
+        {
+          "label": "Wikipedia · Текстурен атлас (texture atlas)",
+          "url": "https://en.wikipedia.org/wiki/Texture_atlas"
+        }
+      ],
       "strings": {
         "tri_teksturi": "Три текстури",
         "obsht_atlas": "Общ атлас",

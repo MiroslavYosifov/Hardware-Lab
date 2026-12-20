@@ -1,0 +1,306 @@
+{
+  "course": {
+    "topic": "Running programs",
+    "terms": [
+      [
+        "ISA · instruction set",
+        "The contract between machine code and the processor. Two processors with the same ISA can run the same program using different internal mechanisms."
+      ],
+      [
+        "Core · thread",
+        "A core has execution resources. A thread is a stream of instructions with its own state. With SMT, several hardware threads share the resources of one core."
+      ],
+      [
+        "PC · registers · ALU",
+        "The program counter points to an instruction. Registers hold operands and results. The arithmetic logic unit performs operations on them."
+      ],
+      [
+        null,
+        "IPC is the average number of instructions completed per cycle. CPI is cycles per instruction. Over the same interval they are reciprocals when neither is zero."
+      ],
+      [
+        "Cache line",
+        "A block of neighboring bytes. Caches usually transfer and coordinate data a whole line at a time."
+      ]
+    ],
+    "refs": [
+      null,
+      [
+        "Cornell CS 3410 · Caches"
+      ]
+    ],
+    "final": [
+      "Twice the workers, less work",
+      "Two threads update two different counters. The program gets slower on two cores. How would you check whether cache lines matter?",
+      "Keep the number of operations and threads the same. Compare neighboring counters with counters far enough apart, and with local accumulation before merging. Measure several runs. If splitting helps, false sharing is a likely cause. Also check the coordination cost, where the threads run and where the memory is."
+    ]
+  },
+  "strings": {
+    "logicheska_shema_na_yadro_s": "Logical diagram of a core with a cache, decoder, registers, ALU and program counter"
+  },
+  "lessons": {
+    "inside-the-core": {
+      "name": "Inside the core",
+      "title": "How does the core add 7 and 5?",
+      "lead": "Two registers hold 7 and 5. Follow the instruction ADD R3, R1, R2 from the instruction cache to the moment the result is available in R3.",
+      "phases": [
+        {
+          "label": "Fetch",
+          "text": "The program counter (PC) points to the address of ADD. We assume the machine code is already in L1-I, the instruction cache next to the core."
+        },
+        {
+          "label": "Decoder",
+          "text": "The decoder recognizes the operation code. ADD asks for an integer addition with two sources, R1 and R2, and the destination R3."
+        },
+        {
+          "label": "Registers",
+          "title": "3 · Reading the operands",
+          "text": "The registers supply the values 7 and 5. This instruction uses operands that are already available, so they need no new read from RAM."
+        },
+        {
+          "title": "4 · Computing",
+          "text": "The arithmetic logic unit (ALU) adds the two numbers bit by bit. In binary, 0111 + 0101 = 1100. We assume the registers are wide enough for the result."
+        },
+        {
+          "label": "Result",
+          "title": "5 · Writing to R3",
+          "text": "The result 12 is in register R3, and the next instruction can use it. In this teaching architecture, writing it to memory needs a separate STORE."
+        }
+      ],
+      "why": {
+        "title": "One instruction, several actions",
+        "body": "Here the PC points to the code, and R1 and R2 hold the data. The control logic decides which register receives the output of the ALU. This is a logical diagram of one core."
+      },
+      "try": "Stop before “Result”. Where does the number 12 already exist? What has to change for you to see it in main memory too?",
+      "extra": {
+        "title": "What does this mean for JavaScript?",
+        "body": [
+          null,
+          "In JavaScript, plus can add numbers or join strings. The engine can interpret bytecode or generate specialized machine code with type checks. One call does not necessarily become one ADD instruction.",
+          "The model separates the actions so you can watch them. Real cores can rename registers, forward results and run several operations at once."
+        ]
+      },
+      "quiz": {
+        "question": "Register R3 already holds 12. Which instruction in this architecture can write it to an address in memory?",
+        "feedback": [
+          "LOAD reads from an address in memory.",
+          "Here ADD writes to a register.",
+          "STORE uses the register as the source and an address in memory as the destination."
+        ]
+      },
+      "sources": [
+        { "label": "Cornell CS 3410 · Processor and datapath", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" },
+        { "label": "Wikipedia · Instruction cycle", "url": "https://en.wikipedia.org/wiki/Instruction_cycle" }
+      ]
+    },
+    "pipeline": {
+      "name": "Pipeline",
+      "title": "Why does an instruction wait?",
+      "lead": "LOAD loads R1, and ADD uses it. A third instruction, XOR, is independent. Reorder them and see when an empty cycle appears in the pipeline.",
+      "why": {
+        "title": "Latency and throughput",
+        "body": "One instruction goes through five phases. When the phases of several instructions overlap, an ideal pipeline can complete one instruction per cycle once it is full. Dependencies can leave empty slots."
+      },
+      "try": "Reach cycle 4 with the first order. Put XOR between the other two and check cycle 4 again. Why is the final result in R3 the same?",
+      "extra": {
+        "title": "When is reordering allowed?",
+        "body": [
+          "XOR writes R6 and reads R4 and R5, without touching the inputs or outputs of the other two instructions. We assume there are no other side effects. The result of LOAD can be forwarded straight to E in the next cycle.",
+          "The diagram shows a simple in-order processor. A more complex core can pick a ready, independent operation by itself, and commit the results in program order later."
+        ]
+      },
+      "quiz": {
+        "question": "How many cycles do 4 independent instructions need in an ideal five-stage pipeline that starts one new instruction per cycle?",
+        "feedback": [
+          "The first finishes in cycle 5, and the rest in 6, 7 and 8.",
+          "By cycle 5 only the first has finished.",
+          "That would be execution without overlap."
+        ]
+      },
+      "sources": [
+        { "label": "MIT · Pipelining the Beta", "url": "https://computationstructures.org/lectures/pbeta/pbeta.html" },
+        { "label": "Wikipedia · Classic RISC pipeline", "url": "https://en.wikipedia.org/wiki/Classic_RISC_pipeline" },
+        { "label": "Wikipedia · Hazard (computer architecture)", "url": "https://en.wikipedia.org/wiki/Hazard_(computer_architecture)" }
+      ],
+      "strings": {
+        "tri_instruktsii_za": "Three instructions in ",
+        "takta_aktiven_takt": " cycles. Active cycle ",
+        "zavisimi_edna_sled_druga": "Dependent, one after another",
+        "xor_mezhdu_tyah": "XOR between them",
+        "podredba": "Order",
+        "takt": "Cycle ",
+        "f_izvlichane_d_dekodirane_e": "F · fetch　 D · decode　 E · execute　 M · memory　 W · register write",
+        "priklyuchili": "Completed",
+        "prazni_taktove": "Empty cycles",
+        "obshta_dalzhina": "Total length",
+        "takta": " cycles",
+        "prognoza_za_tseliya_konveyer": "Predict the whole pipeline",
+        "trite_instruktsii": "All three instructions have completed",
+        "add_chaka_stoynostta_na_r1": "ADD waits for the value of R1",
+        "premini_do_takt_4_v_tozi": "Go to cycle 4. In this model LOAD returns the data at the end of M, and ADD needs it at the start of E.",
+        "xor_zaema_e_add_shte": "XOR occupies E. ADD will use the data in the next cycle.",
+        "add_ostava_v_d_a_xor_v_f": "ADD stays in D, and XOR in F. No instruction enters E. LOAD delivers R1 at the end of the cycle.",
+        "pri_tazi_podredba_3": "In this order, 3 instructions took {n} cycles. That is {p0} instructions per cycle on average, including filling and draining the pipeline."
+      }
+    },
+    "branch-prediction": {
+      "name": "Branch prediction",
+      "title": "What does a wrong prediction cost?",
+      "lead": "At a conditional branch, the processor can start work on the likely path before it knows the outcome. Compare two simple predictors on 12 consecutive decisions.",
+      "why": {
+        "title": "Why remember more than one bit?",
+        "body": "A two-bit counter can keep a strong preference through a single exception. This often helps in loops, but when the behavior changes abruptly, it may adapt more slowly."
+      },
+      "try": "Choose “Loop”, skip to the end and compare the two predictors. Repeat with “In groups”. Is there a universal winner?",
+      "extra": {
+        "title": "What does this mean for an if in JavaScript?",
+        "body": [
+          "The machine code may use a conditional branch, a conditional select or another optimization. Real predictors use more history and information about addresses. In this example we assume every misprediction costs four cycles.",
+          "Do not reorder your input just for this exercise. Sorting has a cost too, and it may not change the generated machine code at all."
+        ]
+      },
+      "quiz": {
+        "question": "The two-bit counter is 11. The next actual outcome is 0. What will it predict after this update?",
+        "options": [
+          null,
+          null,
+          "It will not predict"
+        ],
+        "feedback": [
+          "A single misprediction only lowers the counter to 10.",
+          "The counter becomes 10, which still predicts taken.",
+          "The counter always gives one of the two predictions."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Branch predictor", "url": "https://en.wikipedia.org/wiki/Branch_predictor" },
+        { "label": "Dan Luu · Branch prediction", "url": "https://danluu.com/branch-prediction/" }
+      ],
+      "strings": {
+        "na_grupi": "In groups",
+        "reduvane": "Alternating",
+        "tsikal": "Loop",
+        "vhod": "Input",
+        "1_bit": "1 bit",
+        "2_bita": "2 bits",
+        "prediktor": "Predictor",
+        "realen_rezultat_1_oznachava": "Actual outcome · 1 means taken",
+        "vyarno": "Correct",
+        "greshno": "Wrong",
+        "sastoyanie_sled_stapkata": "State after the step",
+        "bez_skok": "not taken",
+        "skok": "taken",
+        "pomni_posledniya_rezultat": "Remembers the last outcome.",
+        "pri_skok_uvelichava_broyacha": "When the branch is taken, it adds 1 to the counter, otherwise it subtracts 1. It stops at both ends.",
+        "greshki": "Mispredictions",
+        "zagubeni_taktove": "Cycles lost",
+        "prognoza_rezultat": "Prediction {p0} · outcome {p1}",
+        "sledvashtata_prognoza_e_0": "The next prediction is 0",
+        "yadroto_e_tragnalo_po": "The core has started down the right path.",
+        "rabotata_po_greshniya_pat_se": "The work on the wrong path is canceled. Here that costs 4 cycles.",
+        "sledvashta_prognoza_pri_nov": " Next prediction for a new branch: ",
+        "zapochvame_ot_bez_skok_pri": "We start from “not taken”. In the two-bit model the initial state is 01, a weak preference for 0."
+      }
+    },
+    "cache-organization": {
+      "name": "Cache organization",
+      "title": "Room in the cache, yet still misses",
+      "lead": "The cache has four lines of 64 B. Two addresses are read in turn. Find out when they compete for the same place.",
+      "why": {
+        "title": "What is associativity for?",
+        "body": "The cache picks a set from part of the address. Within the set, each position (way) has a tag that tells the blocks apart. More ways give more choice of where to put a line in the same set."
+      },
+      "try": "With a distance of 256 B, switch from a direct-mapped cache to 2-way. Keep the capacity. Then go back to the direct-mapped cache and reduce the distance to 64 B.",
+      "extra": {
+        "title": "Splitting the address",
+        "body": [
+          "With a 64-byte line, the low 6 bits are the offset. With four sets, the next 2 bits select the set. The rest is the tag. In the direct-mapped cache, address 256 differs from address 0 only in the tag.",
+          "When a set is full, we evict the least recently used line. Real indexing can be more complex. Extra ways need more comparisons and more hardware."
+        ]
+      },
+      "quiz": {
+        "question": "A direct-mapped cache has 4 sets and 64 B lines. Which address evicts the line for address 0 the first time it is read?",
+        "feedback": [
+          "Line 1 is in set 1.",
+          "Line 2 is in set 2.",
+          "Line 4 is in set 4 mod 4 = 0, with a different tag."
+        ]
+      },
+      "sources": [
+        { "label": "Cornell CS 3410 · Caches", "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html" },
+        { "label": "Wikipedia · Cache placement policies", "url": "https://en.wikipedia.org/wiki/Cache_placement_policies" }
+      ],
+      "strings": {
+        "direkten": "Direct-mapped",
+        "asotsiativnost": "Associativity",
+        "adres_b": "Address B",
+        "1_grupa": "1 set",
+        "grupi": " sets",
+        "grupa": "set ",
+        "grupa_adres_64_zakragleno": "Set = (address ÷ 64, rounded down) mod number of sets",
+        "popadeniya": "Hits",
+        "propuski": "Misses",
+        "kapatsitet": "Capacity",
+        "prazen_kesh": "Empty cache",
+        "popadenie": "Hit",
+        "parvo_zarezhdane": "First load",
+        "konflikt_i_izmestvane": "Conflict and eviction",
+        "liniyata_veche_e_tam": "The line is already there.",
+        "ima_svobodno_myasto": "There is a free slot.",
+        "predishnata_liniya_za_adres": "The previous line, for address ",
+        "b_se_izhvarlya": " B, is evicted.",
+        "adres_b_popada_v_grupa_s": "Address {p0} B maps to set {p1} with tag {p2}. {p3}",
+        "v_direktniya_kesh_vsyaka": "In a direct-mapped cache each set has exactly one way. Skip to the end and see what happens to addresses 0 and 256."
+      }
+    },
+    "two-cores": {
+      "name": "Two cores",
+      "title": "When two counters get in each other's way",
+      "lead": "Two workers each update their own 32-bit counter four times. See what happens if both addresses fall in one cache line and the cores write in turn.",
+      "why": {
+        "body": "The cache coherence protocol manages whole lines. When two independent variables share a line, frequent writes from different cores can cause needless communication. Whether the counters are correct and how much the access costs are separate questions."
+      },
+      "try": "Go to the end with alternating writes. Change the distance from 4 to 64 B. Then go back to neighboring addresses and group the writes. Compare the handovers when the final values are the same.",
+      "extra": {
+        "title": "When is isolation worth it?",
+        "body": [
+          "We assume an aligned buffer, a 64 B line and two separate cores that each need write permission for every operation. This is a model of ownership, not a count of the messages in a particular protocol.",
+          "In real code, an Int32Array has to share a SharedArrayBuffer between workers. Alignment and line size depend on the platform. Padding every field with empty bytes can hurt locality."
+        ]
+      },
+      "quiz": {
+        "question": "The counters are neighbors in one line, and the order is A, B, A, B. How many handovers are there after the first acquisition?",
+        "feedback": [
+          "The transitions are A→B, B→A, A→B.",
+          "The first acquisition has no previous owner.",
+          "The two values are separate, but they share a line."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · False sharing", "url": "https://en.wikipedia.org/wiki/False_sharing" },
+        { "label": "MDN · Atomics.add", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/add" },
+        { "label": "MDN · SharedArrayBuffer", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" }
+      ],
+      "strings": {
+        "sasedni": "Neighboring",
+        "na_64_b": "64 B apart",
+        "razstoyanie": "Distance",
+        "reduvane": "Alternating",
+        "na_grupi": "In groups",
+        "grafik": "Schedule",
+        "liniya": "Line ",
+        "sobstvenik": "Owner ",
+        "broyach_a": "Counter A",
+        "broyach_b": "Counter B",
+        "smeni": "Handovers",
+        "dve_razlichni_promenlivi": "Two different variables",
+        "smyana_na_sobstvenostta": "Change of ownership",
+        "zapis_ot_yadro": "Write by core ",
+        "iziskva_prava_ot_drugoto": "needs permission from the other core. That core can no longer write to the same line without new coordination.",
+        "ima_prava_sled_tazi_stapka": "has permission after this step. Nothing moves from the other core.",
+        "za_zapis_v_liniya_yadro": "To write to line {p0}, core {p1} {p2}",
+        "parvoto_pridobivane_ne_se": "The first acquisition does not count as a handover. A yellow bar under a step will show a transfer between the cores."
+      }
+    }
+  }
+}

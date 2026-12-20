@@ -60,6 +60,16 @@ async function seeAlsoFor(m, slugs) {
   return out;
 }
 
+/** A lesson's own sources ("further reading"), as ready HTML; '' when it has none. */
+function readMoreFor(content, fb) {
+  return slug => {
+    const list = lessonText(content, slug, lang(), fb).text.sources;
+    if (!list?.length) return '';
+    return `<div class="sources"><h3>${esc(t('ui:lesson.sources'))}</h3><ul>${list.map(s =>
+      `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${s.label}</a></li>`).join('')}</ul></div>`;
+  };
+}
+
 /** Load code + content of a module; sim lessons come back prepared for the engine. */
 export async function prepareModule(slug) {
   const m = moduleBySlug(slug);
@@ -78,12 +88,13 @@ export async function openModule(root, slug, opts) {
   const fb = fallbackFor(m);
   const links = await seeAlsoFor(m, Object.keys(content[m.source]?.lessons ?? {}));
   const seeAlso = s => links[s] ?? '';
+  const readMore = readMoreFor(content, fb);
   const nm = nextModule(slug);
   const next = nm && { slug: nm.slug, title: moduleTitle(nm.slug) };
   if (m.engine === 'sim') {
     const { mount } = await import('../engines/sim/engine.js');
     const engine = mount(root, {
-      ...opts, mod: slug, lessons, next, part: m.num, title: moduleTitle(slug), seeAlso,
+      ...opts, mod: slug, lessons, next, part: m.num, title: moduleTitle(slug), seeAlso, readMore,
       sources: moduleField(content, 'sources', lang(), fb) ?? [],
     });
     // sim text fields bypass t(), so report their fallback use separately
@@ -93,7 +104,7 @@ export async function openModule(root, slug, opts) {
   const { mount } = await import('../engines/lab/engine.js');
   const k = DEEP_DIVES.indexOf(m);
   return mount(root, {
-    ...opts, mod: slug, module: m, defs, next, seeAlso,
+    ...opts, mod: slug, module: m, defs, next, seeAlso, readMore,
     unit: m.deep ? m.num : t('ui:lab.unit_lesson'),
     heading: m.deep ? m.num : moduleTitle(slug),
     series: m.deep ? `${t('ui:lab.seriya')} · ${num(k + 1)} / ${num(DEEP_DIVES.length)}` : `${t('ui:shell.part')} ${m.num}`,

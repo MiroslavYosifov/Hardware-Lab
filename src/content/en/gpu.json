@@ -1,0 +1,298 @@
+{
+  "course": {
+    "topic": "Graphics pipeline and shaders",
+    "terms": [
+      [
+        null,
+        "The graphics processor runs many operations in parallel. Video memory stores textures, vertex buffers and render targets. Integrated graphics often uses system RAM."
+      ],
+      [
+        null,
+        "A command to draw geometry with particular settings. One command can contain many sprites."
+      ],
+      [
+        null,
+        "A vertex is a point with attributes. A fragment is a candidate for a write to a buffer, produced by rasterization. Several fragments can land on one pixel."
+      ],
+      [
+        null,
+        "A texel is an element of a texture. U and V are the coordinates at which we take a sample from it."
+      ],
+      [
+        null,
+        "A shader is a program for one stage of drawing. With SIMT, a group of threads runs a shared stream of instructions on different data."
+      ]
+    ],
+    "refs": [
+      null,
+      [
+        "WebGL2 Fundamentals · Shaders"
+      ],
+      [
+        "WebGL2 Fundamentals · Textures"
+      ],
+      [
+        "NVIDIA · SIMT and branching"
+      ],
+      [
+        "MDN · WebGL and batching"
+      ]
+    ],
+    "final": [
+      "An optimization with no visible effect",
+      "You cut the draw calls from 300 to 12. The frame time barely changes. But after you halve the width and height of the buffer, the scene becomes smooth. What would you check?",
+      "Batching has reduced the submission work, but the result points to a cost that depends on the number of pixels. Check the GPU time, the complexity of the fragment shader, the transparent layers and the memory traffic. Test one change at a time and keep the scene the same."
+    ]
+  },
+  "strings": {
+    "grafichen_protsesor_pamet_i": "Graphics processor, memory and the result of the current stage",
+    "triagalnik_i_pikselna_mrezha": "A triangle and a pixel grid with the chosen sample",
+    "mrezha": "Grid",
+    "horizontalna_pozitsiya_na_b": "Horizontal position of B",
+    "proba_x": "Sample X",
+    "proba_y": "Sample Y",
+    "pokriti": "Covered",
+    "vsichki": "All",
+    "dyal": "Share",
+    "probata_e_vatre": "The sample is inside",
+    "probata_e_otvan": "The sample is outside",
+    "i_trite_tegla_sa": "All three weights are non-negative and add up to 1. The color is a mix of the colors of A, B and C with these weights.",
+    "pone_edno_teglo_e": "At least one weight is negative. The center of this cell is outside the triangle, even if part of the pixel crosses it."
+  },
+  "lessons": {
+    "command-to-frame": {
+      "name": "From command to frame",
+      "title": "How does the GPU draw a sprite?",
+      "lead": "In WebGL a rectangular sprite is often made of two triangles. Follow one of them from the draw command to the finished scene in memory.",
+      "phases": [
+        {
+          "label": "Command",
+          "title": "1 · The CPU submits work",
+          "text": "The application prepares the geometry, the textures and a shader program. The browser and the driver pass the commands on. Textures that are already uploaded can be reused."
+        },
+        {
+          "label": "Vertices",
+          "text": "For each vertex processed, the program computes a position. The transformations decide where the geometry lands. Vertices can carry a color and texture coordinates."
+        },
+        {
+          "label": "Grid",
+          "title": "3 · Rasterization",
+          "text": "After the transformation to the screen, the rasterizer decides which samples the triangle covers. It interpolates the vertex attributes at those positions."
+        },
+        {
+          "label": "Color",
+          "text": "Many runs of the program can compute fragment colors in parallel. For example, the program can take a sample from a texture and multiply it by a color."
+        },
+        {
+          "label": "Frame",
+          "title": "5 · Framebuffer",
+          "text": "Depth tests and other conditions decide which results are used. Blending can combine a new color with the one already there. After all the triangles, we have an image that can be sent to the display."
+        }
+      ],
+      "why": {
+        "title": "Why is the GPU good at this?",
+        "body": "Many fragments run the same program with different inputs. A core of the graphics processor contains many execution units, and video memory feeds them with data."
+      },
+      "try": "Compare “Vertices” with “Grid”. When the sprite gets bigger, which grows faster: the number of vertices or the number of covered pixels?",
+      "extra": {
+        "title": "What does a library like PixiJS submit?",
+        "body": [
+          "A sprite usually has a transform, a texture and UV coordinates. The renderer can merge compatible sprites into shared buffers and submit them together.",
+          "The diagram shows logical stages, and the color in the chip marks the current work. Real hardware can overlap stages and discard hidden fragments before the shader runs."
+        ]
+      },
+      "quiz": {
+        "question": "You double the width and height of a sprite that stays fully in the frame. What do you expect with the same two triangles?",
+        "options": [
+          "Four times as many vertices",
+          "About four times as many covered pixels",
+          "A new texture file every frame"
+        ],
+        "feedback": [
+          "The number of vertices can stay the same.",
+          "The area of the rectangle grows 2 × 2 times.",
+          "The same texture can be used at different scales."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · WebGL tutorial", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial" },
+        { "label": "WebGL2 Fundamentals · How it works", "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-how-it-works.html" }
+      ]
+    },
+    "rasterization": {
+      "name": "Rasterization",
+      "title": "Which pixel is inside?",
+      "lead": "Move vertex B and watch the outline of the triangle. The yellow square is the chosen sample. The small dots are the pixel centers.",
+      "why": {
+        "title": "Barycentric coordinates",
+        "body": "The three weights measure how much each vertex contributes to the position of the sample. In this two-dimensional scene we use the same weights to blend smoothly between three colors."
+      },
+      "try": "Move the sample outside the triangle and check the signs of the weights. Bring it back inside and double the resolution. How many new vertices did that need?",
+      "extra": {
+        "title": "Edge cases and anti-aliasing",
+        "body": [
+          "The model has one sample at the center, and points on an edge count as inside. Real rasterizers have rules for shared edges, so that neighboring triangles do not cover the same sample twice.",
+          "MSAA uses more samples to measure how much of a pixel is covered. With perspective, the interpolation of UV coordinates usually takes depth into account too."
+        ]
+      },
+      "quiz": {
+        "question": "A sample's weights are 0.7, 0.4 and −0.1. What follows?",
+        "options": [
+          "It is inside, because the sum is 1",
+          "It is outside the triangle",
+          "It is exactly on an edge"
+        ],
+        "feedback": [
+          "A sum of 1 is necessary, but one of the weights is negative.",
+          "A negative weight means we have crossed the opposite edge.",
+          "On an edge one weight would be zero, and the other two would be non-negative."
+        ]
+      },
+      "sources": [
+        { "label": "Scratchapixel · Rasterization", "url": "https://www.scratchapixel.com/lessons/3d-basic-rendering/rasterization-practical-implementation/overview-rasterization-algorithm.html" },
+        { "label": "WebGL2 Fundamentals · Shaders and GLSL", "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-shaders-and-glsl.html" }
+      ]
+    },
+    "textures-uv": {
+      "name": "Textures and UV",
+      "title": "What lies between the texels?",
+      "lead": "Take a sample from a 2 × 2 texture. At the same position, compare the nearest texel with bilinear interpolation. In this diagram the V coordinate grows downward.",
+      "why": {
+        "title": "Texture and screen",
+        "body": "A texel is a stored element of the texture. A pixel is an element of the output image. When a small texture is magnified, many pixels can use different samples from it."
+      },
+      "try": "Set U and V to 0.5 and turn on Linear. Check the four weights. Then choose Nearest and change U from 0.49 to 0.51.",
+      "extra": {
+        "title": "WebGL and mipmap levels",
+        "body": [
+          null,
+          "The model blends the RGB channels numerically, without sRGB correction, and clamps the coordinates to the edge texels. With a size of 2, the centers are at 0.25 and 0.75.",
+          "When an image is strongly reduced, one pixel can cover many texels. Mipmap levels are pre-shrunk versions that help against flicker and unwanted patterns."
+        ]
+      },
+      "quiz": {
+        "question": "At the center of this texture with Linear, what does each texel contribute?",
+        "feedback": [
+          "Half horizontally and half vertically give 0.5 × 0.5 = 0.25.",
+          "That is the weight in one dimension. There is a second blend.",
+          "A single texel would get 100% with Nearest."
+        ]
+      },
+      "sources": [
+        { "label": "WebGL2 Fundamentals · Textures", "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-3d-textures.html" },
+        { "label": "MDN · Using textures in WebGL", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Using_textures_in_WebGL" },
+        { "label": "Wikipedia · Bilinear filtering", "url": "https://en.wikipedia.org/wiki/Bilinear_filtering" }
+      ],
+      "strings": {
+        "chetiri_teksela_i_tochka_na": "Four texels and a sampling point",
+        "uvelichena_tekstura_sled": "Magnified texture after filtering",
+        "filtar": "Filter",
+        "tegla": "Weights",
+        "rezultat": "Result",
+        "do_chetiri_sasedni_teksela": "Up to four neighboring texels",
+        "edin_nay_blizak_teksel": "One nearest texel",
+        "parvo_smesvame_lyav_i_desen": "First we blend the left and right colors in each row. Then we blend the two results vertically.",
+        "na_granitsata_mezhdu": "At the border between texels the color changes abruptly. When the distances are equal, here we pick the right or the lower neighbor."
+      }
+    },
+    "parallel-threads": {
+      "name": "Parallel threads",
+      "title": "How many threads are actually working?",
+      "lead": "Compare two groups of eight threads. In total, eight threads take path A and the other eight take path B. Only the split between the groups changes.",
+      "why": {
+        "title": "Thread divergence",
+        "body": "With SIMT, one shared instruction controls several threads. When they take different branches, some stay inactive for part of the execution. This is called branch divergence."
+      },
+      "try": "Choose 8 operations on path A. Compare the group steps for the two splits. Why does the number of useful operations stay the same?",
+      "extra": {
+        "title": "From the teaching group to a real GPU",
+        "body": [
+          "Eight lanes were chosen to keep the picture clear. In NVIDIA CUDA, a group called a warp contains 32 threads. The width and the mechanisms depend on the architecture.",
+          "Lane use here is useful operations / (group steps × 8). It is not a measurement of GPU load or time. Rearranging the data costs work too, and it can change the memory access."
+        ]
+      },
+      "quiz": {
+        "question": "In one mixed group, A needs 6 steps and B needs 2. How many group steps does the model count?",
+        "feedback": [
+          "Besides A, B also has to run, with a different mask.",
+          "The average work per thread is not the number of group steps.",
+          "6 steps run for A and 2 for B."
+        ]
+      },
+      "sources": [
+        { "label": "NVIDIA · CUDA programming model", "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html" },
+        { "label": "Wikipedia · Single instruction, multiple threads", "url": "https://en.wikipedia.org/wiki/Single_instruction,_multiple_threads" }
+      ],
+      "strings": {
+        "grupa": "Group ",
+        "stapki": "Steps · {n}",
+        "pat": "Path {k} × {p0}",
+        "smeseni": "Mixed",
+        "grupirani": "Grouped",
+        "razpredelenie": "Split",
+        "operatsii_po_pat_a": "Operations on path A",
+        "polezni_operatsii": "Useful operations",
+        "grupovi_stapki": "Group steps",
+        "aktivni_pozitsii": "Active lanes",
+        "vsyaka_grupa_vzema_edin_pat": "Each group takes one path",
+        "dvata_patya_se_izpalnyavat_s": "Both paths run with masks",
+        "tochkata_e_neaktivna": "A dot is an inactive lane. In the model, a group runs all the paths it needs one after another, and each thread takes part only in its own branch."
+      }
+    },
+    "sprites-frames": {
+      "name": "Sprites and frames",
+      "title": "Can the scene reach 60 FPS?",
+      "lead": "You draw sprites with three alternating textures. Here one command allows only one texture. Combine the images into an atlas and see how transparent layers affect the GPU.",
+      "why": {
+        "title": "Batching and overdraw",
+        "body": "Batching reduces the number of commands. Overdraw describes repeated work on the same area. With transparency the drawing order matters, so freely sorting by texture can change the image."
+      },
+      "try": "With 600 sprites and two layers, turn on the atlas. Increase the layers to four. Which stage is over budget now? Find the largest number of layers at which the scene stays within budget.",
+      "extra": {
+        "title": "Where do the times come from?",
+        "body": [
+          null,
+          "The times are in ms. Here the layers change only the cost of the pixels processed, with fixed geometry. With ideal overlap of neighboring frames, the interval is max(CPU, GPU). The estimate ignores the display's limit.",
+          "Real renderers can use more textures at once. A change of shader, mask or blend mode can split a batch even with a shared atlas."
+        ]
+      },
+      "quiz": {
+        "question": "The CPU submits in 5 ms, and the GPU draws in 20 ms. With ideal overlap, which change is enough for 60 FPS?",
+        "options": [
+          "Cut the CPU to 2 ms",
+          "Cut the GPU to 15 ms",
+          "Double the display's refresh rate"
+        ],
+        "feedback": [
+          "The GPU still takes 20 ms.",
+          "The slower stage is now 15 ms, within a budget of 16.67 ms.",
+          "The display does not speed up graphics operations."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · WebGL best practices", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" },
+        { "label": "Wikipedia · Texture atlas", "url": "https://en.wikipedia.org/wiki/Texture_atlas" }
+      ],
+      "strings": {
+        "tri_teksturi": "Three textures",
+        "obsht_atlas": "Shared atlas",
+        "teksturi": "Textures",
+        "spraytove": "Sprites",
+        "pokrivashti_sloeve": "Overlapping layers",
+        "parvi_9_sprayta_red_na": "First 9 sprites · drawing order",
+        "edin_atlas_razlichni_uv": "One atlas, different UV coordinates. Up to 100 sprites per command.",
+        "vsyaka_smyana_na_tekstura": "In this model every texture change starts a new command.",
+        "cpu_podgotovka": "CPU · preparation",
+        "gpu_risuvane": "GPU · drawing",
+        "byudzhet": "Budget",
+        "komandi": "Commands",
+        "ogranichenie": "Bottleneck",
+        "kapatsitet": "Capacity",
+        "nad_byudzheta_za_60_fps": "Over budget for 60 FPS",
+        "v_ramkite_na_16_67_ms": "Within 16.67 ms",
+        "podavaneto_na_komandi_otnema": "Submitting the commands takes longer. Combining compatible sprites can help.",
+        "gpu_e_po_bavniyat_etap": "The GPU is the slower stage. Overlapping transparent layers mean the colors of the same pixels are computed and blended many times."
+      }
+    }
+  }
+}

@@ -289,13 +289,13 @@
         "options": [
           "Because with a slice of 1, B gets less total work time",
           "Because a slice of 1 means more switches, and each one adds waiting",
-          "Because RR always favours the longer task"
+          "Because RR always favors the longer task"
         ],
         "answer": 1,
         "feedback": [
           "No. B gets the same 2 units of work. The difference is in the switches between them.",
           "Yes. With a slice of 1, B stops after every unit, and every switch costs time.",
-          "No. RR gives tasks equal turns and favours none of them."
+          "No. RR gives tasks equal turns and favors none of them."
         ]
       },
       "strings": {

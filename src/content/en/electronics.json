@@ -1,0 +1,799 @@
+{
+  "sources": [
+    { "label": "MIT · CMOS and digital logic", "url": "https://computationstructures.org/videos/cmos/lecture.html" },
+    { "label": "Cornell · Processor and datapath", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" },
+    { "label": "NVIDIA · Working with memory", "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html" },
+    { "label": "OSTEP · Flash memory", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" }
+  ],
+  "lessons": {
+    "transistors": {
+      "name": "Transistors",
+      "title": "How does a voltage become a logical one?",
+      "core": "A MOSFET is a voltage-controlled switch: the gate voltage opens or closes the channel between the other two terminals. A CMOS inverter combines two complementary transistors. The pMOS connects the output to the supply, the nMOS connects it to ground, and only one of them conducts at any moment. The output does not change instantly, because the load behind it has to charge or discharge through the resistance of the open channel.",
+      "assume": "The transistors are ideal switches with a resistance of 10 kΩ or 5 kΩ, and the load is a 10 fF or 40 fF capacitor. The supply is 1 V. We measure the delay to the midpoint, 0.5 V: in an RC circuit it is about 0.69 × R × C. Thresholds and currents in real circuits depend on the process technology.",
+      "terms": [
+        { "name": "MOSFET", "def": "A transistor controlled by an electric field. For an nMOS, the voltage between gate and source is what matters.", "example": "With a high input, the lower nMOS in the circuit conducts to ground." },
+        { "name": "CMOS (complementary MOS)", "def": "A logic circuit that pairs pMOS and nMOS transistors.", "example": "In the inverter, a low input lets the upper pMOS charge the output." },
+        { "name": "Voltage", "def": "The difference in electric potential between two points, measured in volts.", "example": "We take ground as 0 V and the supply as 1 V. The limits for logical 0 and 1 depend on the circuit." },
+        { "name": "Current", "def": "The charge that flows per unit of time, measured in amperes.", "example": "At 1 V across 10 kΩ the initial current is 100 µA. As charge builds up, the current falls." },
+        { "name": "RC", "def": "The product of resistance and capacitance is a time constant.", "example": "With 10 kΩ and 10 fF we get 0.1 ns. In that time the output covers about 63% of the change." },
+        { "name": "Capacitance", "def": "How much charge is stored at a given voltage.", "example": "At the same resistance, twice the capacitance doubles the RC time constant." }
+      ],
+      "inputs": [
+        { "label": "New input", "options": ["0 V", "1 V"] },
+        { "label": "Load", "options": ["10 fF", "40 fF"] },
+        { "label": "Resistance", "options": ["10 kΩ", "5 kΩ"] }
+      ],
+      "fields": ["Conducting", "Voltage at Q", "Output Q"],
+      "target": "Get Q = 0 with a 40 fF load, passing the midpoint in under 0.2 ns.",
+      "hint": "Raise the input and lower the resistance. The time is about 0.69 × R × C.",
+      "trade": { "a": "To 0.5 V · ns", "b": "Initial current · µA", "text": "With less resistance the transition is faster, but the initial current is larger." },
+      "takeaways": [
+        "Logical 1 and 0 are a high and a low voltage. A CMOS inverter connects the output either to the supply or to ground.",
+        "The delay grows with the load and with the channel resistance: about 0.69 × R × C.",
+        "A lower-resistance transistor switches faster, but draws more current, which means more energy and heat."
+      ],
+      "where": "Every logic gate in a processor is built from pairs of transistors like these. The chip's clock speed depends on how quickly the loads along the longest path charge, and power use grows with every switch. That is why a laptop on battery lowers its clock speed.",
+      "quiz": {
+        "question": "The load grows from 10 fF to 40 fF at the same resistance. What happens to the delay to 0.5 V?",
+        "options": [
+          "It stays the same, because the input voltage does not change",
+          "It becomes about four times longer",
+          "It shrinks, because a larger load draws more current"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The input only opens the channel. How fast the output changes depends on the charge that has to flow.",
+          "Yes. The delay is proportional to R × C, and C becomes four times larger.",
+          "No. The initial current depends on the voltage and the resistance. A larger load needs more charge at the same current."
+        ]
+      },
+      "sources": [
+        { "label": "MIT 6.004 · CMOS technology", "url": "https://computationstructures.org/lectures/cmos/cmos.html" },
+        { "label": "Wikipedia · MOSFET", "url": "https://en.wikipedia.org/wiki/MOSFET" },
+        { "label": "Wikipedia · CMOS", "url": "https://en.wikipedia.org/wiki/CMOS" }
+      ],
+      "sample": "Q = NOT(input)\nI₀ = ΔV / R\nτ = R × C",
+      "strings": {
+        "vhod": "Input",
+        "predi_starta_vhodat_e_v_a": "Before the start the input is {p0} V and the output is {a} V. Press “Start” to switch the input to {a} V. The graph shows how Q responds over time.",
+        "kanal": "Channel",
+        "pri_nov_vhod_1_v_pmos_se": "With the new input at 1 V the pMOS switches off. The output starts to discharge through the nMOS towards 0 V.",
+        "pri_nov_vhod_0_v_nmos_se": "With the new input at 0 V the nMOS switches off. The upper pMOS now connects the output to 1 V.",
+        "zaryad": "Charge",
+        "razrezhda": "discharges",
+        "zarezhda": "charges",
+        "tovarat_se_pri_postoyanno": "The load {p0}. At constant resistance the voltage crosses 0.5 V after about 0.69 RC, here {p1} ns. The value in between is not a reliable bit.",
+        "ustanovyavane": "Settling",
+        "sled_dostatachno_vreme": "Given enough time, the output approaches {q} V. The inverter flips the logical value of the input."
+      }
+    },
+    "digital-logic": {
+      "name": "Digital logic",
+      "title": "How does one bit choose between two signals?",
+      "core": "A multiplexer (MUX) passes one of several inputs to its output, and the control bits decide which one. For two inputs a single bit S is enough. A MUX can be built from simple gates: NOT inverts S, the two ANDs each enable their own branch, and OR merges the branches into one output.",
+      "assume": "Every simple gate (NOT, AND, OR) is one logic level and one unit of area. We take the ready-made MUX cell as one level and 5 units of area. Real delays and areas depend on the cell library.",
+      "terms": [
+        { "name": "Multiplexer (MUX)", "def": "A selector that picks one value from several inputs.", "example": "S = 0 passes A, and S = 1 passes B." },
+        { "name": "Decoder", "def": "Turns a binary address into separate select lines.", "example": "Address 10₂ selects line 2 of four when the decoder is enabled." }
+      ],
+      "inputs": [
+        { "label": "Input A", "options": ["0", "1"] },
+        { "label": "Input B", "options": ["1", "0"] },
+        { "label": "Select S", "options": ["0", "1"] },
+        { "label": "Implementation", "options": ["Gates", "MUX cell"] }
+      ],
+      "fields": ["Branch A", "Branch B", "Output Y"],
+      "target": "Pass a one from B while A is zero. Use plain gates.",
+      "hint": "Check where the signal S goes before the two AND operations.",
+      "trade": { "a": "Logic levels", "b": "Area · simple gates", "text": "The ready-made cell takes one level, while the circuit of simple gates takes less area. The phases show the logic function for both implementations." },
+      "takeaways": [
+        "Y = (A AND NOT S) OR (B AND S): with S = 0 the output is A, with S = 1 it is B.",
+        "The same logic function can be implemented in different ways, with different delay and area.",
+        "Multiplexers are everywhere the hardware makes a choice: which register to read, which result to write."
+      ],
+      "where": "In a processor, multiplexers choose which register goes to the ALU and whose result is written back. An expression like `x = cond ? a : b` in your code can become exactly such a choice in hardware.",
+      "quiz": {
+        "question": "S = 1, A = 0, B = 1. What is the output Y?",
+        "options": [
+          "0, because branch A gives 0",
+          "1, because S = 1 enables branch B",
+          "It depends on whether we use simple gates or a MUX cell"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. With S = 1 branch A is disabled, so its zero does not decide the output.",
+          "Yes. S = 1 enables branch B, and OR passes its one through.",
+          "No. Both implementations compute the same function. They differ only in delay and area."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Multiplexer", "url": "https://en.wikipedia.org/wiki/Multiplexer" },
+        { "label": "Wikipedia · Logic gate", "url": "https://en.wikipedia.org/wiki/Logic_gate" }
+      ],
+      "sample": "const y = (a & (1 - s)) | (b & s)",
+      "strings": {
+        "signali": "Signals",
+        "podavame_a_b_s_vhodat_s": "We apply A = {a}, B = {b}, S = {k}. The input S chooses which of the two signals is enabled.",
+        "obarnatiyat_izbor_e_klon_a_e": "The inverted select is {p0}. Branch A is enabled by ¬S, and B by S.",
+        "a_s_dava_b_s_dava": "A ∧ ¬S gives {left}. B ∧ S gives {right}. The branch not selected is forced to 0.",
+        "obedinyavame_klonovete_s_or": "We merge the branches with OR. The final output follows input {p0}, including when it is 0."
+      }
+    },
+    "alu": {
+      "name": "8-bit ALU",
+      "title": "When does a correct result look wrong?",
+      "core": "The arithmetic logic unit (ALU) performs the chosen operation on two bytes and returns eight result bits plus flags. In addition, the carry travels from the lowest bit to the highest, and subtraction is reduced to addition: A − B = A + ¬B + 1. The same eight bits can be read as an unsigned number (0–255) or a signed one (−128–127). That is why the ALU raises two different flags: C for carry and V for signed overflow.",
+      "assume": "The path is measured in stages. With ripple carry each bit is one stage, 8 in total. Carry lookahead cuts them to 4, and AND and XOR finish in one stage. Area is measured in cells: one cell is the AND or XOR logic for one bit. The ripple-carry adder takes 14 cells, the carry-lookahead adder 22. The bits shown explain the result and are not clock cycles of a physical ALU.",
+      "terms": [
+        { "name": "Carry", "def": "The bit carried beyond the top bit in unsigned addition.", "example": "255 + 1 leaves 0 and C = 1." },
+        { "name": "Overflow", "def": "The flag for a signed result that does not fit.", "example": "127 + 1 gives 10000000₂, which as a signed number is −128." },
+        { "name": "ALU (arithmetic logic unit)", "def": "A circuit for arithmetic and bitwise operations.", "example": "XOR returns a one wherever the corresponding bits differ." }
+      ],
+      "inputs": [
+        { "label": "Input A", "options": ["127", "255", "42", "0"] },
+        { "label": "Input B", "options": ["1", "15", "42"] },
+        { "label": "Operation", "options": ["ADD", "SUB", "AND", "XOR"] },
+        { "label": "Carry", "options": ["Ripple", "Lookahead"] }
+      ],
+      "fields": ["Result", "C / V", "Unsigned byte"],
+      "target": "Get a result of zero from an addition with carry C = 1, but without signed overflow.",
+      "hint": "Use the largest unsigned value and add one.",
+      "trade": { "a": "Path · stages", "b": "Area · cells", "text": "Computing the carry in groups shortens the path, but needs more logic. AND and XOR do not use the carry." },
+      "takeaways": [
+        "The C flag signals overflow for unsigned numbers, and V for signed numbers.",
+        "255 + 1 gives 0 and C = 1. For 8 bits the result is correct, but it is wrong if you expected 256.",
+        "Ripple carry is simple but slow, because each bit waits for the previous one. Carry lookahead is faster, but needs more logic."
+      ],
+      "where": "Byte arrays in JavaScript show the same wraparound: in a `Uint8Array`, 255 + 1 is stored as 0, and in an `Int8Array`, 127 + 1 becomes −128. For the same reason an 8-bit counter in a game rolls over from 255 to 0.",
+      "quiz": {
+        "question": "A = 127, B = 1, operation ADD. The result is 1000 0000. Which flag is raised?",
+        "options": [
+          "C, because there is a carry out of the top bit",
+          "V, because two positive signed numbers gave a negative result",
+          "Neither, because 128 fits in 8 bits"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The carry out of bit 7 is 0: 127 + 1 = 128 fits in 8 unsigned bits.",
+          "Yes. Read as signed numbers, 127 + 1 gives −128. That is signed overflow.",
+          "Partly. As an unsigned number the result is correct, but the ALU also tracks the signed reading, where 128 does not fit."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Arithmetic logic unit", "url": "https://en.wikipedia.org/wiki/Arithmetic_logic_unit" },
+        { "label": "Wikipedia · Carry-lookahead adder", "url": "https://en.wikipedia.org/wiki/Carry-lookahead_adder" },
+        { "label": "Wikipedia · Overflow flag", "url": "https://en.wikipedia.org/wiki/Overflow_flag" }
+      ],
+      "sample": "const byte = (a + b) & 255\nconst signed = byte >= 128 ? byte - 256 : byte",
+      "strings": {
+        "ot_bit_0_kam_bit_7": "From bit 0 to bit 7",
+        "vrazka_c4": "C4 link",
+        "nachalen_cin_1": "Initial Cin = 1",
+        "nachalen_cin_0": "Initial Cin = 0",
+        "ima": "yes",
+        "nyama": "no",
+        "operandi": "Operands",
+        "obrashtame_bitovete_na_b_i": "We invert the bits of B and start with a carry of 1.",
+        "zapochvame_ot_bit_0_vdyasno": "We start from bit 0 on the right.",
+        "bit": "bit ",
+        "zapisvame_na_pozitsiya": "{u} + {v} + {ci} = {sum}. We write {z} at position {k}. The carry upwards is {c}.",
+        "dava_tuk_bitovete_ne_si": "{u} {p0} {v} gives {z}. Here the bits pass no carry to each other.",
+        "flagove": "Flags",
+        "bez_znak_poluchavame_sas": "Unsigned, we get {x}. Signed, this is {p0}. C = {c}, V = {ov}, Z = {p1}. For SUB, C = 1 here means no borrow."
+      }
+    },
+    "registers": {
+      "name": "Registers",
+      "title": "When does a register accept a new value?",
+      "core": "A D flip-flop stores one bit and updates it only at one moment: the rising edge of the clock. Eight flip-flops sharing a clock form an 8-bit register. The enable signal EN decides whether, at the edge, the register takes the input D or keeps its old value. Between edges the output Q stays stable, whatever the input does.",
+      "assume": "Setup and hold times are met. We watch the first register, which holds 42 at the start. In a bank of four registers the write goes only to the selected one, and the others keep their values.",
+      "terms": [
+        { "name": "D flip-flop", "def": "A memory element that takes the input D on a chosen clock edge.", "example": "With Q = 1, D = 0 and a rising edge, Q becomes 0." },
+        { "name": "EN (enable)", "def": "A signal that allows writing.", "example": "With EN = 0 the register keeps 42, even if D is 99." }
+      ],
+      "inputs": [
+        { "label": "Input D", "options": ["99", "7", "255"] },
+        { "label": "Write EN", "options": ["Yes", "No"] },
+        { "label": "Clock CLK", "options": ["0 → 1", "1 → 0"] },
+        { "label": "Bank", "options": ["1 register", "4 registers"] }
+      ],
+      "fields": ["D", "Clock", "Output Q"],
+      "target": "Apply 255 but keep Q = 42 on a rising edge. Use a bank of four registers.",
+      "hint": "Watch EN. The size of the bank decides how many values you keep.",
+      "trade": { "a": "Bits of storage", "b": "Address bits", "text": "Four registers hold four independent bytes, but choosing one of them takes two address bits and extra logic." },
+      "takeaways": [
+        "A register changes only on a clock edge and only when EN = 1. Otherwise it keeps its value.",
+        "A shared clock lets the whole circuit change state at the same moment, once per cycle.",
+        "More registers hold more values, but need address bits and selection logic."
+      ],
+      "where": "A processor keeps everything it is working on right now in registers: the loop variables, the address of the next instruction, the stack pointer. That is why a compiler tries to keep the busiest variables in registers rather than in memory.",
+      "quiz": {
+        "question": "EN = 0 and the input D is 255. A rising clock edge arrives. What happens to Q?",
+        "options": [
+          "Q becomes 255, because the edge always writes",
+          "Q keeps its old value",
+          "Q becomes 0 while EN is 0"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The edge writes only when writing is enabled.",
+          "Yes. With EN = 0 the flip-flops do not take D and keep their contents.",
+          "No. EN does not reset the register, it only blocks writing."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Flip-flop", "url": "https://en.wikipedia.org/wiki/Flip-flop_(electronics)" },
+        { "label": "Wikipedia · Processor register", "url": "https://en.wikipedia.org/wiki/Processor_register" }
+      ],
+      "sample": "if (risingEdge && enable) Q = D",
+      "strings": {
+        "32_bita_v_bankata": "32 bits in the bank",
+        "8_bita_v_bankata": "8 bits in the bank",
+        "vhod_d": "Input D",
+        "trigeri_8": "Flip-flops × 8",
+        "izhod_q": "Output Q",
+        "pamet": "Storage",
+        "parviyat_registar_sadarzha": "The first register holds the number 42. We watch only that one.",
+        "nov_vhod": "New input",
+        "promenyame_d_predi_fronta_i": "We change D before the edge and hold it stable. Q still keeps the old value.",
+        "front": "Edge",
+        "padashtiyat_front_ne": "A falling edge does not trigger these flip-flops.",
+        "ima_narastvasht_front_no_en": "There is a rising edge, but EN is 0. The feedback loop keeps the old Q.",
+        "en_e_1_pri_narastvasht_front": "EN is 1 at a rising edge. After the flip-flop delay, Q reflects D.",
+        "zadarzhane": "Hold",
+        "vrashtame_vhoda_d_na_0_bez": "We set the input D back to 0 without a new edge. The stored byte stays in the register."
+      }
+    },
+    "out-of-order-core": {
+      "name": "Parallel core",
+      "title": "Why does a later instruction finish first?",
+      "core": "Instructions pass through the stages of a pipeline, and each one starts before the previous one has finished. An out-of-order core starts any instruction whose inputs are ready, even if an earlier one is still waiting for memory. Register renaming gives every write a new physical register, so two instructions can write to R1 without getting in each other's way. The reorder buffer (ROB) then commits the results in program order.",
+      "assume": "The program is a LOAD into R1, an ADD that reads R1, and an independent XOR that writes to R1 again. The LOAD takes 2 or 6 cycles, while ADD and XOR take one cycle each on separate execution units. Commit in the ROB is not counted. Hardware complexity is in notional units: the simple core is 2, out-of-order issue adds 3, and a second issue slot adds 2.",
+      "terms": [
+        { "name": "Pipeline", "def": "The execution of an instruction is split into stages: fetch, decode, execute, write back. In each cycle, different instructions are in different stages.", "example": "While ADD executes, the next instruction is already being decoded. In depth: the CPU module, lesson “Pipeline”." },
+        { "name": "Out-of-order execution", "def": "Issuing a ready operation out of program order while respecting dependencies.", "example": "XOR uses R4 and R5 while the LOAD waits for RAM." },
+        { "name": "Register renaming", "def": "Every new write to an architectural register gets its own physical register, so older readers do not lose their value.", "example": "LOAD writes to R1 and gets P1. The later XOR also writes to R1, but gets P2, so ADD keeps reading P1." },
+        { "name": "ROB (reorder buffer)", "def": "A buffer that puts the results back in order when instructions commit.", "example": "The finished XOR waits for the earlier LOAD before it commits." },
+        { "name": "Superscalar core", "def": "A core that can issue several operations per cycle.", "example": "Two independent operations can use different units at the same time." }
+      ],
+      "inputs": [
+        { "label": "Issue", "options": ["In order", "Out of order"] },
+        { "label": "Width", "options": ["1", "2"] },
+        { "label": "LOAD", "options": ["2 cycles", "6 cycles"] }
+      ],
+      "fields": ["R1 → version", "XOR done", "Last cycle"],
+      "target": "With a slow LOAD and width 1, finish all three operations by cycle 7.",
+      "hint": "Let the waiting ADD step aside for now. The true dependency on the LOAD remains.",
+      "trade": { "a": "Cycles to result", "b": "Complexity · units", "text": "Wider issue and searching for ready instructions shorten the time, but need more hardware. Waiting that is already hidden is not saved a second time." },
+      "takeaways": [
+        "Out-of-order execution hides waiting: while the LOAD waits for memory, independent work goes on.",
+        "The true dependency remains: ADD cannot start before the LOAD has brought R1.",
+        "Renaming removes false dependencies, where two instructions merely use the same register name."
+      ],
+      "where": "This is why modern processors stay fast even though memory answers after hundreds of cycles: they run dozens of independent instructions ahead. Code with a long chain of dependencies, such as walking a linked list, gives them no such chance.",
+      "quiz": {
+        "question": "Why can XOR finish before ADD, even though it comes later in the program?",
+        "options": [
+          "Because XOR is a simpler operation than ADD",
+          "Because XOR does not depend on the LOAD, and renaming gives it a separate register",
+          "Because the processor runs the instructions in reverse order"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. In the model ADD and XOR take one cycle each. The difference is that ADD waits for data.",
+          "Yes. The inputs of XOR are ready, and its write goes to P2, so it does not spoil P1, which ADD still has to read.",
+          "No. The processor starts the ready instructions, and the ROB keeps program order at commit."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Out-of-order execution", "url": "https://en.wikipedia.org/wiki/Out-of-order_execution" },
+        { "label": "Wikipedia · Register renaming", "url": "https://en.wikipedia.org/wiki/Register_renaming" },
+        { "label": "Cornell CS 3410 · Processor and datapath", "url": "https://www.cs.cornell.edu/courses/cs3410/2024fa/notes/proc.html" }
+      ],
+      "sample": "LOAD R1, [A]\nADD  R3, R1, R2\nXOR  R1, R4, R5",
+      "strings": {
+        "izpalnenie_taktove": "Execution · cycles",
+        "add_chete_p1_xor_pishe_p2": "ADD reads P1, XOR writes P2",
+        "izchakva_dekodirane": "Waiting for decode",
+        "dekodirane": "Decode",
+        "load_zapisva_r1_add_chaka": "LOAD writes R1. ADD waits for that value. The independent XOR writes to R1 again.",
+        "versii": "Versions",
+        "novoto_ime_za_load_e_p1_add": "The new name for the LOAD is P1. ADD now points to P1. XOR gets P2 and can write without changing the input of ADD.",
+        "izdavane": "Issue",
+        "planirovchikat_namira": "The scheduler finds the free XOR.",
+        "redat_na_izdavane_zadarzha": "The issue order holds XOR behind the dependent ADD.",
+        "load_zapochva_v_takt_1_xor": "LOAD starts in cycle 1. {p0} XOR finishes in cycle {start}.",
+        "zavarshvane": "Completion",
+        "add_mozhe_da_polzva_p1_v": "ADD can use P1 in cycle {p0}. The last result is ready in cycle {finish}. Commit keeps program order and is not counted."
+      }
+    },
+    "branch-prediction": {
+      "name": "Branch prediction",
+      "title": "What does a wrong prediction cost?",
+      "core": "At a conditional branch the processor does not wait to find out whether it will jump. The branch predictor guesses the direction and the core continues along it speculatively (speculative execution). If the guess is wrong, the speculative work is thrown away and a few cycles are lost. A two-bit saturating counter flips its prediction only after two misses in a row, so a single exception does not confuse it.",
+      "assume": "The branch sits at the end of a loop and runs eight times. T means taken (jump), N means not taken (continue in order). Every check costs one cycle, and every miss adds a penalty of 2 or 8 cycles. The two-bit counter starts in the weak state for N.",
+      "terms": [
+        { "name": "Branch predictor", "def": "A mechanism that predicts the next address.", "example": "A one-bit scheme remembers the last outcome." },
+        { "name": "Speculative execution", "def": "Doing work ahead of time along the predicted path.", "example": "On a miss, the processor cancels the results that have not been committed." },
+        { "name": "Saturating counter", "def": "A counter with a lower and an upper limit.", "example": "The values 0 and 1 predict N, while 2 and 3 predict T." }
+      ],
+      "inputs": [
+        { "label": "Branches", "options": ["TTTNTTTN", "TNTNTNTN", "NNNNTTTT"] },
+        { "label": "Predictor", "options": ["Always N", "Last", "2-bit"] },
+        { "label": "Penalty", "options": ["2 cycles", "8 cycles"] }
+      ],
+      "fields": ["Prediction", "Actual", "Misses"],
+      "target": "With TTTNTTTN and an 8-cycle penalty, keep the misses to three or fewer.",
+      "hint": "A single exception at the end of a loop should not immediately flip a stable prediction.",
+      "trade": { "a": "Cycles", "b": "Bits of history", "text": "A longer history helps with a stable pattern, but reacts more slowly to a lasting change." },
+      "takeaways": [
+        "A predictor wins when branches follow a pattern. With random data, misses are unavoidable.",
+        "A two-bit counter tolerates one exception, such as the loop exit, without flipping its prediction.",
+        "The cost of a miss grows with the depth of the pipeline: the more work has been started, the more is thrown away."
+      ],
+      "where": "A loop with a condition on a sorted array is usually faster than the same loop on a shuffled array, because with sorted data the condition changes its value only once. That is why performance-critical code sometimes replaces the condition with a branch-free calculation.",
+      "quiz": {
+        "question": "The pattern is TNTNTNTN. Which predictor makes the fewest misses?",
+        "options": [
+          "The two-bit counter, because it remembers more",
+          "Remembering the last outcome",
+          "The static prediction “always N”"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. With alternation the two-bit counter swings between its weak states and misses at every branch.",
+          "No. The last outcome is always the opposite of the next one, so this scheme misses every time.",
+          "Yes. “Always N” gets every second run right, while the other two schemes miss every one."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Branch predictor", "url": "https://en.wikipedia.org/wiki/Branch_predictor" },
+        { "label": "Dan Luu · Branch prediction", "url": "https://danluu.com/branch-prediction/" }
+      ],
+      "strings": {
+        "uslovni_prehodi": "Conditional branches",
+        "prognoza_rezultat": "Prediction / outcome",
+        "pravilno": "Correct",
+        "otmyana": "Flush",
+        "greshni_prognozi": "Mispredictions",
+        "start": "Start",
+        "zapochvame_s_prognoza_n": "We start with prediction N. The two-bit counter is in the weak state for N.",
+        "otmenyame_greshniya_pat_i": "We discard the wrong path and lose ",
+        "takta": " cycles.",
+        "prodalzhavame_bez_nakazanie": "We continue without a penalty.",
+        "sled_promyanata_broyachat_e": "After the update the counter is ",
+        "zapomnyame": "We remember ",
+        "statichnata_prognoza_ostava": "The static prediction stays N."
+      }
+    },
+    "cache-hierarchy": {
+      "name": "Cache hierarchy",
+      "title": "When do two lines keep evicting each other?",
+      "core": "A cache keeps copies of recently used data close to the core. The lookup goes level by level: L1 is the smallest and fastest, then L2 and L3, and finally RAM. Data is loaded in whole cache lines. Associativity decides where in the cache a given line may go: with direct mapping it has only one place, with full associativity it can go anywhere.",
+      "assume": "L1 has two places, L2 has four, and L3 holds every line in the example. The cost of a hit includes the earlier checks: L1 costs 1 cycle, L2 4, L3 12, and RAM 60 cycles. With direct mapping the even lines share slot 0 and the odd lines slot 1. L2 is inclusive and replaces by LRU. Prefetching fits between requests.",
+      "terms": [
+        { "name": "Cache line", "def": "The smallest block of data the cache loads and keeps at once. In real processors it is usually 64 B.", "example": "Reading a single byte loads the whole line it belongs to." },
+        { "name": "Associativity", "def": "The number of possible places for a line within one set.", "example": "Two places let lines 0 and 2 stay at the same time." },
+        { "name": "FIFO (first in, first out)", "def": "Replacement in the order the lines were loaded.", "example": "Under FIFO, a hit on line 0 does not make it newer." },
+        { "name": "Prefetch", "def": "Reading data that is likely to be needed before it is requested.", "example": "After line 0 we load line 1 into L2." },
+        { "name": "Cache level", "def": "A layer of memory with a given capacity and latency.", "example": "After a miss in L1, a hit in L2 is possible without reading RAM." }
+      ],
+      "inputs": [
+        { "label": "Lines", "options": ["0 2 0 2 0 2", "0 1 0 2 0 1", "0 1 2 3 4 0"] },
+        { "label": "L1", "options": ["Direct", "2 places · FIFO", "2 places · LRU"] },
+        { "label": "Prefetch", "options": ["None", "Next into L2"] }
+      ],
+      "fields": ["L1", "Source", "Cycles"],
+      "target": "With 0 and 2 alternating, reach 124 cycles with exactly two lines read from RAM.",
+      "hint": "Do not let the two even lines share one slot. Unneeded prefetching adds traffic.",
+      "trade": { "a": "Cycles", "b": "Lines from RAM", "text": "Prefetching hides waiting with sequential access, but with scattered access it adds unneeded traffic from RAM." },
+      "takeaways": [
+        "Two lines competing for one place can keep evicting each other, even when the cache has free places elsewhere.",
+        "Higher associativity reduces such conflicts, but needs more comparisons per lookup.",
+        "LRU keeps the most recently used line. FIFO evicts the earliest loaded one, even if it was just used."
+      ],
+      "where": "A two-dimensional array whose width is an exact power of two is sometimes surprisingly slow to walk by columns: the elements of one column land in the same places in the cache and evict each other. A few unused elements at the end of each row can speed such code up.",
+      "quiz": {
+        "question": "Lines 0 and 2 alternate, and L1 is direct-mapped. Why does almost every read go to L2?",
+        "options": [
+          "Because L1 is full of other data",
+          "Because the two even lines compete for slot 0 and each one evicts the other",
+          "Because L1 does not keep even lines"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The second slot of L1 stays empty the whole time.",
+          "Yes. With direct mapping both lines have the same place and keep evicting each other.",
+          "No. It keeps them, but only in slot 0, and there is room for just one."
+        ]
+      },
+      "sources": [
+        { "label": "Cornell CS 3410 · Caches", "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html" },
+        { "label": "Wikipedia · CPU cache", "url": "https://en.wikipedia.org/wiki/CPU_cache" }
+      ],
+      "strings": {
+        "danni_v_kesha": "Data in the cache",
+        "iztochnik": "Source · ",
+        "prazni_linii": "Empty lines",
+        "vreme_za_tarsene": "Lookup time",
+        "takta": " cycles",
+        "start": "Start",
+        "prazni_keshove_tsenata_na": "Empty caches. The cost of a hit includes the earlier checks. L1 = 1, L2 = 4, L3 = 12, RAM = 60 cycles.",
+        "liniya_idva_ot": "Line {n} comes from {src}.",
+        "liniya_napuska_l1": "Line {p0} leaves L1.",
+        "podnovyavame_reda_na": "We refresh the usage order. ",
+        "podgotvyame_i_v_l2": "We also prepare {p0} in L2.",
+        "obshto_procheteni_linii_ot": "Total lines read from RAM · "
+      }
+    },
+    "cache-coherence": {
+      "name": "Coherence",
+      "title": "Who holds the latest copy?",
+      "core": "When several cores keep copies of one cache line, coherence guarantees that none of them reads a stale value. Under the MESI protocol every copy has a state: M (modified), E (exclusive and clean), S (shared) or I (invalid). Before writing, a core must hold the only valid copy, so it sends an invalidation to the others.",
+      "assume": "There are two cores, A and B, and one line that holds 7 in memory. A reads first, then one of the cores writes 9. We count the logical bus requests for reading or for write permission, without the replies.",
+      "terms": [
+        { "name": "MESI (Modified, Exclusive, Shared, Invalid)", "def": "A protocol that coordinates the copies of one line.", "example": "When core A writes, the S copy in B becomes I." },
+        { "name": "Invalidation", "def": "A message with which the core about to write marks the other copies of the line as invalid (I).", "example": "Before B writes 9, the copy in A becomes I, and the next read by A has to fetch the new value." }
+      ],
+      "inputs": [
+        { "label": "Core B", "options": ["Reads", "Does not read"] },
+        { "label": "Then", "options": ["A writes", "B writes"] },
+        { "label": "Finally A", "options": ["Reads", "Waits"] }
+      ],
+      "fields": ["A", "B", "Valid copies"],
+      "target": "End with two copies of the value 9 and at most three bus requests.",
+      "hint": "Let B write without reading first. At the end, A has to ask for the new value.",
+      "trade": { "a": "Bus requests", "b": "Valid copies", "text": "Sharing speeds up future local reads, but the next writer will have to invalidate every copy." },
+      "takeaways": [
+        "Reading from several cores is cheap: the copies are in state S and each core reads locally.",
+        "Writing needs exclusive permission. The other copies become I, and their next read is a miss.",
+        "A core in state E can write without a bus request, because it knows nobody else has a copy."
+      ],
+      "where": "Two threads that often update different variables in the same cache line slow each other down, because every write invalidates the other core's copy. This is false sharing. It is avoided by placing the busy data of different threads in separate lines.",
+      "quiz": {
+        "question": "Core A holds the line in state E and writes to it. How many bus requests does the write need?",
+        "options": [
+          "None, because no other core has a copy",
+          "One, to invalidate the copy in B",
+          "Two: a read and then write permission"
+        ],
+        "answer": 0,
+        "feedback": [
+          "Yes. E means A holds the only copy, so it goes straight to M.",
+          "No. In state E there is no copy in B to invalidate.",
+          "No. A already has the data and the permission. The state simply becomes M."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · MESI protocol", "url": "https://en.wikipedia.org/wiki/MESI_protocol" },
+        { "label": "Wikipedia · Cache coherence", "url": "https://en.wikipedia.org/wiki/Cache_coherence" }
+      ],
+      "sample": "L1 miss → L2 → L3 → RAM\nAfter a miss in L1, the answer may come from another cache. On replacement, LRU prefers the least recently used line.",
+      "strings": {
+        "validni_kopiya": "Valid copies · ",
+        "kesh_a": "Cache A",
+        "kesh_b": "Cache B",
+        "yadro_a": "Core A",
+        "obshta_shina": "Shared bus",
+        "yadro_b": "Core B",
+        "liniya_s_danni": "Data line",
+        "i_nevalidna": "I · invalid",
+        "nyama_keshirani_kopiya": "There are no cached copies. Memory holds 7.",
+        "chete_a": "A reads",
+        "pri_propusk_a_poluchava": "On a miss, A gets the only clean copy.",
+        "deystvie_b": "B acts",
+        "nyama_vtori_chitatel_i_a": "There is no second reader, and A keeps E.",
+        "cheteneto_ot_b_pravi_dvete": "The read by B makes both copies shared.",
+        "zapis": "Write",
+        "pisheshtoto_yadro_vzema": "The writing core takes write permission and invalidates the other copy. The new value is 9.",
+        "a_ima_e_zatova_preminava_v_m": "A holds E, so it moves to M without an invalidation request.",
+        "proverka": "Check",
+        "a_chete_otnovo_promenenata": "A reads again. The modified value is shared, and both copies are S with 9.",
+        "ne_e_neobhodimo_novo": "No new sharing is needed. The last writer keeps the modified line."
+      }
+    },
+    "ram-controller": {
+      "name": "RAM controller",
+      "title": "What waits while memory refreshes?",
+      "core": "The memory controller turns the processor's requests into commands for the DRAM chips and decides in which order to carry them out. DRAM cells lose their charge, so every rank, a group of chips that work together, regularly pauses to refresh. The controller can serve a request to another, free rank instead of waiting. In memory with ECC, extra check bits detect errors and correct the single ones.",
+      "assume": "Rank 0 refreshes for 8 cycles, and the first request to it is blocked. We watch the second, independent request. When two requests are ready, the older one wins. Reading the codeword takes 4 cycles, and correcting one error takes one more. The selection logic is in notional units: in-order service is 1, picking a ready request is 3.",
+      "terms": [
+        { "name": "Refresh", "def": "Regularly restoring the charge in the cells.", "example": "In the model, rank 0 is blocked for 8 cycles." },
+        { "name": "ECC (error-correcting code)", "def": "Extra check bits for detecting and correcting errors.", "example": "With SECDED, one error in a codeword is corrected and two are detected." }
+      ],
+      "inputs": [
+        { "label": "Target", "options": ["Rank 0", "Rank 1"] },
+        { "label": "Policy", "options": ["In order", "Ready first"] },
+        { "label": "Errors in word", "options": ["0", "1", "2"] }
+      ],
+      "fields": ["Waiting", "Check", "Check done · cycle"],
+      "target": "Read and correct exactly one error by the fifth cycle.",
+      "hint": "The request has to go to another rank and get around the blocked one.",
+      "trade": { "a": "Waiting · cycles", "b": "Selection logic · units", "text": "Getting around a blocked request saves waiting, but needs logic to track the ready requests. Real scheduling also accounts for bus constraints and fairness." },
+      "takeaways": [
+        "Refresh cannot be avoided, but it does not stop all of memory, only the rank being refreshed.",
+        "Serving a ready request before a blocked one cuts waiting, but needs a more complex controller.",
+        "ECC corrects a single error and detects a double one, but cannot correct it."
+      ],
+      "where": "Servers almost always use ECC memory: with a lot of memory and months of continuous running, single-bit errors really do happen. Most home computers run without ECC, and such an error can go unnoticed.",
+      "quiz": {
+        "question": "The word contains two wrong bits. What does ECC do in the model?",
+        "options": [
+          "It corrects both bits in two more cycles",
+          "It detects the error, but does not return the word as reliable",
+          "It notices nothing and returns wrong data"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Such a code corrects only a single error.",
+          "Yes. Two errors are detected but cannot be corrected, so the read ends with a failure.",
+          "No. Two errors are detected. Errors can go unnoticed only with more wrong bits."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Memory refresh", "url": "https://en.wikipedia.org/wiki/Memory_refresh" },
+        { "label": "Wikipedia · Memory rank", "url": "https://en.wikipedia.org/wiki/Memory_rank" },
+        { "label": "Wikipedia · ECC memory", "url": "https://en.wikipedia.org/wiki/ECC_memory" }
+      ],
+      "strings": {
+        "rangove_interval_0_16": "Ranks · interval 0…16",
+        "izbor_rang": "Choice → rank ",
+        "rang_0": "Rank 0",
+        "rang_1": "Rank 1",
+        "parva_zayavka": "First request",
+        "tselevo_chetene": "Target read",
+        "opresnyavane": "Refresh",
+        "v_nachaloto_rang_0_zapochva": "At the start, rank 0 begins a refresh. The first request to it is blocked. We watch the second, independent request. When two requests are ready, the older one wins.",
+        "izbor": "Choice",
+        "vtorata_zayavka_chaka_osem": "The second request waits eight cycles for the refresh and four more for the first request. The cause is the shared rank or in-order service.",
+        "vtorata_zayavka_mozhe_da": "The second request can get around the first one and use the free rank 1.",
+        "chetene": "Read",
+        "modelat_otdelya_chetiri": "The model allows four cycles to receive the codeword.",
+        "gr": " err.",
+        "dumata_preminava_proverkata": "The word passes the check.",
+        "korigirame_edinichna_greshka": "We correct a single error in one more cycle.",
+        "dvete_greshki_sa_otkriti_ne": "Both errors are detected. We do not return the word as reliable.",
+        "popravena": "Corrected",
+        "otkaz": "Failed"
+      }
+    },
+    "nand-channels": {
+      "name": "NAND channels",
+      "title": "Why do spare pages have a cost?",
+      "core": "Flash memory cannot overwrite a page in place: first it has to erase the whole block, and a block holds many pages. So the controller writes new data to free space and cleans up old blocks later, copying their valid pages first. These extra writes increase the write amplification (WAF). Wear leveling spreads erases across the blocks, and independent channels program several pages at the same time.",
+      "assume": "The host sends 8 new pages out of 100 in total. The block being cleaned has 6 valid pages with 10% spare area, and 2 with 20%. Moving cold data adds 2 more pages. Programming one page takes 1 cycle per channel. We do not count reading, erasing or metadata.",
+      "terms": [
+        { "name": "Overprovisioning", "def": "Capacity hidden from the host that the controller can use.", "example": "With 100 physical pages and 80 visible, 20 are spare." },
+        { "name": "Wear leveling", "def": "Spreading erase cycles across the blocks.", "example": "Cold data can be moved to free up a rarely erased block." },
+        { "name": "Write amplification (WAF)", "def": "The ratio between the pages physically written and the pages the host asked to write.", "example": "8 new and 6 copied pages give WAF = 14 / 8 = 1.75." }
+      ],
+      "inputs": [
+        { "label": "Spare area", "options": ["10%", "20%"] },
+        { "label": "Channels", "options": ["1", "2", "4"] },
+        { "label": "Leveling", "options": ["New writes only", "Move cold data"] }
+      ],
+      "fields": ["Physical writes", "WAF", "Time · cycles"],
+      "target": "With cold data moving actively, reach WAF ≤ 1.5 and at most 3 cycles.",
+      "hint": "Two extra pages come from wear leveling. Leave room and use every channel.",
+      "trade": { "a": "Write cycles", "b": "Visible pages", "text": "A larger spare area lets the controller pick a block with fewer valid pages, but reduces the visible capacity. The relationship is not universal." },
+      "takeaways": [
+        "An SSD writes more than you ask for: cleanup copies the valid pages before erasing a block.",
+        "More spare area means less copying and a lower WAF.",
+        "Channels do not reduce the work, but carry it out in parallel."
+      ],
+      "where": "An almost full SSD writes more slowly and wears out faster, because with little free space every cleanup copies more valid data. That is why manufacturers keep a hidden reserve, and the TRIM command tells the drive which pages are no longer needed.",
+      "quiz": {
+        "question": "Why does a larger spare area lower the WAF in the model?",
+        "options": [
+          "Because spare pages are written faster",
+          "Because the block being cleaned holds fewer valid pages to copy",
+          "Because the spare area replaces wear leveling"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Every page program takes the same time. The difference is in the number of writes.",
+          "Yes. With 20% spare area the block has 2 valid pages instead of 6, so less is copied.",
+          "No. Wear leveling is a separate setting and adds its own 2 pages."
+        ]
+      },
+      "sources": [
+        { "label": "OSTEP · Flash-based SSDs", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" },
+        { "label": "Wikipedia · Write amplification", "url": "https://en.wikipedia.org/wiki/Write_amplification" },
+        { "label": "Wikipedia · Wear leveling", "url": "https://en.wikipedia.org/wiki/Wear_leveling" }
+      ],
+      "strings": {
+        "kanala": " channels",
+        "zapisi": "Writes ",
+        "host": "Host",
+        "pochistvane": "Cleanup",
+        "dopalnitelno_mestene": "Extra moves",
+        "ot_obshto_100_stranitsi": "Out of 100 pages in total, we accept eight new program requests.",
+        "v_tozi_primer_izbraniyat": "In this example the chosen block has {copies} valid pages. We copy them before erasing.",
+        "iznosvane": "Wear",
+        "premestvame_oshte_dve_ryadko": "We move two more rarely changed pages to free up a less worn block.",
+        "sega_razpredelyame_samo": "Now we distribute only the new writes. We do not move cold data.",
+        "kanali": "Channels",
+        "razpredelyame_programiraniya": "We distribute {n} page programs across {p0} independent channels. The last, partial batch also takes a cycle."
+      }
+    },
+    "ssd-error-correction": {
+      "name": "SSD error correction",
+      "title": "When does an SSD have to read again?",
+      "core": "Every page in flash memory is stored together with check bits. The data and the check bits form a codeword, and the ECC decoder corrects up to a certain number of wrong bits in it. As the cells wear, their charge levels blur and errors grow. If they exceed the budget, the controller can try a read retry with a different voltage threshold.",
+      "assume": "The codeword carries 1024 B of useful data and has 3, 7, 10 or 14 wrong bits. ECC corrects up to 4 bits with 10 B of check data, or up to 8 bits with 20 B. A read retry removes 3 errors. Time is in notional units: one read is 10 units, and decoding adds 1 with 4-bit ECC and 3 with 8-bit ECC. The numbers are illustrative.",
+      "terms": [
+        { "name": "Codeword", "def": "Data together with its check bits.", "example": "In the example the useful data is 1024 B." },
+        { "name": "ECC (error-correcting code)", "def": "Redundant data for detecting and correcting errors.", "example": "The decoder in the model corrects up to 4 or 8 bits." },
+        { "name": "Read retry", "def": "A new read with changed sensing parameters.", "example": "At borderline voltages the second read may return fewer wrong bits." }
+      ],
+      "inputs": [
+        { "label": "Wrong bits", "options": ["3", "7", "10", "14"] },
+        { "label": "ECC budget", "options": ["4 bits", "8 bits"] },
+        { "label": "Read retry", "options": ["No", "When needed"] }
+      ],
+      "fields": ["Errors", "Reads", "Result"],
+      "target": "Recover a word with 10 wrong bits in no more than two reads.",
+      "hint": "Changing the threshold alone leaves 7 wrong bits.",
+      "trade": { "a": "Time · units", "b": "Check bytes", "text": "More check data takes space, and a retry makes the read longer. Real codes and the chance of success depend on the controller." },
+      "takeaways": [
+        "ECC corrects errors only up to its budget. Beyond it, the data cannot be recovered from this read.",
+        "A read retry with a different threshold can reduce the errors, but doubles the read time.",
+        "A stronger code tolerates more errors, but needs more check data and slower decoding."
+      ],
+      "where": "An old or heavily worn SSD sometimes reads noticeably more slowly without losing data: the controller falls back on read retries and heavier decoding more and more often.",
+      "quiz": {
+        "question": "There are 10 wrong bits and ECC with a budget of 8. What lets the data be recovered?",
+        "options": [
+          "Nothing, with 10 wrong bits the data is always lost",
+          "A read retry that brings the errors down to 7",
+          "Nothing extra, the budget is enough"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. A read retry with a new threshold can bring the errors under the budget.",
+          "Yes. After the second read, 7 wrong bits remain, which 8-bit ECC corrects.",
+          "No. 10 wrong bits exceed the budget of 8."
+        ]
+      },
+      "sources": [
+        { "label": "OSTEP · Flash-based SSDs", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" },
+        { "label": "Wikipedia · Low-density parity-check code (LDPC)", "url": "https://en.wikipedia.org/wiki/Low-density_parity-check_code" }
+      ],
+      "strings": {
+        "byudzhet_na_dekodera": "Decoder budget",
+        "bita": " bits",
+        "greshni_bitove": "Wrong bits",
+        "proverka": "Check",
+        "danni": "Data",
+        "prochiti_na_kodovata_duma": "Reads of the codeword",
+        "stranitsa": "Page",
+        "kontrolerat_poluchava": "The controller receives a request for 1024 B of useful data.",
+        "parvo_chetene": "First read",
+        "priemame_greshni_bita_v_edna": "We assume {n} wrong bits in one codeword. We compare them with the budget of {budget}.",
+        "nov_prag": "New threshold",
+        "vtoroto_prochitane_namalyava": "In this scenario the second read reduces the errors by three. We compute the ECC again from scratch.",
+        "dekodirane": "Decode",
+        "dekoderat_vazstanovyava": "The decoder recovers the data within the budget.",
+        "tuk_priemame_che_neuspehat": "Here we assume the failure is detected. The device reports a read error.",
+        "vazstanoveno": "recovered",
+        "greshka": "error"
+      }
+    },
+    "gpu-compute": {
+      "name": "GPU compute",
+      "title": "How many transfers do eight threads need?",
+      "core": "A compute shader launches thousands of threads over an array without drawing any triangles. Threads run in groups, and memory is read in aligned segments. If the threads of a group read neighboring addresses, the hardware coalesces the accesses into a few transfers. Occupancy shows how many groups can run at once: every thread takes registers, and the registers of a core are limited.",
+      "assume": "A group has eight threads, and each reads one 4-byte number. A segment is 32 B, the cache is cold, and every distinct segment is one transfer. The core has 256 registers and room for at most eight groups. No other resources limit occupancy.",
+      "terms": [
+        { "name": "Coalescing", "def": "Serving several accesses with shared transfers.", "example": "Eight consecutive 4-byte numbers can fit in one segment." },
+        { "name": "Occupancy", "def": "The share of slots for resident groups that are in use, relative to the hardware maximum.", "example": "With a limit of eight groups and room for four, occupancy is 50%." }
+      ],
+      "inputs": [
+        { "label": "Stride in elements", "options": ["1", "2", "8"] },
+        { "label": "Start", "options": ["0 B", "4 B"] },
+        { "label": "Registers per thread", "options": ["4", "8", "16"] }
+      ],
+      "fields": ["Addresses", "Occupancy", "Segments"],
+      "target": "Read all the data in one transfer at exactly 50% occupancy, with as many registers per thread as possible.",
+      "hint": "Start from an aligned address and read neighboring numbers. Watch the registers too.",
+      "trade": { "a": "Traffic · B", "b": "Resident groups · %", "text": "Fewer registers allow more groups, but if they run short, temporary values go to memory. Here occupancy and transfer efficiency are independent." },
+      "takeaways": [
+        "Neighboring threads should read neighboring addresses: then eight reads become one transfer.",
+        "Scattered or misaligned access transfers more bytes than needed.",
+        "More registers per thread means fewer groups at once and less chance to hide memory latency."
+      ],
+      "where": "When a GPU processes an image, threads usually walk the pixels row by row, because then neighboring threads read neighboring addresses. For the same reason an array of structures (x, y, z, x, y, z…) is often split into separate arrays for x, y and z.",
+      "quiz": {
+        "question": "The stride is 2 elements instead of 1, and the start is aligned. What happens to the transfer?",
+        "options": [
+          "It stays one transfer, because there are still eight threads",
+          "It becomes two transfers, and half of the bytes moved are not used",
+          "It becomes eight transfers, one per thread"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The addresses now span 64 B, and one segment is 32 B.",
+          "Yes. The addresses fall into two segments, and every second 4-byte element in them is not needed.",
+          "No. That happens with a stride of 8, when each thread lands in a different segment."
+        ]
+      },
+      "sources": [
+        { "label": "NVIDIA · CUDA Best Practices: memory access", "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html" },
+        { "label": "MDN · WebGPU (compute shaders)", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" }
+      ],
+      "sample": "address = base + threadID * stride * 4",
+      "strings": {
+        "adres_v_baytove_8_nishki": "Address in bytes · 8 threads",
+        "zaetost": "Occupancy ",
+        "nishka": "thread",
+        "edin_segment_32_b": "One segment = 32 B",
+        "segmenta": " segments",
+        "s_adres_32": "S = ⌊address / 32⌋",
+        "grupa": "Group",
+        "osem_nishki_iskat_po_edno_4": "Eight threads each ask for one 4-byte number. The useful data is 32 B.",
+        "registri": "Registers",
+        "ima_256_registara_i_maksimum": "There are 256 registers and at most eight groups. Each group needs {p0} registers. No other resources limit execution here.",
+        "adresi": "Addresses",
+        "adresite_v_baytove_sa_vseki": "The byte addresses are {p0}. Each maps to a segment by integer division by 32.",
+        "prenos": "Transfer",
+        "nuzhni_sa_b_prenos_poleznata": "{p0} B of transfer are needed. The useful part is {p1}%. We assume a cold cache and exactly one operation per distinct segment."
+      }
+    },
+    "gpu-divergence": {
+      "name": "GPU branching",
+      "title": "Why do two equally large jobs run differently?",
+      "core": "A GPU runs threads in groups under the SIMT model (single instruction, multiple threads): all threads in a group execute the same instruction at the same time. If the threads of a group take different branches of an `if`, divergence occurs. The hardware then runs the two branches one after the other, and a mask switches off the threads that do not take part in the current branch.",
+      "assume": "There are 16 tasks in two groups of eight threads. Each branch, A or B, is four instructions, and one instruction costs one cycle for the whole group. The tasks are independent and may be reordered, and sorting them costs 2 or 10 cycles.",
+      "terms": [
+        { "name": "SIMT (single instruction, multiple threads)", "def": "One instruction runs for several threads with different data.", "example": "We multiply the coordinates of eight different vertices." },
+        { "name": "Divergence", "def": "Threads in one group take different paths.", "example": "The even threads run A, and the odd ones B." },
+        { "name": "Mask", "def": "An enable bit for every position.", "example": "Mask 1010 activates two of four positions." }
+      ],
+      "inputs": [
+        { "label": "Data", "options": ["8 A and 8 B", "12 A and 4 B"] },
+        { "label": "Order", "options": ["Mixed", "Grouped"] },
+        { "label": "Sorting cost", "options": ["2 cycles", "10 cycles"] }
+      ],
+      "fields": ["Group", "Active threads", "Cycles"],
+      "target": "For 8 A and 8 B, finish in 10 cycles with 100% average activity in both compute branches.",
+      "hint": "Separate the branches in advance if the preparation is cheap enough.",
+      "trade": { "a": "Cycles", "b": "Active lanes · %", "text": "Sorting by branch raises activity, but costs time. If it is expensive, maximum activity no longer gives the shortest time." },
+      "takeaways": [
+        "A group with threads in two branches pays for both: the time is a sum, not a maximum.",
+        "When tasks are grouped by branch, each group runs only one branch at full activity.",
+        "Reordering pays off only if the time saved is more than its cost."
+      ],
+      "where": "A shader with an `if` that depends on each pixel's data can be slower than it looks, because neighboring pixels in a group run both branches. That is why graphics code often replaces conditions with a calculation and a blend (`mix`, `step`), and tasks are sometimes sorted before processing.",
+      "quiz": {
+        "question": "A group has 4 threads in branch A and 4 in branch B. How many cycles does it take if each branch is 4 instructions?",
+        "options": [
+          "4 cycles, because the branches run at the same time",
+          "8 cycles, because the branches run one after the other",
+          "16 cycles, 2 per thread"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Under SIMT the group executes one instruction at a time, so the two branches cannot run together.",
+          "Yes. First A with half the mask, then B with the other half: 4 + 4 cycles.",
+          "No. Threads in one branch run at the same time. We pay per branch, not per thread."
+        ]
+      },
+      "sources": [
+        { "label": "NVIDIA · CUDA Programming Guide: SIMT architecture", "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html" },
+        { "label": "Wikipedia · SIMT", "url": "https://en.wikipedia.org/wiki/Single_instruction,_multiple_threads" }
+      ],
+      "strings": {
+        "16_nishki_g0_i_g1": "16 threads · G0 and G1",
+        "maska": "Mask ",
+        "izbor_na_klon": "Branch choice",
+        "aktivna_nishka": "Active thread",
+        "izchakva": "Waiting",
+        "podredi": "Sort",
+        "grupirame_po_klon": "We group by branch. The preparation costs {cost} cycles.",
+        "zapazvame_vhodniya_red_na": "We keep the input order of the tasks.",
+        "izpalnyavame_chetiri": "We run four instructions for {q}. Threads with zeros wait. Mask {p0}."
+      }
+    }
+  }
+}

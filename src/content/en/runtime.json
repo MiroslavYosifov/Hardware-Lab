@@ -1,0 +1,657 @@
+{
+  "sources": [
+    { "label": "V8 · Maglev and optimizations", "url": "https://v8.dev/blog/maglev" },
+    { "label": "V8 · Garbage collection", "url": "https://v8.dev/blog/concurrent-marking" },
+    { "label": "Node.js · Event loop and worker pool", "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop" },
+    { "label": "MDN · How browsers work", "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" },
+    { "label": "Linux · NAPI", "url": "https://docs.kernel.org/networking/napi.html" },
+    { "label": "PostgreSQL · Data durability", "url": "https://www.postgresql.org/docs/current/wal-reliability.html" }
+  ],
+  "lessons": {
+    "js-execution": {
+      "name": "Running JS",
+      "title": "What reaches the ALU for a + b?",
+      "core": "In JavaScript the + operator can mean adding numbers or joining text, and which one happens depends on the values at run time. The interpreter checks the types on every run and picks the meaning. Optimized machine code assumes the types are the same as before: it checks the assumption (a type check) and, if it holds, uses the integer ADD instruction directly.",
+      "assume": "a is always 10, and b is 20, the string \"20\" or −3. Cost is in notional units: the interpreter's general path costs 6, the optimized numeric path 3, and a failed check with a fall back to the general path 8. The register names and the costs are simplified.",
+      "terms": [
+        { "name": "Operand", "def": "A value an operation acts on.", "example": "In 10 + 20 the operands are 10 and 20." },
+        { "name": "Instruction", "def": "An operation from the set the machine understands.", "example": "ADD writes a sum into a register." },
+        { "name": "Type check", "def": "A condition that guards the assumption of the fast path.", "example": "When b is a string, integer addition is not suitable." }
+      ],
+      "inputs": [
+        { "label": "b", "options": ["20", "\"20\"", "−3"] },
+        { "label": "Path", "options": ["Interpreter", "Optimized"] }
+      ],
+      "fields": ["a", "b", "result"],
+      "target": "Get the number 30 along the specialized numeric path.",
+      "hint": "Tell \"20\" apart from 20.",
+      "trade": { "a": "Cost · units", "b": "Fast-path checks", "text": "Specialization wins with predictable types. A failed check can cost more than the general path." },
+      "takeaways": [
+        "The same + operator can do completely different work depending on the operand types.",
+        "Optimized code is fast because it relies on an assumption about the types and guards it with a cheap check.",
+        "When the types change, the check fails and the fast path loses its advantage."
+      ],
+      "where": "A function that sometimes receives numbers and sometimes strings from a form field cannot stay on the fast numeric path. That is why values from `input.value` are best turned into numbers with `Number()` right away, not in the middle of the calculations.",
+      "quiz": {
+        "question": "b is the string \"20\". What does 10 + b give?",
+        "options": [
+          "30",
+          "\"1020\"",
+          "An error for incompatible types"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Once one operand is a string, + joins text instead of adding.",
+          "Yes. The number 10 becomes \"10\", and the two strings are joined.",
+          "No. JavaScript converts the number to text and raises no error."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Addition (+)", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition" },
+        { "label": "V8 · Maglev and optimizations", "url": "https://v8.dev/blog/maglev" }
+      ],
+      "sample": "function add(a, b) {\n  const result = a + b\n  return result\n}",
+      "strings": {
+        "baytkod": "Bytecode",
+        "operator": "operator",
+        "proveri": "Check",
+        "tekst": "Text",
+        "chisla": "Numbers",
+        "izraz": "Expression",
+        "otsenyavame_const_result_a_b": "We evaluate const result = a + b with a = 10.",
+        "tipove": "Types",
+        "dopuskaneto_za_dve_chisla_se": "The assumption of two numbers fails. We continue along the general path.",
+        "dvata_operanda_sa_malki": "Both operands are small integers. The check passes.",
+        "obrabotchikat_na": "The operation's handler picks the meaning based on the values.",
+        "podgotovka": "Preparation",
+        "pone_ediniyat_operand_e_niz": "At least one operand is a string. We convert the number 10 to text.",
+        "zarezhdame_chislovite": "We load the numeric values into the simplified registers.",
+        "rezultat": "Result",
+        "slepvame_znatsite_kavichkite": "We join the characters. The quotes show that the result is a string.",
+        "alu_sabira_chislata_v": "The ALU adds the numbers. In the range considered, the result fits without overflow."
+      }
+    },
+    "v8-jit": {
+      "name": "V8 and JIT",
+      "title": "Why does optimized code fall back?",
+      "core": "V8 starts with bytecode, which runs slowly but immediately. While the function runs, V8 collects feedback about the types. When the function is called often enough, just-in-time compilation (JIT) produces specialized machine code for the observed types. If a different type arrives later, the assumption is broken and V8 performs a deoptimization: it falls back to the bytecode and the general path.",
+      "assume": "There are only two tiers and a made-up threshold of 4 or 12 calls. Cost is in notional units: a bytecode call costs 4, an optimized call 1, compilation 16, and deoptimization 6 plus 4 for the general path. The real V8 has more tiers and adaptive decisions.",
+      "terms": [
+        { "name": "Bytecode", "def": "Intermediate instructions for a virtual machine.", "example": "The simplified Add takes its operands from virtual registers." },
+        { "name": "JIT (just-in-time compilation)", "def": "Compilation while the program runs.", "example": "A frequently called function gets machine code for numbers." },
+        { "name": "Deoptimization", "def": "Restoring a more general state after an assumption is broken.", "example": "Text instead of a number can cause a fall back to bytecode." }
+      ],
+      "inputs": [
+        { "label": "Warm-up", "options": ["2 calls", "8 calls", "24 calls"] },
+        { "label": "Last b", "options": ["Number", "Text"] },
+        { "label": "Threshold", "options": ["4", "12"] }
+      ],
+      "fields": ["Calls", "Accumulated cost", "Final path"],
+      "target": "After 8 numeric calls, cause a deoptimization on the ninth.",
+      "hint": "Choose a threshold below 8 and change the type of the last argument.",
+      "trade": { "a": "Total cost · units", "b": "Compilation · units", "text": "Early compilation pays off only if the function is called enough times after it. With 8 calls that is not guaranteed; with 24, compare the cost of the two thresholds." },
+      "takeaways": [
+        "Compilation has a cost that pays off only over many later calls.",
+        "Optimized code depends on the observed types. A new type leads to a deoptimization.",
+        "Functions that always receive the same types stay on the fast path."
+      ],
+      "where": "Hot functions in games and graphics code, such as updating sprite positions, run fastest when they always receive numbers of the same kind. A stray `undefined` or string in such a function can push it back to the slower path.",
+      "quiz": {
+        "question": "Threshold 4, eight calls with numbers, then one with text. What happens to the last call?",
+        "options": [
+          "The optimized code converts the text and carries on",
+          "The type check fails and V8 falls back to the bytecode",
+          "V8 compiles the function again before running it"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The optimized code is made only for numbers and does not know how to handle text.",
+          "Yes. The assumption of numbers is broken, so V8 deoptimizes and runs the general path.",
+          "No. A new compilation may come later, after new observations. Right now V8 falls back to the bytecode."
+        ]
+      },
+      "sources": [
+        { "label": "V8 · Ignition (interpreter)", "url": "https://v8.dev/docs/ignition" },
+        { "label": "V8 · Maglev and optimizations", "url": "https://v8.dev/blog/maglev" },
+        { "label": "Wikipedia · Just-in-time compilation", "url": "https://en.wikipedia.org/wiki/Just-in-time_compilation" }
+      ],
+      "sample": "const add = (a, b) => a + b\nfor (let i = 0; i < 8; i++) add(i, 2)\nadd(1, \"2\")",
+      "strings": {
+        "baytkod": "Bytecode",
+        "profil": "Profile",
+        "vrashtane": "Fallback",
+        "deoptimizatsiya": "deoptimization",
+        "izvikvaniya": "Calls",
+        "prag": " · threshold ",
+        "tekusht_pat": "Current path",
+        "parsvane": "Parsing",
+        "razpoznavame_funktsiyata_i": "We parse the function and generate bytecode. We skip the general startup cost.",
+        "baytkod_2": "bytecode",
+        "vsyako_ranno_izvikvane": "Every early call costs 4 units. Both arguments are numbers.",
+        "prag_2": "Threshold",
+        "plashtame_16_za_kompilatsiya": "We pay 16 for compilation, and the following numeric calls cost 1 each.",
+        "oshte_nyama_dostatachno": "There are not enough observations yet. We do not pay for compilation.",
+        "sledvasht_vhod": "Next input",
+        "proverkata_se_provalya": "The check fails. We pay 6 to recover and 4 for the general path.",
+        "dopuskaneto_ostava_validno": "The assumption still holds. We use the specialized code.",
+        "obshtiyat_obrabotchik_raboti": "The general handler works for both types."
+      }
+    },
+    "objects-arrays": {
+      "name": "Objects and arrays",
+      "title": "When do two variables change one object?",
+      "core": "A variable that points to an object or an array holds a reference, not the object itself. So b = a does not create a copy, just a second name (an alias) for the same array. The spread syntax [...a] makes a shallow copy: a new array, but with the old references to the nested objects. An independent copy of the whole graph comes from a deep copy, for example structuredClone.",
+      "assume": "a holds two points, and the first has x = 1. We count the copied fields and slots and the new objects and arrays created. We do not count temporary values in the machine.",
+      "terms": [
+        { "name": "Alias", "def": "Another name for the same object.", "example": "b = a leaves one array." },
+        { "name": "Shallow copy", "def": "A new container with the same elements.", "example": "With b = [...a] the first point is still shared." },
+        { "name": "Deep copy", "def": "An independent copy of the supported graph of values.", "example": "structuredClone(a) copies the array and both plain points." }
+      ],
+      "inputs": [
+        { "label": "Construction", "options": ["b = a", "b = [...a]", "structuredClone"] },
+        { "label": "Change", "options": ["b[0].x = 9", "b[0] = {x: 9}"] }
+      ],
+      "fields": ["Arrays", "b[0].x", "a[0].x"],
+      "target": "Change the nested field b[0].x in place and keep the original point with x = 1.",
+      "hint": "A separate array is not enough for a separate point.",
+      "trade": { "a": "Copied fields and slots", "b": "New objects and arrays", "text": "A full copy gives independence at the cost of more memory. To change one element it is often enough to copy only the affected path." },
+      "takeaways": [
+        "Assigning an object copies the reference, not the object.",
+        "Spread copies only the first level: nested objects stay shared.",
+        "Replacing a slot in the copy is safe. Changing a nested object through it also affects the original."
+      ],
+      "where": "In React and other state-based libraries, changing a nested object in place often does not show up, because the reference to the array has not changed. That is why an update copies the path to the changed element: `items.map(p => p.id === id ? { ...p, x: 9 } : p)`.",
+      "quiz": {
+        "question": "b = [...a], then b[0].x = 9. What is a[0].x?",
+        "options": [
+          "1, because spread makes a copy",
+          "9, because spread copies only the first level and the point is shared",
+          "undefined, because a and b are now different"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The array is copied, but the two points in it remain the same objects.",
+          "Yes. b[0] and a[0] point to the same point, so the change is visible through a as well.",
+          "No. The structure of a does not change. Only the field of the shared point changes."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Shallow copy", "url": "https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy" },
+        { "label": "MDN · Spread syntax", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax" },
+        { "label": "MDN · structuredClone()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone" }
+      ],
+      "sample": "const a = [{x: 1}, {x: 2}]\nconst b = [...a]\nb[0].x = 9\nconsole.log(a[0].x)",
+      "strings": {
+        "patishta_kam_parvata_tochka": "Paths to the first point",
+        "masiv": " array",
+        "a": "a",
+        "masiv_1": "Array 1",
+        "nova": "New",
+        "tochka_1": "Point 1",
+        "masiv_2": "Array 2",
+        "original": "Original",
+        "a_sadarzha_dve_tochki": "a holds two points. The first has x = 1.",
+        "kopirane": "Copy",
+        "b_poluchava_sashtata": "b gets the same reference.",
+        "b_ima_nov_masiv_no_dvete": "b has a new array, but both points are still shared.",
+        "b_poluchava_otdelen_masiv_i": "b gets a separate array and two new points.",
+        "zapis": "Write",
+        "smenyame_parviya_slot_v_b_s": "We replace the first slot in b with a new object.",
+        "sledvame_parvata_prepratka_v": "We follow the first reference in b and change the field of the point itself.",
+        "proverka": "Check",
+        "dvata_patya_dostigat_edna_i": "Both paths reach the same changed value.",
+        "promeneniyat_obekt_ili_slot": "The changed object or slot is independent of the path through a."
+      }
+    },
+    "garbage-collection": {
+      "name": "Garbage collection",
+      "title": "Why does a closed screen still take memory?",
+      "core": "The garbage collector frees only objects that no path from the live roots leads to: the global objects, the stack and the registered handlers. With mark and sweep it marks everything reachable and frees the rest. That is why a closed screen can stay in memory if an event listener or a cache still points to it, for example through a closure.",
+      "assume": "Each scene holds a 12 MiB buffer and is reachable from the screen, from a resize listener and from a cache. After closing, the screen drops its link. We count the retained buffers without simulating exactly when the collector runs. A cleanup operation is one removal of a listener or of a cache entry.",
+      "terms": [
+        { "name": "Closure", "def": "A function with access to outer variables.", "example": "A resize handler uses the variable scene." },
+        { "name": "Mark and sweep", "def": "Marking the reachable objects and freeing the unreachable ones.", "example": "An unmarked scene can be removed during a collection." }
+      ],
+      "inputs": [
+        { "label": "Listener", "options": ["Keep", "Remove"] },
+        { "label": "Cache", "options": ["Keep", "Delete"] },
+        { "label": "Scenes opened and closed", "options": ["1", "5"] }
+      ],
+      "fields": ["Roots to scene", "Scenes in memory", "Buffers · MiB"],
+      "target": "Open and close 5 scenes and free all 60 MiB.",
+      "hint": "Follow the two independent paths.",
+      "trade": { "a": "Cleanup operations", "b": "Retained MiB", "text": "A cache can speed up reopening. Limit the retained resources and remove listeners you no longer need." },
+      "takeaways": [
+        "The collector frees only what is unreachable. One forgotten reference keeps the whole scene alive.",
+        "Listeners and caches are common hidden paths to old objects.",
+        "When unmounting, remove everything you registered when mounting."
+      ],
+      "where": "A single-page app that adds a listener to `window` every time a screen opens and never removes it grows in memory with every new visit. In DevTools this shows up as detached DOM elements that stay in memory.",
+      "quiz": {
+        "question": "You remove the listener but keep the cache entry. Is the scene freed?",
+        "options": [
+          "Yes, because the screen is closed",
+          "No, because the cache still leads to it",
+          "Yes, but only after a second collector cycle"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. A closed screen does not mean an unreachable object. The cache is a separate path.",
+          "Yes. As long as a path from a live root exists, the scene is marked and stays.",
+          "No. The number of cycles does not matter while the path through the cache exists."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Memory management", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management" },
+        { "label": "V8 · Trash talk: the Orinoco garbage collector", "url": "https://v8.dev/blog/trash-talk" }
+      ],
+      "sample": "window.addEventListener(\"resize\", resizeScene)\ncache.set(id, scene)\n// On unmount\nwindow.removeEventListener(\"resize\", resizeScene)\ncache.delete(id)",
+      "strings": {
+        "patishta_kam_vsyaka_stsena": "Paths to each scene",
+        "aktivni": "Active · ",
+        "ekran": "Screen",
+        "premahnat": "removed",
+        "zhiv": "live",
+        "slushatel": "Listener",
+        "kesh": "Cache",
+        "zadarzhani_buferi": "Retained buffers",
+        "vsyaka_stsena_ima_pryaka": "Every scene has a direct link from the screen, from the listener and from the cache.",
+        "zatvori": "Close",
+        "nyama_vidimi_stseni": "There are no visible scenes. We remove the link from the interface and run the chosen cleanup.",
+        "markiray": "Mark",
+        "vse_oshte_ima_pat_do": "There is still a path to the scene through ",
+        "slushatelya": "the listener",
+        "kesha": "the cache",
+        "i": " and ",
+        "lipsva_pat_ot_zhiv_koren": "There is no path from a live root. The scenes stay unmarked.",
+        "pochisti": "Sweep",
+        "dostizhimite_buferi_se": "Reachable buffers are kept even though the screen is empty.",
+        "v_tozi_tsikal_sabirachat": "In this cycle the collector frees the unreachable buffers."
+      }
+    },
+    "event-loop": {
+      "name": "Event loop",
+      "title": "When does finished I/O reach JavaScript?",
+      "core": "JavaScript in the browser and in Node.js runs its code on one main thread. Input and output (I/O) happen separately, and their result waits as a task in a queue. The event loop takes the next task only once the current code has finished and the microtask queue is empty. A long synchronous computation therefore delays every ready handler, unless it has been moved to a worker.",
+      "assume": "The read finishes at 6 ms. The computation takes 2, 18 or 50 ms. Moved to a worker, it occupies the main thread for only 1 ms to hand it over. Ready microtasks add 8 ms of work. There are no other timers or nextTick tasks.",
+      "terms": [
+        { "name": "Event loop", "def": "The mechanism that picks the ready work.", "example": "A finished read waits for the main thread to become free." },
+        { "name": "Microtask", "def": "A continuation that runs when the microtask queue is processed.", "example": "Promise.then adds a handler to that queue." },
+        { "name": "Worker", "def": "A separate runner of work.", "example": "A computation can be moved to a worker thread." }
+      ],
+      "inputs": [
+        { "label": "Computation", "options": ["2 ms", "18 ms", "50 ms"] },
+        { "label": "Where", "options": ["Main thread", "Worker"] },
+        { "label": "Microtasks", "options": ["0 ms", "8 ms"] }
+      ],
+      "fields": ["JS done · ms", "I/O ready at", "Handler at ms"],
+      "target": "With a 50 ms computation, start the I/O handler at t = 6 ms.",
+      "hint": "Move the computation off the main thread and check the microtask queue.",
+      "trade": { "a": "Wait from start · ms", "b": "Extra workers", "text": "A separate thread improves responsiveness, but adds startup, memory and data transfer. Here we measure when the handler starts, not when the computation ends." },
+      "takeaways": [
+        "Finished I/O waits until the main thread is free.",
+        "Microtasks, such as Promise continuations, run before the next task and can also delay I/O.",
+        "A heavy computation in a worker keeps the main thread free for events."
+      ],
+      "where": "If a Node.js server computes a large JSON or a hash synchronously, every other request waits. In the browser the same blocking shows up as a frozen interface: clicks are handled only after the computation ends.",
+      "quiz": {
+        "question": "The computation takes 50 ms on the main thread, and the read is ready at 6 ms. When does the read handler start?",
+        "options": [
+          "At 6 ms, because the I/O is ready",
+          "At 50 ms, when the main thread becomes free",
+          "At 56 ms, because the read starts after the computation"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The data is ready, but the handler is JavaScript and waits for the main thread.",
+          "Yes. The event loop takes the ready task only after the current code ends.",
+          "No. The read starts at t = 0 and runs alongside the computation."
+        ]
+      },
+      "sources": [
+        { "label": "Node.js · Don't block the event loop", "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop" },
+        { "label": "MDN · Using microtasks", "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide" }
+      ],
+      "strings": {
+        "ednovremenno_vreme": "Concurrent time",
+        "ms_ot_starta": "ms from start",
+        "izchislenie": "Computation",
+        "mikrozadachi": "Microtasks",
+        "chetene": "Read",
+        "obrabotchik": "Handler",
+        "chaka": "waits",
+        "start": "Start",
+        "v_t_0_startirame_cheteneto": "At t = 0 we start the read. It will finish regardless of the current JavaScript.",
+        "otdelyame_1_ms_za_podavane": "We spend 1 ms handing over the {n} ms computation. The worker carries on separately.",
+        "sinhronnoto_izchislenie": "The synchronous computation holds the main thread.",
+        "gotovite_mikrozadachi": "The ready microtasks add 8 ms more work before the next task.",
+        "opashkata_s_mikrozadachi_e": "The microtask queue is empty.",
+        "cheteneto_e_chakalo_ms_sega": "The read has waited {p0} ms. Now the handler can start.",
+        "izchakvame_sabitieto_ot_i_o": "We wait for the I/O event and hand control to the handler."
+      }
+    },
+    "readfile-to-ssd": {
+      "name": "From readFile to SSD",
+      "title": "Where does await readFile() wait?",
+      "core": "await readFile() does not wait inside JavaScript. Node.js hands the read to the libuv worker pool, a worker calls the operating system, and the OS checks its file cache. Only if the pages are not in the cache does the request reach the SSD. Once the data is in a buffer in RAM, the notification passes through the event loop and await carries on. Every request that has started holds memory for its buffer, so the number of requests at once decides the peak memory.",
+      "assume": "The file is 1 MiB and is read in two chunks of 512 KiB. Every read that starts allocates a 1 MiB buffer. Copying and servicing add 2 ms per chunk, and memory pressure adds 6 ms. With 100 requests we read 100 different files. We skip opening and closing the files and competition for bandwidth.",
+      "terms": [
+        { "name": "libuv", "def": "A library for the event loop and asynchronous work.", "example": "A file operation can occupy a worker while JS carries on." },
+        { "name": "Buffer", "def": "Memory for the bytes received.", "example": "Without an encoding we get a Buffer with the data." },
+        { "name": "await", "def": "Pauses the current async function until the promise settles.", "example": "Once the read completes, the continuation receives data." }
+      ],
+      "inputs": [
+        { "label": "Scenario", "options": ["Cold cache", "Warm cache", "100 requests", "Memory pressure", "Slow SSD", "Blocked JS"] },
+        { "label": "Workers", "options": ["4", "8"] },
+        { "label": "Requests at once", "options": ["All", "Up to 4"] }
+      ],
+      "fields": ["SSD reads", "Peak buffers · MiB", "All done · ms"],
+      "target": "With 100 requests, keep the peak buffers to 4 MiB and finish in at most 151 ms.",
+      "hint": "More workers alone do not limit the number of reads started. Limit how many you submit.",
+      "trade": { "a": "Total time · ms", "b": "Peak buffers · MiB", "text": "Without a limit, all requests start at once and finish sooner, but each one holds a buffer in memory. A limit lowers the peak memory, but makes the total time longer." },
+      "takeaways": [
+        "The file may never reach the SSD: the OS keeps recently read pages in RAM.",
+        "More workers do not limit memory. Limiting the requests in flight does.",
+        "Even ready data waits if the JavaScript main thread is busy."
+      ],
+      "where": "A script that reads thousands of files with `Promise.all(files.map(f => readFile(f)))` can use a lot of memory at once. Limiting the reads in flight, for example with a small pool or a library such as p-limit, keeps memory under control.",
+      "quiz": {
+        "question": "100 files, 8 workers, no limit on requests. What happens to the peak memory for buffers?",
+        "options": [
+          "It stays around 8 MiB, one per worker",
+          "It reaches 100 MiB, because all reads start at once",
+          "It stays at 1 MiB, because we read one file at a time"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Workers limit the parallel work, but not the number of requests started with buffers.",
+          "Yes. Each of the 100 requests allocates a 1 MiB buffer while it waits its turn.",
+          "No. Without a limit, all 100 requests are submitted at once."
+        ]
+      },
+      "sources": [
+        { "label": "Node.js · fsPromises.readFile()", "url": "https://nodejs.org/api/fs.html#fspromisesreadfilepath-options" },
+        { "label": "libuv · Design overview", "url": "https://docs.libuv.org/en/v1.x/design.html" }
+      ],
+      "sample": "import * as fs from \"node:fs/promises\"\nconst data = await fs.readFile(\"./image.png\")\nconsole.log(data.length)",
+      "strings": {
+        "1_mib_fayl": "1 MiB / file",
+        "os": "OS",
+        "zaet": "busy",
+        "rezultat": "Result",
+        "podavame_zayavki_s_maksimum": "We submit {n} requests with at most {p} started at once. Each finished chunk is processed and released before the next.",
+        "rabotnitsi": "Workers",
+        "rabotnitsi_mogat_da_podadat": "{w} workers can submit I/O at the same time. We allocate 1 MiB for every read started. In the model this is an upper bound.",
+        "sistemen_dostap": "System access",
+        "tarsenite_stranitsi_sa_v": "The requested pages are in the OS cache. No SSD access is needed.",
+        "pametta_e_pod_natisk_os": "Memory is under pressure. The OS frees room for the pages, and we add 6 ms.",
+        "stranitsite_ne_sa_v_kesha_os": "The pages are not in the cache. The OS submits a read to the device.",
+        "prenos": "Transfer",
+        "dannite_veche_sa_v_ram": "The data is already in RAM.",
+        "kontrolerat_prenasya_dannite": "The controller moves the data into RAM. We count two logical reads per file. In reality the OS may merge requests. Delay per chunk {delay} ms.",
+        "bufer": "Buffer",
+        "kopirane_i_obsluzhvane": "Copying and servicing add 2 ms per chunk. {p0} chunks × {io} ms = {done} ms. We allow independent work up to the pool limit.",
+        "dannite_sa_gotovi_no_js_e": "The data is ready, but JS is busy until t = 50 ms. Only then can the loop handle the event.",
+        "tsikalat_priema_izvestieto": "The loop takes the notification when the work is done. There is no other waiting here.",
+        "prodalzhi": "Continue",
+        "dobavyame_1_ms_za_finalno": "We add 1 ms for the final notification and the continuation after await. data now points to a Buffer.",
+        "poday": "submit",
+        "svoboden": "free",
+        "pul": "pool × ",
+        "izchakva": "waits",
+        "yadro": "kernel",
+        "zayavka": "request",
+        "kopira": "copies",
+        "kesh": "cache",
+        "chete": "reads",
+        "gotov": "ready",
+        "sabitie": "event",
+        "gotovo": "done",
+        "danni": "data"
+      }
+    },
+    "browser-rendering": {
+      "name": "Browser rendering",
+      "title": "When does a CSS change reach the pixel?",
+      "core": "To show a change, the browser goes through several stages: it computes the styles, does layout of sizes and positions, paints and rasterizes the pixels, and finally composites the ready layers into a frame. A change of geometry, such as width, needs every stage. A change of color skips layout. Moving a ready separate layer with transform can skip painting too.",
+      "assume": "Styles cost 1 ms, layout 5 ms, painting and rasterization 7 ms, and compositing 2 ms. A ready separate layer takes 8 MiB of graphics memory. The interval between frames is 16.7 ms at 60 Hz and 8.3 ms at 120 Hz.",
+      "terms": [
+        { "name": "Layout", "def": "Computing sizes and positions.", "example": "A change of width can move neighboring elements." },
+        { "name": "Paint", "def": "Creating drawing instructions.", "example": "With a new background the content has to be repainted." },
+        { "name": "Compositing", "def": "Arranging ready layers into the frame.", "example": "An independent rasterized layer can be moved without repainting." }
+      ],
+      "inputs": [
+        { "label": "Property", "options": ["width", "background", "transform"] },
+        { "label": "Layer", "options": ["Shared", "Ready, separate"] },
+        { "label": "Display", "options": ["60 Hz", "120 Hz"] }
+      ],
+      "fields": ["Stage", "Time · ms", "In time"],
+      "target": "Move the element within one 120 Hz interval without rasterizing again.",
+      "hint": "Move a ready layer with transform.",
+      "trade": { "a": "Work · ms", "b": "Extra layer · MiB", "text": "A ready layer saves painting, but takes graphics memory. A separate layer and skipped stages are not guaranteed by any particular CSS property." },
+      "takeaways": [
+        "A change of geometry triggers every stage: styles, layout, painting and compositing.",
+        "transform and opacity on a separate layer can be handled by compositing alone.",
+        "Every separate layer costs graphics memory, so not everything should be on its own layer."
+      ],
+      "where": "An animation of `left` or `width` often stutters, while the same movement with `transform: translateX()` runs smoothly. That is why the Performance panel in DevTools is worth a look: long Layout and Paint bars show which properties are expensive.",
+      "quiz": {
+        "question": "Which property of an element on a ready separate layer skips both layout and painting?",
+        "options": [
+          "width",
+          "background",
+          "transform"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. A new width moves the neighbors and needs layout, painting and compositing.",
+          "No. A new background skips layout, but the content has to be repainted.",
+          "Yes. The ready layer is only moved during compositing."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · How browsers work", "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" },
+        { "label": "web.dev · Stick to compositor-only properties", "url": "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count" }
+      ],
+      "sample": "element.style.transform = \"translateX(60px)\"\n// Compare with a change of geometry\nelement.style.width = \"160px\"",
+      "strings": {
+        "raster": "Raster",
+        "kadar": "Frame",
+        "obshto": "Total ",
+        "srok": "Deadline ",
+        "etapi_na_kadara": "Frame stages",
+        "stilove": "Styles",
+        "geometriya": "Geometry",
+        "kompozirane": "Compositing",
+        "promenyame_svoystvoto_s": "We change the property with JavaScript. We follow one frame from the start of the interval.",
+        "izchislyavame_zasegnatite": "We compute the affected styles in 1 ms.",
+        "novata_shirina_mesti": "The new width moves the neighbors. We add 5 ms.",
+        "promyanata_ne_zasyaga_potoka": "In this example the change does not affect the flow.",
+        "propusnat": "skipped",
+        "prerisuvame_i_rasterizirame": "We repaint and rasterize the affected area in 7 ms.",
+        "izpolzvame_gotovoto": "We use the ready image of the layer.",
+        "gotov_sloy": "ready layer",
+        "pokazvane": "Display",
+        "kompozirane_za_2_ms": "Compositing takes 2 ms. We compare a total of {total} ms with an interval of {p0} ms. If we miss it, we wait for the next refresh.",
+        "da": "yes",
+        "ne": "no"
+      }
+    },
+    "pixijs-webgl": {
+      "name": "PixiJS and WebGL",
+      "title": "Why does the order of sprites change the number of commands?",
+      "core": "WebGL draws with draw calls, and every call has a cost for the processor. PixiJS collects compatible sprites into a batch and sends them with one call. A batch can use only a limited number of textures at once. If the next sprites need a texture that does not fit, the current batch is sent and a new one begins. An atlas packs several images into one texture, and the sprites differ only in their UV coordinates.",
+      "assume": "Six non-overlapping sprites use textures A and B, and each sprite is a rectangle of two triangles. The simplified batch binds one or two textures at once. Each texture is 4 MiB, and the atlas is 10 MiB because of 2 MiB of padding. The real library also takes other limits into account.",
+      "terms": [
+        { "name": "Batch", "def": "A group of compatible objects sent with one shared call.", "example": "A,A,A fit in one group." },
+        { "name": "Draw call", "def": "A request to the graphics API to draw.", "example": "One call can draw many triangles." },
+        { "name": "Shader", "def": "A GPU program for a graphics stage.", "example": "A fragment shader can take a color from a texture." }
+      ],
+      "inputs": [
+        { "label": "Order", "options": ["ABABAB", "AAABBB"] },
+        { "label": "Textures per batch", "options": ["1", "2"] },
+        { "label": "Data", "options": ["Two textures", "One atlas"] }
+      ],
+      "fields": ["Batches", "Triangles", "Calls"],
+      "target": "Keep the order ABABAB and one texture slot. Draw with a single call.",
+      "hint": "Prepare a combined image with separate UV areas.",
+      "trade": { "a": "Draw calls", "b": "Bound textures · MiB", "text": "An atlas and more textures per batch reduce the calls, but take more graphics memory. Regrouping is allowed only when the visible order stays correct." },
+      "takeaways": [
+        "The number of draw calls depends on how often the texture changes, not on the number of sprites.",
+        "Ordering by texture and using atlases reduce the calls.",
+        "A batch with more textures, or an atlas, costs more graphics memory."
+      ],
+      "where": "A game with many small icons runs more smoothly when the icons are in one atlas (a spritesheet). In PixiJS this is the usual practice for animations and interfaces.",
+      "quiz": {
+        "question": "Order ABABAB, one texture per batch, separate textures. How many draw calls are needed?",
+        "options": [
+          "1",
+          "2",
+          "6"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. A single call is possible only with an atlas or with a batch for two textures.",
+          "No. Two calls come from the order AAABBB, where the texture changes once.",
+          "Yes. Every sprite needs the other texture, so each one starts a new batch."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · WebGL best practices", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" },
+        { "label": "Wikipedia · Texture atlas", "url": "https://en.wikipedia.org/wiki/Texture_atlas" }
+      ],
+      "strings": {
+        "spraytove": "Sprites · ",
+        "grupi": "Batches · ",
+        "varhove": "Vertices",
+        "triagalnitsi": "Triangles",
+        "stsena": "Scene",
+        "vseki_sprayt_e_pravoagalnik": "Each sprite is a rectangle of two triangles. The atlas combines the pictures through different UV coordinates.",
+        "novata_tekstura_ne_se_pobira": "The new texture does not fit. We send the previous batch and start a new one.",
+        "dobavyame_oshte_chetiri": "We add four more vertices to the current batch. All the textures needed fit.",
+        "izprashtane": "Submit",
+        "izprashtame_poslednata_grupa": "We send the last batch. The vertex shader transforms the vertices. After rasterization, the fragment shader samples the texture. Batches · {p0}."
+      }
+    },
+    "fetch-network": {
+      "name": "From fetch to the network",
+      "title": "Who moves the data from the network card?",
+      "core": "fetch passes through the operating system's network stack to the network card (NIC). The response arrives as a series of packets, and the card writes them into RAM by DMA, into a circular receive queue (RX ring). The driver can notify the processor for every packet or for a group of packets. Grouping reduces the number of notifications, but the first data waits until the group is full.",
+      "assume": "The connection is already open, and the HTTP cache is empty. The first packet arrives after the RTT, 20 or 80 ms, and then one packet arrives every ms. The driver notifies when a group of 1, 4 or 8 packets is ready. We skip DNS, setting up the connection and losses.",
+      "terms": [
+        { "name": "NIC (network interface card)", "def": "The computer's network interface.", "example": "The adapter can write a received frame into RAM." },
+        { "name": "RX ring", "def": "A circular queue of receive descriptors.", "example": "The driver provides 8 receive buffers." },
+        { "name": "RTT (round-trip time)", "def": "The time there and back.", "example": "With an RTT of 20 ms, the request and the first reply take at least that long in the model." }
+      ],
+      "inputs": [
+        { "label": "Packets in the response", "options": ["8", "16"] },
+        { "label": "Grouping", "options": ["1", "4", "8"] },
+        { "label": "RTT", "options": ["20 ms", "80 ms"] }
+      ],
+      "fields": ["Packets in RAM", "Notifications", "First group · ms"],
+      "target": "Receive 16 packets with 4 notifications, with the first group ready by 24 ms.",
+      "hint": "With a group of 4, the first notification waits for 3 more packets.",
+      "trade": { "a": "To first group · ms", "b": "Notifications", "text": "Larger groups reduce interrupts at the cost of waiting. Real drivers combine interrupts, timers and active polling." },
+      "takeaways": [
+        "The minimum response time is the RTT: the request has to reach the server and come back.",
+        "Grouping packets saves CPU time, but delays the first data.",
+        "fetch returns a Response after the headers. The body is waited for separately."
+      ],
+      "where": "On a slow mobile network the RTT dominates everything else. That is why websites combine small requests and use a CDN that is closer to the user.",
+      "quiz": {
+        "question": "16 packets, groups of 4, RTT 20 ms. When is the first group ready?",
+        "options": [
+          "At 20 ms, with the first packet",
+          "At 23 ms, when the fourth packet arrives",
+          "At 36 ms, after all the packets"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The first packet arrives at 20 ms, but the group waits for three more.",
+          "Yes. The packets arrive at 20, 21, 22 and 23 ms, and then the group of 4 is full.",
+          "No. A notification comes for each group, without waiting for all the packets."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · Using the Fetch API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" },
+        { "label": "Linux · NAPI", "url": "https://docs.kernel.org/networking/napi.html" }
+      ],
+      "sample": "const response = await fetch(\"/scene.json\")\nconst scene = await response.json()",
+      "strings": {
+        "paketi_v_ram": "Packets in RAM",
+        "grupa": "Group × ",
+        "izvestiya": "Notifications",
+        "otvaryame_potok_po": "We open a stream on the existing connection.",
+        "os_podgotvya_dannite": "The OS prepares the data, the driver submits a descriptor, and the adapter sends the request.",
+        "parviyat_paket_pristiga_sled": "The first packet arrives after {p0} ms. Then one more arrives every ms. DMA fills buffers in RAM.",
+        "izvestie": "Notification",
+        "grupa_ot_e_gotova_pri_ms": "A group of {k} is ready at {lat} ms. The driver and the stack process the data.",
+        "otgovor": "Response",
+        "poluchihme_paketa_v_grupi": "We received {n} packets in {p0} groups. fetch can return the Response after the headers. For the whole response we also wait for the body."
+      }
+    },
+    "sql-hardware": {
+      "name": "SQL and hardware",
+      "title": "Does every SELECT reach the SSD?",
+      "core": "A database reads tables in pages. A full scan checks every page, while an index, usually a B+ tree, reaches the wanted row through a few pages. Every page passes through several layers: the database's buffer pool, the operating system's file cache, and finally the SSD. That is why the same query can be fast or slow depending on where the data already is.",
+      "assume": "The table has 64 pages, and the index reaches the row through 3 pages of the tree and 1 data page. Cost is in notional units: checking a page costs 1, asking the OS adds 2, and reading from the SSD adds 3 for sequential or 12 for random access. The index takes 16 pages. We model ordinary buffered access.",
+      "terms": [
+        { "name": "B+ tree", "def": "A balanced index with keys and leaves.", "example": "For id = 42 we follow the root, an inner node and a leaf." },
+        { "name": "Buffer pool", "def": "Pages in the database's working memory.", "example": "A hit can avoid a call to the OS." },
+        { "name": "WAL (write-ahead log)", "def": "A log of changes written before the changed pages.", "example": "Unlike this SELECT, a durably committed change may wait for a log write." }
+      ],
+      "inputs": [
+        { "label": "Plan", "options": ["Full scan", "Index"] },
+        { "label": "Data", "options": ["Cold", "In the OS cache", "In the DB buffer"] }
+      ],
+      "fields": ["Logical pages", "Reads from the OS", "SSD pages"],
+      "target": "Use 4 logical pages and 4 reads from the OS, with no SSD access.",
+      "hint": "Look for the middle layer between the database and the disk.",
+      "trade": { "a": "Cost · units", "b": "Index · pages", "text": "An index saves reads, but takes space and has to be updated on every change to the table." },
+      "takeaways": [
+        "An index reads few pages, but in random places. A full scan reads everything, but sequentially.",
+        "A page in the buffer pool needs neither the OS nor the SSD.",
+        "A cold cache makes the first query much slower than the next ones."
+      ],
+      "where": "The first query after a database server restarts is often noticeably slower, because the caches are empty. EXPLAIN ANALYZE in PostgreSQL shows how many pages were read from the buffer (shared hit) and how many from outside it (read).",
+      "quiz": {
+        "question": "Index, the data is in the OS cache but not in the database buffer. How many pages are read from the SSD?",
+        "options": [
+          "4, as many pages as the index visits",
+          "0, because the OS copies them from RAM",
+          "64, because the database cannot see the OS cache"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The database asks the OS for 4 pages, but the OS has them in memory.",
+          "Yes. There are 4 reads from the OS, but none of them reaches the device.",
+          "No. The index visits 4 pages, and the OS cache serves them."
+        ]
+      },
+      "sources": [
+        { "label": "PostgreSQL · Indexes", "url": "https://www.postgresql.org/docs/current/indexes-intro.html" },
+        { "label": "Use The Index, Luke · SQL indexing", "url": "https://use-the-index-luke.com/" },
+        { "label": "Wikipedia · B+ tree", "url": "https://en.wikipedia.org/wiki/B%2B_tree" }
+      ],
+      "sample": "SELECT id, name FROM users WHERE id = 42",
+      "strings": {
+        "plan": "Plan",
+        "bufer": "Buffer",
+        "os": "OS",
+        "logicheski_stranitsi": "Logical pages",
+        "zayaveni_ot_os": "Requested from the OS",
+        "ot_ssd": "From SSD",
+        "izbirame_plan_za_tarsene_po": "We choose a plan for a lookup by primary key.",
+        "poseshtavame_3_stranitsi_na": "We visit 3 index pages and 1 data page.",
+        "proveryavame_vsichki_64": "We check all 64 pages of the table.",
+        "lipsva_kopie_v_bazata_iskame": "The database has no copy. We ask the OS for the pages.",
+        "bazata_razpolaga_s_vsichki": "The database has all the pages.",
+        "keshat_na_os_e_studen_chetem": "The OS cache is cold. We read the missing pages from the SSD.",
+        "os_gi_kopira_ot_ram_bez": "The OS copies them from RAM, without accessing the SSD.",
+        "ne_sa_nuzhni_zayavki_kam_os": "No requests to the OS are needed.",
+        "red": "Row",
+        "cpu_proveryava_uslovieto_i": "The CPU checks the condition and serializes the row. We count pages, not physical commands to the device."
+      }
+    }
+  }
+}

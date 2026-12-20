@@ -100,7 +100,21 @@
           "Постепенната утечка изисква периодично възстановяване на състоянието.",
           "Опресняването е вътрешна операция в паметта."
         ]
-      }
+      },
+      "sources": [
+        {
+          "label": "Wikipedia · Динамична RAM (DRAM)",
+          "url": "https://en.wikipedia.org/wiki/Dynamic_random-access_memory"
+        },
+        {
+          "label": "Wikipedia · Опресняване на паметта (memory refresh)",
+          "url": "https://en.wikipedia.org/wiki/Memory_refresh"
+        },
+        {
+          "label": "Wikipedia · Статична RAM (SRAM)",
+          "url": "https://en.wikipedia.org/wiki/Static_random-access_memory"
+        }
+      ]
     },
     "rows-banks": {
       "name": "Редове и банки",
@@ -126,6 +140,16 @@
           "20 ns за първото отваряне и четене, 10 ns за попадението и 30 ns за конфликта."
         ]
       },
+      "sources": [
+        {
+          "label": "Ulrich Drepper · What every programmer should know about memory",
+          "url": "https://lwn.net/Articles/250967/"
+        },
+        {
+          "label": "Wikipedia · Банка памет (memory bank)",
+          "url": "https://en.wikipedia.org/wiki/Memory_bank"
+        }
+      ],
       "strings": {
         "reduvane": "Редуване",
         "grupirane": "Групиране",
@@ -175,6 +199,20 @@
           "24 е броят цикли. Един цикъл тук е около 0,417 ns."
         ]
       },
+      "sources": [
+        {
+          "label": "Wikipedia · Тайминги на паметта (memory timings)",
+          "url": "https://en.wikipedia.org/wiki/Memory_timings"
+        },
+        {
+          "label": "Wikipedia · CAS латентност (CAS latency)",
+          "url": "https://en.wikipedia.org/wiki/CAS_latency"
+        },
+        {
+          "label": "Wikipedia · DDR5 SDRAM",
+          "url": "https://en.wikipedia.org/wiki/DDR5_SDRAM"
+        }
+      ],
       "strings": {
         "referentsiya_3200_mt_s_cl16": "Референция · 3200 MT/s · CL16 · 64 бита",
         "skorost": "Скорост",
@@ -219,6 +257,20 @@
           "Може да се започне още една позиция по-нататък."
         ]
       },
+      "sources": [
+        {
+          "label": "MDN · Typed arrays, буфери и изгледи",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays"
+        },
+        {
+          "label": "MDN · DataView",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView"
+        },
+        {
+          "label": "Wikipedia · Байтов ред (endianness)",
+          "url": "https://en.wikipedia.org/wiki/Endianness"
+        }
+      ],
       "strings": {
         "bufer_a": "Буфер A",
         "bufer_b": "Буфер B",
@@ -254,6 +306,20 @@
           "192 MiB свободни, разделени на 32 MiB на изображение, дават шест."
         ]
       },
+      "sources": [
+        {
+          "label": "MDN · Управление на паметта (memory management)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN · Promise.all()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        },
+        {
+          "label": "MDN · ImageBitmap.close()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close"
+        }
+      ],
       "strings": {
         "razmer_v_pikseli": "Размер в пиксели",
         "ednovremenno_aktivni": "Едновременно активни",
@@ -272,6 +338,7 @@
         "pikat_nadhvarlya_byudzheta": "Пикът надхвърля бюджета",
         "pikat_e_v_byudzheta": "Пикът е в бюджета",
         "namali_razmera_ili_premahni": "Намали размера или премахни копието.",
+        "vsichki_24_se_pobirat": "Всичките 24 се побират наведнъж.",
         "pri_tezi_nastroyki_mozhesh": "При тези настройки можеш да обработиш всичките 24 на ",
         "grupi": " групи.",
         "izobrazheniya_mib_bufera_64": "{n} изображения × {one} MiB × {p0} буфера + 64 MiB за приложението. {p1}"

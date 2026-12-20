@@ -7,10 +7,10 @@ import { icons, ico, num, arr, hex, fmt, svg, band, legend, M, G, B, W, D, F, N,
 const tx = scoped('ui:');
 
 /**
- * opts: { mod, module, defs (define fn), next, seeAlso (slug → html), unit, series, start, store, onRoute, onModule, onLang, home, langLabel }
+ * opts: { mod, module, defs (define fn), next, seeAlso / readMore (slug → html), unit, series, start, store, onRoute, onModule, onLang, home, langLabel }
  */
 export function mount(root, opts) {
-const { mod, defs: define, next, store, seeAlso = () => '', start, onRoute = () => {}, onModule = () => {}, onLang = () => {}, home = '#/' } = opts;
+const { mod, defs: define, next, store, seeAlso = () => '', readMore = () => '', start, onRoute = () => {}, onModule = () => {}, onLang = () => {}, home = '#/' } = opts;
 const unit = opts.unit;
 const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
 const $ = q => root.querySelector(q);
@@ -235,7 +235,7 @@ function go(n,first=false){
  $('#trail').innerHTML=`<span>${unit} · ${num(id+1)} / ${count}</span><span class="line"></span><span class="topic">${l.group}</span>`;
  $('#intro').innerHTML=`<h1 tabindex="-1">${l.title}</h1><p class="lead">${l.lead}</p>${seeAlso(l.slug)}`;
  draw();
- $('#notes').innerHTML=`<section class="learn"><div><h2>${l.why[0]}</h2><p>${l.why[1]}</p></div><div class="try"><div class="tag">${ico('target',17)} ${tx("lab.izprobvay")}</div><p>${l.try}</p></div></section>${more(...l.extra)}`;
+ $('#notes').innerHTML=`<section class="learn"><div><h2>${l.why[0]}</h2><p>${l.why[1]}</p></div><div class="try"><div class="tag">${ico('target',17)} ${tx("lab.izprobvay")}</div><p>${l.try}</p></div></section>${more(...l.extra)}${readMore(l.slug)}`;
  buildCheck();notePanel();
  $('#bottom').innerHTML=(id>0?`<button class="back" data-go="${id-1}">${ico('back',16)} ${tx("lab.nazad")}</button>`:'')+`<button class="forward" data-go="${id+1}">${id===count-1?tx("lab.rezultati"):tx("lab.napred_2")+lessons[id+1].name} ${ico('arrow',17)}</button>`;
  }

@@ -1,0 +1,404 @@
+{
+  "sources": [
+    { "label": "Cornell · Caches", "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html" },
+    { "label": "MDN · WebGL", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" }
+  ],
+  "lessons": {
+    "cache-locality": {
+      "name": "Cache locality",
+      "title": "How many lines does one loop touch?",
+      "core": "A cache loads data in whole lines, so after reading one address it pays to read its neighbors. This is spatial locality. A two-dimensional array in memory is one long row of values, laid out row by row. Walking by rows reads neighboring addresses and uses the whole loaded line. Walking by columns jumps a whole row at each step (the stride) and, with a small cache, loads a new line on almost every access.",
+      "assume": "The matrix is 4 × 4 in one Uint32Array, laid out by rows. The simplified cache line is 16 B and holds exactly one row. The cache starts empty, is fully associative and replaces by LRU. A hit costs 1 cycle and a miss 10 cycles.",
+      "terms": [
+        { "name": "Spatial locality", "def": "Using nearby addresses soon after one another.", "example": "After element 0, element 1 is in the same line." },
+        { "name": "Cache line", "def": "The chunk of data the cache loads at once.", "example": "16 B holds 4 Uint32 values." },
+        { "name": "Stride", "def": "The distance between two consecutive addresses.", "example": "A stride of 4 elements moves to another row." }
+      ],
+      "inputs": [
+        { "label": "Direction", "options": ["By columns", "By rows", "2 × 2 tiles"] },
+        { "label": "Capacity", "options": ["1 line", "2 lines", "4 lines"] }
+      ],
+      "fields": ["Index", "Rows in cache", "Misses"],
+      "target": "Get 4 misses with a single cache line.",
+      "hint": "Process all four values of the loaded line before changing rows.",
+      "trade": { "a": "Cost · cycles", "b": "Capacity · B", "text": "A suitable walking order reduces the need for a bigger cache. With two matrices at once, splitting into tiles can improve reuse." },
+      "takeaways": [
+        "Walk through data in the order it lies in memory.",
+        "A good access order can stand in for a bigger cache.",
+        "Tiles gather the work into a small area that fits in the cache."
+      ],
+      "where": "Processing an image row by row is much faster than the same processing column by column, because the pixels of one row are neighbors in memory. The same holds for any large array of numbers in JavaScript, such as a Float32Array.",
+      "quiz": {
+        "question": "You walk the matrix by columns with a one-line cache. How many of the 16 accesses miss?",
+        "options": [
+          "4",
+          "8",
+          "16"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. 4 misses come from walking by rows, when each line is used in full.",
+          "No. With a one-line cache, every next access down a column is in another row.",
+          "Yes. Every access is in a different row from the previous one, and the cache remembers only one line."
+        ]
+      },
+      "sources": [
+        { "label": "Cornell CS 3410 · Caches", "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html" },
+        { "label": "Wikipedia · Locality of reference", "url": "https://en.wikipedia.org/wiki/Locality_of_reference" }
+      ],
+      "sample": "for (let row = 0; row < 4; row++) {\n  for (let col = 0; col < 4; col++) sum += data[row * 4 + col]\n}",
+      "strings": {
+        "kesh": "Cache ",
+        "v_kesha": "In cache",
+        "tekusht_indeks": "Current index",
+        "matritsa": "Matrix",
+        "vseki_indeks_zaema_4_b": "Each index takes 4 B. We track the rows from the oldest to the latest.",
+        "popadenie_redat_veche_e": "Hit. The row is already loaded.",
+        "propusk_zarezhdame_red": "Miss. We load row {k}.",
+        "zamenyame_red": "We replace row {ev}.",
+        "adres_b_obnovyavame_reda_na": "Address +{p0} B. {why} We update the usage order."
+      }
+    },
+    "data-layout": {
+      "name": "Data layout",
+      "title": "Which bytes do you actually use?",
+      "core": "The same data can be laid out in memory in two ways. An array of structures (AoS) keeps all the fields of one object next to each other. A structure of arrays (SoA) keeps the values of one field for all objects together. When a loop reads only one field of many objects, SoA loads only the bytes it needs, while AoS drags along the fields you do not use.",
+      "assume": "Eight particles have x, y, vx and vy of 4 B each, 128 B in total in one Float32Array. The start address is aligned, and a cache line is 32 B. We count the distinct lines for one read, without repeated misses.",
+      "terms": [
+        { "name": "AoS (array of structures)", "def": "An array of records, with the fields of each object side by side.", "example": "x0, y0, vx0, vy0, x1, y1…" },
+        { "name": "SoA (structure of arrays)", "def": "A separate array or section for each field.", "example": "First x0…x7, then y0…y7." },
+        { "name": "Useful share", "def": "The part of the loaded bytes that we use.", "example": "8 values of x at 4 B each fill exactly one line." }
+      ],
+      "inputs": [
+        { "label": "Layout", "options": ["AoS", "SoA"] },
+        { "label": "Request", "options": ["All x", "The first particle", "All x and y"] }
+      ],
+      "fields": ["Bytes read", "Useful bytes", "Lines"],
+      "target": "Read x and y of all particles without loading any extra bytes.",
+      "hint": "Group all the x values, and then all the y values.",
+      "trade": { "a": "Bytes moved", "b": "Unused bytes", "text": "SoA wins for one field of many objects, and AoS for all fields of one object. Plain JS objects do not promise such a physical layout." },
+      "takeaways": [
+        "The layout of the data decides how many of the loaded bytes are useful.",
+        "SoA is better when the loop goes through one field of many objects.",
+        "AoS is better when you process all the fields of one object at once."
+      ],
+      "where": "Particle systems and physics engines in games often keep positions and velocities in separate Float32Arrays instead of an array of objects. That way the loop that updates only the positions reads only them.",
+      "quiz": {
+        "question": "You want only x of all eight particles. How many bytes are loaded with AoS?",
+        "options": [
+          "32 B, as much as the eight x values",
+          "128 B, because the x values are spread across all four lines",
+          "64 B, half a line per particle"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. 32 B is what SoA loads, where all the x values are in one line.",
+          "Yes. Each x is in a different record, so all four 32 B lines are touched.",
+          "No. The cache loads whole lines, not half lines."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · AoS and SoA", "url": "https://en.wikipedia.org/wiki/AoS_and_SoA" },
+        { "label": "Wikipedia · Data-oriented design", "url": "https://en.wikipedia.org/wiki/Data-oriented_design" }
+      ],
+      "sample": "// AoS\nconst x = data[4 * i]\n// SoA\nconst y = data[8 + i]",
+      "strings": {
+        "4_linii_32_b": "4 lines × 32 B",
+        "polezni": "Useful ",
+        "izpolzvani": "Used",
+        "zaredeni": "Loaded",
+        "bufer": "Buffer",
+        "tseliyat_bufer_e_128_b": "The whole buffer is 128 B. The choice of layout does not change its size.",
+        "zarezhdame_liniya": "We load line ",
+        "ot_32_b": " of 32 B.",
+        "liniya": "Line ",
+        "veche_e_nalichna": " is already present.",
+        "e_na_b": "{name} is at +{off} B. {p0}"
+      }
+    },
+    "parallel-tasks": {
+      "name": "Parallel tasks",
+      "title": "When do more workers slow the program down?",
+      "core": "Splitting work across several cores speeds up only the part that can run in parallel. Amdahl's law says that the serial part sets an upper limit on the speedup. On top of that, every extra participant adds coordination: handing out work, waiting and gathering the results. Past a certain point, more workers only add overhead.",
+      "assume": "The task takes 80 ms on one core. The serial part is 10%, 50% or 90%. The rest of the work is split equally across at most four cores. Coordination costs 2 ms for every extra worker, and each worker takes 8 MiB of working memory.",
+      "terms": [
+        { "name": "Amdahl’s law", "def": "The serial part limits the speedup of a fixed task.", "example": "With 50% serial work, the ideal limit is a twofold speedup." },
+        { "name": "Coordination", "def": "Work to hand out tasks and gather the results.", "example": "Submitting tasks and waiting for them also takes time." }
+      ],
+      "inputs": [
+        { "label": "Workers", "options": ["1", "2", "4", "8"] },
+        { "label": "Serial part", "options": ["10%", "50%", "90%"] }
+      ],
+      "fields": ["Active cores", "Phase · ms", "Total · ms"],
+      "target": "With a 10% serial part, get below 35 ms and stay within 32 MiB.",
+      "hint": "Workers beyond the fourth add no cores.",
+      "trade": { "a": "Time · ms", "b": "Working memory · MiB", "text": "More workers shorten the parallel part, but each adds memory and coordination. With a large serial part the overhead can win." },
+      "takeaways": [
+        "The serial part limits the speedup, however many cores you add.",
+        "Workers beyond the number of cores add no computing power, only coordination.",
+        "With a small parallel part, more workers can slow the program down."
+      ],
+      "where": "If you split image processing across many Web Workers and then gather the results on one thread, the gathering becomes the serial part. Often 2–4 workers give almost all of the possible gain.",
+      "quiz": {
+        "question": "The serial part is 90%. Which is faster: 2 or 4 workers?",
+        "options": [
+          "4, because more cores always help",
+          "2, because coordination eats up the small parallel gain",
+          "They are the same, because the serial part does not change"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The parallel part is only 8 ms, and every extra worker costs 2 ms.",
+          "Yes. With 2 workers the time is 78 ms, and with 4 it is 80 ms.",
+          "No. The serial part is the same, but the coordination differs."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Amdahl’s law", "url": "https://en.wikipedia.org/wiki/Amdahl%27s_law" },
+        { "label": "MDN · Using Web Workers", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers" }
+      ],
+      "strings": {
+        "cpu_4_yadra": "CPU · 4 cores",
+        "izpalniteli": "Workers ",
+        "zaeto": "busy",
+        "fazi_na_zadachata": "Phases of the task",
+        "seriya": "Serial",
+        "paralelno": "Parallel",
+        "koordinatsiya": "Coordination",
+        "razdelyane": "Split",
+        "fiksirame_razmera_na": "We fix the size of the task. The serial and parallel parts do not overlap.",
+        "seriyno": "Serial",
+        "nachalnata_zavisimost": "The initial dependency allows work on only one core.",
+        "ostanalite_rabotnitsi": "The other workers have to take turns.",
+        "ms_rabota_se_delyat_na_yadra": "{p0} ms of work are split across {n} cores. {p1}",
+        "sabirane": "Gather",
+        "dobavyame_ms_za": "We add {c} ms for coordination. Speedup over one worker ×{p0}."
+      }
+    },
+    "throughput": {
+      "name": "Throughput",
+      "title": "What limits the computation?",
+      "core": "A program can be limited by computing or by memory. Arithmetic intensity is the number of operations a program does for every byte moved. The Roofline model compares two ceilings: the processor's compute peak, and the memory bandwidth multiplied by the intensity. The real speed is the lower of the two.",
+      "assume": "The work is 1 billion operations, and the traffic is 1000 million operations divided by the operations per byte. We use decimal MB and GB. We assume compute and transfer overlap perfectly.",
+      "terms": [
+        { "name": "Arithmetic intensity", "def": "Operations per byte of traffic to the memory in question.", "example": "4 operations per byte at 20 GB/s give a ceiling of 80 GOP/s." },
+        { "name": "Roofline model", "def": "An upper bound on performance from compute and transfer.", "example": "With a peak of 100 and memory good for 40 GOP/s, at most 40 GOP/s remain." }
+      ],
+      "inputs": [
+        { "label": "Operations per byte", "options": ["1", "4", "8"] },
+        { "label": "Memory", "options": ["20 GB/s", "40 GB/s"] },
+        { "label": "Compute peak", "options": ["100 GOP/s", "200 GOP/s"] }
+      ],
+      "fields": ["Traffic · MB", "Ceiling · GOP/s", "Limit"],
+      "target": "Keep memory at 20 GB/s and the peak at 100 GOP/s. Reach 10 ms through reuse.",
+      "hint": "You need at least 5 operations per byte moved.",
+      "trade": { "a": "Minimum time · ms", "b": "Traffic · MB", "text": "Reuse reduces traffic, but often needs temporary buffers or registers. A higher compute peak does not help when memory is the limit." },
+      "takeaways": [
+        "If the intensity is low, the program waits for memory, however fast the processor is.",
+        "Reusing loaded data raises the intensity, and the memory-side ceiling goes up.",
+        "First find out what the limit is, and only then choose an optimization."
+      ],
+      "where": "Matrix multiplication on a GPU is fast because every loaded value takes part in many operations. Simply adding two large arrays never reaches the compute peak, because there is less than one operation for every byte moved.",
+      "quiz": {
+        "question": "1 operation per byte, memory 20 GB/s, peak 100 GOP/s. What does doubling the peak to 200 GOP/s give?",
+        "options": [
+          "Twice as fast execution",
+          "Nothing, because the memory ceiling is 20 GOP/s",
+          "A small improvement, around 10%"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The program does not even reach the first peak. Memory limits it.",
+          "Yes. 20 GB/s × 1 operation/B = 20 GOP/s, and faster computing does not change that.",
+          "No. While the memory ceiling is lower, the compute peak does not come into play at all."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Roofline model", "url": "https://en.wikipedia.org/wiki/Roofline_model" }
+      ],
+      "strings": {
+        "operatsii_b": "Operations / B",
+        "tavan_na_smyatane_i": "Compute ceiling and bandwidth",
+        "izchisleniya": "Compute",
+        "transfer": "Transfer",
+        "rabotna_tochka": "Operating point",
+        "algoritam": "Algorithm",
+        "obshtata_rabota_ostava_1_gop": "The total work stays at 1 GOP. The data is used a different number of times.",
+        "trafik": "Traffic",
+        "delim_1000_miliona_operatsii": "We divide 1000 million operations by {i} operations per byte. We use decimal MB.",
+        "pamet": "Memory",
+        "gb_s_operatsii_b_davat_gop_s": "{bw} GB/s × {i} operations/B give {m} GOP/s on the memory side.",
+        "po_nisak_tavan": "Lower ceiling",
+        "izbirame_po_malkoto_ot_i": "We take the smaller of {m} and {p}. The minimum time is {p0} ms.",
+        "pamet_2": "memory",
+        "izchisleniya_2": "compute"
+      }
+    },
+    "frame-budget": {
+      "name": "Frame budget",
+      "title": "Can you hold 120 frames per second?",
+      "core": "At 120 Hz every frame has to be ready in about 8.33 ms. The processor prepares the commands for a frame and the GPU executes them, and the two stages work as a pipeline: while the GPU draws one frame, the CPU prepares the next. So the interval between frames is set by the slower stage. Batching commands reduces the CPU's work, while fewer pixels and less overdraw reduce the GPU's work.",
+      "assume": "Submitting commands one by one costs 11 ms of CPU time, and batched 5 ms. The GPU work is 2 ms plus 6 ms × the render scale squared × the number of layers. A 75% scale keeps 56.25% of the pixels.",
+      "terms": [
+        { "name": "Overdraw", "def": "Computing the color of the same pixel more than once.", "example": "Two overlapping transparent layers need extra work." },
+        { "name": "Frame budget", "def": "The maximum average interval at the target frame rate.", "example": "1000 / 120 gives about 8.33 ms." },
+        { "name": "Render scale", "def": "A linear scale of the internal resolution.", "example": "At 75%, 56.25% of the pixels remain." }
+      ],
+      "inputs": [
+        { "label": "Commands", "options": ["One by one", "Batched"] },
+        { "label": "Resolution", "options": ["100%", "75%", "50%"] },
+        { "label": "Overdraw", "options": ["2 layers", "1 layer"] }
+      ],
+      "fields": ["CPU · ms", "GPU · ms", "120 FPS"],
+      "target": "Reach 120 FPS without lowering the resolution.",
+      "hint": "Remove the extra layer and cut down the number of commands.",
+      "trade": { "a": "Interval · ms", "b": "Pixels kept · %", "text": "A lower resolution helps when pixels are the limit, but loses detail. Remove a layer only when the final image stays correct." },
+      "takeaways": [
+        "In steady state the interval is the time of the slower stage, not the sum of both.",
+        "Optimizing the faster stage does not change the frame rate.",
+        "Render scale acts squared: 75% of the width gives 56% of the pixels."
+      ],
+      "where": "The “Render scale” option or dynamic resolution in games reduces the pixels when the GPU cannot keep up. If the game is limited by the processor, though, a lower resolution barely raises the frame rate.",
+      "quiz": {
+        "question": "The commands are batched (CPU 5 ms), but the GPU takes 14 ms. What will help to reach 120 FPS?",
+        "options": [
+          "Batching the commands even better",
+          "Less pixel work: one layer or a lower resolution",
+          "A faster processor"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The CPU is already faster than the GPU. The interval depends on the GPU.",
+          "Yes. The GPU is the bottleneck, so its work has to be reduced.",
+          "No. The processor is not the limit, so a faster CPU does not change the interval."
+        ]
+      },
+      "sources": [
+        { "label": "MDN · WebGL best practices", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" },
+        { "label": "web.dev · Rendering performance", "url": "https://web.dev/articles/rendering-performance" }
+      ],
+      "strings": {
+        "byudzhet_pri_120_hz": "Budget at 120 Hz",
+        "srok": "Deadline",
+        "vatreshna_rezolyutsiya": "Internal resolution",
+        "tsel": "Target",
+        "pri_120_hz_vseki_nov_kadar": "At 120 Hz every new frame has to be ready about every 8.33 ms.",
+        "obshtite_komandi_namalyavat": "Batched commands cut submission to 5 ms.",
+        "otdelnoto_podavane_struva_11": "Submitting one by one costs 11 ms per frame.",
+        "fiksirani_2_ms_plyus_6_za": "A fixed 2 ms plus 6 × {k}² × {p0} for the pixel work.",
+        "intervalat_e_ms": "The interval is {p0} ms. The potential rate is {p1} frames/s before the display limit. The latency of a single frame is a separate question.",
+        "da": "yes",
+        "ne": "no"
+      }
+    },
+    "queues": {
+      "name": "Requests and queues",
+      "title": "Why does a fast service return slow responses?",
+      "core": "The latency of a request is the waiting in the queue plus the work itself. Throughput is how many requests the system finishes per second. When requests arrive more often than the workers can serve them, the queue grows and latency increases, even though each request runs just as fast.",
+      "assume": "Six requests arrive at equal intervals of 2, 4 or 8 ms, and each takes 6 ms of work. The next request goes to the worker that becomes free first. We measure the short series up to the last response.",
+      "terms": [
+        { "name": "Latency", "def": "The time from submission to receiving the result.", "example": "2 ms of waiting and 6 ms of work give 8 ms in total." },
+        { "name": "Throughput", "def": "Completed operations per unit of time.", "example": "6 requests in 18 ms is about 333 requests/s." },
+        { "name": "Queue", "def": "Requests ready to run but waiting for a resource.", "example": "When all workers are busy, the next request waits." }
+      ],
+      "inputs": [
+        { "label": "Interval", "options": ["2 ms", "4 ms", "8 ms"] },
+        { "label": "Workers", "options": ["1", "2", "3"] }
+      ],
+      "fields": ["Waiting · ms", "Done · ms", "Slowest · ms"],
+      "target": "With a 2 ms interval, get at most 6 ms until the response for every request.",
+      "hint": "Each worker stays busy for three intervals.",
+      "trade": { "a": "Requests per second", "b": "Workers", "text": "More workers reduce waiting, but when requests are rare, the extra capacity goes unused." },
+      "takeaways": [
+        "A fast operation can have a long latency if it waits in a queue.",
+        "When requests arrive faster than they are served, the waiting grows with every request.",
+        "You need enough workers to cover the work time relative to the interval between requests."
+      ],
+      "where": "A server that answers in 6 ms under light load can take hundreds of milliseconds at peak hour without any change to its code. That is why latency percentiles, such as p95 and p99, are tracked, not just the average.",
+      "quiz": {
+        "question": "Interval 2 ms, work 6 ms, one worker. What happens to the waiting of successive requests?",
+        "options": [
+          "It stays at 0, because each request is short",
+          "It grows with every request",
+          "It stays constant at 4 ms"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. The worker is busy for 6 ms, and the next request arrives after 2 ms.",
+          "Yes. Each request waits 4 ms longer than the previous one: 0, 4, 8, 12…",
+          "No. The waiting builds up, because the queue never manages to empty."
+        ]
+      },
+      "sources": [
+        { "label": "Wikipedia · Little’s law", "url": "https://en.wikipedia.org/wiki/Little%27s_law" },
+        { "label": "Wikipedia · Queueing theory", "url": "https://en.wikipedia.org/wiki/Queueing_theory" }
+      ],
+      "strings": {
+        "zayavki_0_do": "Requests · 0 to ",
+        "rabotnik": "Worker ",
+        "nachalo": "Start",
+        "chakane": "Waiting",
+        "obsluzhvane": "Service",
+        "prazna_opashka": "Empty queue",
+        "vsichki_rabotnitsi_sa": "All workers are free at t = 0.",
+        "pristiga_v_ms_rabotnik": "Arrives at {t} ms. Worker {p0} starts at {s} ms and finishes at {f} ms. The request spends {p1} ms in the system in total."
+      }
+    },
+    "find-bottleneck": {
+      "name": "Find the bottleneck",
+      "title": "Which optimization is really worth it?",
+      "core": "Measure before you optimize. Profiling shows how long each stage takes, and the bottleneck is the stage that limits the result the most. If the stages run one after another, a twofold speedup of a small stage saves little. After every change the bottleneck can move, so you measure again.",
+      "assume": "The request has three sequential stages with no overlap: reading from the SSD, computing on the CPU and rendering on the GPU. Each attempt speeds up exactly one stage twofold.",
+      "terms": [
+        { "name": "Profiling", "def": "Measuring the costs stage by stage.", "example": "We separate 24 ms of reading from 4 ms of CPU." },
+        { "name": "Bottleneck", "def": "The resource or stage that most limits the target result.", "example": "With sequential stages, the longest one gives the biggest gain for the same relative speedup." }
+      ],
+      "inputs": [
+        { "label": "Scene", "options": ["Start", "Physics", "Effects"] },
+        { "label": "Speed up 2×", "options": ["Nothing", "SSD", "CPU", "GPU"] }
+      ],
+      "fields": ["Base · ms", "Saved · ms", "Total · ms"],
+      "target": "In the “Effects” scene, bring the time down to 28 ms. In the last step, see which stage is still the slowest.",
+      "hint": "Check which stage can save 12 ms. Then see which one stays above 12 ms.",
+      "trade": { "a": "Total time · ms", "b": "Share saved · %", "text": "A twofold speedup of part of the task gives less than a twofold speedup of the whole path. Measure again after every change." },
+      "takeaways": [
+        "The gain from a speedup depends on the stage's share of the total time.",
+        "The longest stage usually gives the biggest gain.",
+        "After an optimization, the bottleneck often moves somewhere else."
+      ],
+      "where": "The Performance panel in DevTools and the profiling tools in Node.js show where the time goes. A typical lesson: you optimize a loop that takes 3% of the time, and the difference does not show.",
+      "quiz": {
+        "question": "“Start” scene: SSD 24 ms, CPU 4 ms, GPU 6 ms. You make the CPU twice as fast. How much does the whole request gain?",
+        "options": [
+          "17 ms, half of the total time",
+          "2 ms, because the CPU is only 4 of the 34 ms",
+          "12 ms, as much as with the SSD"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Only one stage is sped up, and the others stay the same.",
+          "Yes. The CPU drops from 4 to 2 ms, and the total from 34 to 32 ms.",
+          "No. 12 ms would be saved by speeding up the SSD, the longest stage."
+        ]
+      },
+      "sources": [
+        { "label": "Chrome DevTools · Analyze runtime performance", "url": "https://developer.chrome.com/docs/devtools/performance" },
+        { "label": "Node.js · Profiling applications", "url": "https://nodejs.org/en/learn/getting-started/profiling" }
+      ],
+      "strings": {
+        "baza": "Base",
+        "opit": "Attempt",
+        "vremena_po_etap": "Times per stage",
+        "izmeri": "Measure",
+        "parvata_sleda_pokazva_trite": "The first trace shows the three sequential intervals.",
+        "hipoteza": "Hypothesis",
+        "nay_skapiyat_etap_e_s_ms": "The most expensive stage is {p0} with {p1} ms. We choose only one change.",
+        "promyana": "Change",
+        "namalyavame_ms_napolovina": "We cut the {p0} ms in half. The other stages stay the same.",
+        "kontrolen_opit_bez_promeni": "Control run without changes.",
+        "povtori": "Repeat",
+        "novata_suma_e_ms_nay_dalag": "The new total is {p0} ms. The longest is now {p1}."
+      }
+    }
+  }
+}

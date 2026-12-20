@@ -1,5 +1,7 @@
 // Lessons of module "gpu". Text lives in src/content/<lang>/gpu.json.
 // define(E) runs on every mount; E holds the lab engine's helpers (see engines/lab/engine.js).
+import { addExperiments, experimentFields } from '../experiments.js';
+import models from './models.js';
 export default function define(E) {
 const {ico,num,arr,hex,fmt,lessons,narrow,segment,range,stats,ib,reset,tools,strip,box,panel,more,svg,band,legend,M,G,B,W,D,F,N,rect,dot,line,txt,defs,pins,screw,pad,stack,row,label,cue,status,sbar,controls,stage,code,p,sel,nodes,duo,track,route,table,stepHead,ticks,defaultQ,lesson,welcome}=E;
 const tx=E.tx;
@@ -111,6 +113,9 @@ lesson(tx("sprites-frames.name"),tx("sprites-frames.title"),tx("sprites-frames.l
  tx("sprites-frames.try"),
  [tx("sprites-frames.extra.title"),p('<pre>CPU = 2 + 0.028 × draws + 0.002 × sprites\nGPU = 2 + layers × (2 + 0.003 × sprites)</pre>',tx("sprites-frames.extra.body.1"),tx("sprites-frames.extra.body.2"))],
  defaultQ(tx("sprites-frames.quiz.question"),[tx("sprites-frames.quiz.options.0"),tx("sprites-frames.quiz.options.1"),tx("sprites-frames.quiz.options.2")],1,tx("sprites-frames.quiz.feedback.0"),tx("sprites-frames.quiz.feedback.1"),tx("sprites-frames.quiz.feedback.2")));
+course.intro = addExperiments(E, models);
 return course;
 }
-define.slugs=["command-to-frame","rasterization","textures-uv","parallel-threads","sprites-frames"];
+define.slugs=["command-to-frame","rasterization","textures-uv","parallel-threads","sprites-frames", ...Object.keys(models)];
+define.experiments = models;
+define.experimentFields = experimentFields;

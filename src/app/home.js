@@ -17,7 +17,7 @@ export async function renderHome(root, { store }) {
       const name = c[l]?.lessons?.[slug]?.name ?? source.name;
       const url = href(l, m.slug, slug);
       if (recent === key) latest = { name, url };
-      return { name, url, solved: done[key] };
+      return { name, url, solved: done[key], section: c[l]?.lessons?.[slug]?.section ?? source.section };
     });
     info.set(m.slug, { lessons, n: lessons.length, solved: lessons.filter(x => x.solved).length });
   }
@@ -35,7 +35,7 @@ export async function renderHome(root, { store }) {
 </a>
 <details class="lesson-list">
  <summary>${t('ui:shell.contents')} ${ico('down',16)}</summary>
- <ol>${lessons.map(({name,url,solved},i)=>`<li><a href="${url}"><span>${String(i+1).padStart(2,'0')}</span>${esc(name)}${solved ? ico('tick',15) : ''}</a></li>`).join('')}</ol>
+ <ol>${lessons.map(({name,url,solved,section},i)=>`<li>${section && section !== lessons[i-1]?.section ? '<h3>'+esc(section)+'</h3>' : ''}<a href="${url}"><span>${String(i+1).padStart(2,'0')}</span>${esc(name)}${solved ? ico('tick',15) : ''}</a></li>`).join('')}</ol>
 </details></li>`;
   };
 

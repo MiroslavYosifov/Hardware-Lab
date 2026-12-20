@@ -233,7 +233,7 @@ function go(n,first=false){
  id=Math.max(0,Math.min(n,count));setS(states[id]);
  save();updateNav();onRoute(id>=count?'review':lessons[id].slug);
  for(const x of ['#intro','#notes','#check','#lab','#feedback','#bottom'])$(x).innerHTML='';
- opts.study?.($('#study'),lessons[id]?.slug);
+ opts.study?.($('#study'),lessons[id]?.slug,lessons[id]?.study);
  if(id===count)review();
  else{
  const l=lessons[id];
@@ -241,6 +241,7 @@ function go(n,first=false){
  $('#intro').innerHTML=`<h1 tabindex="-1">${l.title}</h1><p class="lead">${l.lead}</p>${seeAlso(l.slug)}`;
  draw();
  $('#notes').innerHTML=`<section class="learn"><div><h2>${l.why[0]}</h2><p>${l.why[1]}</p></div><div class="try"><div class="tag">${ico('target',17)} ${tx("lab.izprobvay")}</div><p>${l.try}</p></div></section>${more(...l.extra)}${readMore(l.slug)}`;
+ if (l.project) $('#notes .try .tag').textContent=tx('experiment.project');
  buildCheck();notePanel();
  $('#bottom').innerHTML=(id>0?`<button class="back" data-go="${id-1}">${ico('back',16)} ${tx("lab.nazad")}</button>`:'')+`<button class="forward" data-go="${id+1}">${id===count-1?tx("lab.rezultati"):tx("lab.napred_2")+lessons[id+1].name} ${ico('arrow',17)}</button>`;
  }

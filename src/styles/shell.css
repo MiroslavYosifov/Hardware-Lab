@@ -5,6 +5,17 @@
 .brandlink:hover{color:var(--teal)}
 .topline .row{gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .boot{padding:48px 24px;color:var(--soft);font-family:var(--mono);font-size:14px}
+.experiment-value{color:var(--mint);font:600 clamp(20px,3vw,27px) var(--mono);overflow-wrap:anywhere}
+.experiment-matrix{background:var(--night);color:var(--light);padding:14px;border-radius:10px;overflow:auto}
+.experiment-matrix .tablegrid{min-width:340px}
+.project-table{overflow:auto;max-height:300px;min-width:0;border-radius:8px}
+.project-table table{border-collapse:collapse;width:100%;font:14px var(--mono);white-space:nowrap;color:var(--light)}
+.project-table th,.project-table td{text-align:right;padding:8px}
+.project-table th{background:#0b2228;color:var(--mint);position:sticky;top:0}
+.project-table tr:nth-child(even){background:#ffffff08}
+.project-table tr:last-child{color:var(--gold)}
+.dark:has(.project-table) .stack{grid-template-columns:minmax(0,1fr)}
+#study .study-body .study-equation{overflow-wrap:anywhere}
 
 /* Landing page */
 .home{max-width:1120px;margin:0 auto;padding:22px clamp(16px,4vw,40px) 48px}
@@ -47,6 +58,8 @@
 .lesson-list summary::-webkit-details-marker{display:none}
 .lesson-list[open] summary svg{transform:rotate(180deg)}
 .lesson-list ol{list-style:none;padding:0 0 10px}
+.lesson-list h3{margin:14px 0 8px;font-size:13px;font-weight:650;color:var(--teal)}
+.lesson-list[open] ol{max-height:58vh;overflow-y:auto;scrollbar-width:thin;padding-inline:4px}
 .lesson-list a{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--ink);text-decoration:none}
 .lesson-list a:hover{color:var(--teal);text-decoration:underline}
 .lesson-list a span{font:12px var(--mono);color:var(--soft)}

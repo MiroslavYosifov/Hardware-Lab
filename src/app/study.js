@@ -7,9 +7,9 @@ const cache = 'cpu/cache-organization';
 
 export async function loadStudy(mod, lang) {
   const { labels, lessons, experiment } = await files[`../content/${lang}/study.json`]();
-  return (host, slug) => {
+  return (host, slug, localStudy) => {
     const key = mod + '/' + slug;
-    const topic = lessons[key];
+    const topic = localStudy ?? lessons[key];
     host.replaceChildren();
     if (!topic) return;
     const link = ['electronics/cache-hierarchy','performance/cache-locality'].includes(key)

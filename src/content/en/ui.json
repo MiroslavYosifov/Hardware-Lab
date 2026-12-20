@@ -1,4 +1,39 @@
 {
+  "experiment": {
+    "operation": "Operation",
+    "free": "Free",
+    "largest": "Largest",
+    "render": "Render (ms)",
+    "scan": "Scan (ms)",
+    "visible": "Visible (ms)",
+    "loadOrder": "LOAD → ADD",
+    "reorder": "LOAD → XOR",
+    "pipelineNote": "Numbers show first entry cycles for fetch, decode, execute, memory and write-back. A dependent ADD holds D and the following F for one cycle.",
+    "noMerge": "No merge",
+    "merge": "Merge holes",
+    "arenaNote": "A dot marks a free block. Check that sizes sum to 192 KiB after every operation. Only merging makes the final D allocation succeed.",
+    "keep": "Keep G",
+    "trim": "TRIM G",
+    "flashNote": "Lowercase letters are new versions and dots indicate invalid pages. The final column counts programs after initial fill. Divide the last value by six host writes.",
+    "halfOpen": "Single owner",
+    "bothClosed": "Both inclusive",
+    "coverageNote": "Check the final sum row. Centers on the diagonal lie on the shared edge. Including equality on both sides double-counts 64 samples.",
+    "hz60": "60 Hz",
+    "hz120": "120 Hz",
+    "frameNote": "120 independent trials with an empty queue. The final p50 averages the two central values. The p95 is the value at rank ⌈0.95 × 120⌉ after sorting by latency.",
+    "reference": "Reference trace",
+    "probe": "Predict the change at fixed B. Choose A and check the result.",
+    "sensitivity": "Vary just one input. Compare the minimum and maximum results and explain the difference using the formula.",
+    "model": "Lab model",
+    "vary": "Compare by",
+    "hold": "Fixed",
+    "magnitude": "Bars show absolute values",
+    "delta": "Change from first combination",
+    "mechanism": "Model explained",
+    "matrix": "All input combinations",
+    "guide": "The first five lessons introduce the component. In the labs change A and B independently. Compare outcomes while holding the other factor fixed. Open “Go deeper” for an example and a problem. The last lesson includes an implementation project. Progress counts quiz answers. Assess your project against the stated criteria.",
+    "project": "Final project"
+  },
   "shell": {
     "next_part": "Next part · {name}",
     "home": "All topics",
@@ -54,19 +89,19 @@
     },
     "cpu": {
       "title": "Processor (CPU)",
-      "summary": "Core, pipeline, branch prediction, cache and two cores."
+      "summary": "ISA, pipelines, cache, MESI and a core simulator."
     },
     "ram": {
       "title": "Memory (RAM)",
-      "summary": "DRAM cells, rows and banks, DDR timings and memory in JavaScript."
+      "summary": "From DRAM and DDR to TLBs, NUMA and your own allocator."
     },
     "ssd": {
       "title": "SSD",
-      "summary": "NAND cells, writing and erasing, IOPS, queues and sustained writes."
+      "summary": "NAND, NVMe, wear leveling and a flash translation project."
     },
     "gpu": {
       "title": "Graphics processor (GPU)",
-      "summary": "From draw command to frame: rasterisation, textures and parallel threads."
+      "summary": "Parallel threads, 3D math, textures and your own rasterizer."
     },
     "arithmetic": {
       "title": "From signal to ALU",
@@ -74,7 +109,7 @@
     },
     "display": {
       "title": "Display",
-      "summary": "Panel, pixel density, FPS and Hz, VSync and input latency."
+      "summary": "From subpixels and HDR to VRR and a latency simulator."
     }
   },
   "lab": {

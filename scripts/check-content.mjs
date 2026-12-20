@@ -127,6 +127,13 @@ for (const m of MODULES) {
   const def = (await import(pathToFileURL(code))).default;
   const slugs = m.engine === 'sim' ? def.map(x => x.slug) : def.slugs;
   const have = Object.keys(content[m.source].lessons ?? {});
+  for (const slug of Object.keys(def.experiments ?? {})) {
+    for (const field of def.experimentFields) {
+      const key = p + slug + '.' + field;
+      for (const lang of LANGS) if (!defined[lang].get(key)?.trim()) err(lang + ': missing ' + key);
+      templateKeys.push(key);
+    }
+  }
   // Shared lab templates read the same fields for every lesson.
   for (const field of def.lessonFields ?? []) {
     for (const slug of slugs) {
@@ -166,6 +173,11 @@ for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
 const files = dir => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter(d => d.isFile() && d.name.endsWith('.js')).map(d => join(d.parentPath ?? d.path, d.name));
 const used = new Set();
+const labTemplate = ['experiments.js','project-traces.js'].map(file=>read(join(SRC,'lessons',file))).join('\n');
+for (const [,key] of labTemplate.matchAll(/'([a-zA-Z0-9]+)'/g)) {
+  if (defined.bg.has('ui:experiment.'+key)) used.add('ui:experiment.'+key);
+}
+for (const [,key] of labTemplate.matchAll(/\bui\('([\w]+)'\)/g)) used.add('ui:experiment.' + key);
 const scan = (file, prefix) => {
   const src = read(file);
   for (const [, , k] of src.matchAll(/\btx\((["'])(.+?)\1/g)) used.add(prefix + k);

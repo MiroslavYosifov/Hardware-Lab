@@ -28,7 +28,7 @@ describe('app shell', () => {
     await until(() => app().querySelector('.cards'));
     const links = [...app().querySelectorAll('.card')].map(a => a.getAttribute('href'));
     expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/arithmetic', '#/en/cpu', '#/en/ram', '#/en/ssd', '#/en/gpu', '#/en/display']);
-    expect(app().querySelectorAll('.lesson-list a')).toHaveLength(110);
+    expect(app().querySelectorAll('.lesson-list a')).toHaveLength(189);
     expect(document.documentElement.lang).toBe('en');
     expect(app().querySelector('.hero h1').textContent).toBe('From the transistor to the application');
   });

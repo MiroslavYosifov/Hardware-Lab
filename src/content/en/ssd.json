@@ -302,6 +302,198 @@
         "tseliyat_zapis_zavarshva_v": "The whole write finishes in the first phase.",
         "ot_obshto_gb_v_barzata_zona": "Of the {gb} GB in total, {a} GB go to the fast zone. {p0}"
       }
+    },
+    "charge-storage": {
+      "name": "Stored charge and threshold",
+      "first": "Charge (fC)",
+      "second": "Effective capacitance (fF)",
+      "metric": "Shift magnitude (V)",
+      "concept": "A floating gate stores charge on an isolated conductor. Charge traps use localized states in an insulator. An effective capacitor approximates the voltage scale without modeling a specific cell.",
+      "investigate": "Halve the charge. Why cannot this calculation predict years of retention?",
+      "solution": "At fixed capacitance the shift halves. Retention needs a leakage model involving temperature, wear and elapsed time.",
+      "section": "Physical organization",
+      "sources": [
+        {
+          "label": "SNIA · SSD",
+          "url": "https://www.snia.org/education/what-is-ssd"
+        }
+      ]
+    },
+    "nand-geometry": {
+      "name": "Pages and erase blocks",
+      "first": "Pages per block",
+      "second": "Page (KiB)",
+      "metric": "Block (MiB)",
+      "concept": "Programming targets free pages while erasure covers an entire block. Only page payload counts here. Correction and metadata fields occupy separate space.",
+      "investigate": "For 256 pages of 16 KiB change just 4 KiB of logical data. Trace why physical erasure can be deferred.",
+      "solution": "One block is 4 MiB. A controller can assemble updated data in a new page and change the mapping. The old block is erased during cleaning.",
+      "section": "Physical organization",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
+    },
+    "flash-parallelism": {
+      "name": "Channels, dies and planes",
+      "first": "Channels",
+      "second": "Dies per channel",
+      "metric": "Ceiling (MB/s)",
+      "concept": "Each die supplies 150 MB/s while its channel carries 400 MB/s. Planes within a die can parallelize compatible operations. Assume a balanced workload.",
+      "investigate": "Find the die count that saturates a channel. Repeat for traffic directed to only one channel.",
+      "solution": "Three dies offer 450 MB/s, saturating the 400 MB/s channel. Other channels cannot lift this bound for a single-channel stream.",
+      "section": "Physical organization",
+      "sources": [
+        {
+          "label": "SNIA · SSD",
+          "url": "https://www.snia.org/education/what-is-ssd"
+        }
+      ]
+    },
+    "lba": {
+      "name": "Logical addressing",
+      "first": "Offset (B)",
+      "second": "Logical block (B)",
+      "metric": "Starting LBA",
+      "concept": "Logical blocks start at zero. Aligned offsets divide exactly by the logical block size. The FTL can relocate data while preserving the number seen by the host.",
+      "investigate": "List the LBA range for 8192 B starting at offset 4096 with 512 B blocks. Include the last block exactly once.",
+      "solution": "Start at 4096/512 = 8. The length is 16 blocks so the last is 8 + 16 − 1 = 23.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "SPDK · NVMe",
+          "url": "https://spdk.io/doc/nvme_spec.html"
+        }
+      ]
+    },
+    "ftl": {
+      "name": "FTL mapping size",
+      "first": "User capacity (GiB)",
+      "second": "Mapping unit (KiB)",
+      "metric": "Table (MiB)",
+      "concept": "Page mapping uses a 4 B pointer per logical unit. Coarser mapping shrinks the table but partial updates may move more data.",
+      "investigate": "For 1 TiB and 4 KiB compute the entry count. If only one eighth resides in RAM, what extra work does a miss require?",
+      "solution": "2⁴⁰ / 2¹² = 2²⁸ entries or 1 GiB. One eighth is 128 MiB. A missing translation can require a metadata read before the data read.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
+    },
+    "gc": {
+      "name": "Garbage collection victims",
+      "first": "Valid pages (%)",
+      "second": "Block size (MiB)",
+      "metric": "Copy volume (MiB)",
+      "concept": "Valid data must move before erasure. Selecting the block with fewest live pages minimizes immediate traffic. Repeatedly choosing the same blocks can concentrate wear.",
+      "investigate": "Compare equal-size victims with different live fractions. Calculate net reclaimed space as well.",
+      "solution": "With 8 MiB at 25% validity move 2 and gain 6 MiB net. At 75% move 6 and gain only 2 MiB.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
+    },
+    "wear": {
+      "name": "Wear leveling",
+      "first": "Remaining erases",
+      "second": "Erases per day",
+      "metric": "Hot block days",
+      "concept": "A hot block wears at its local erase rate. Dynamic leveling distributes new writes. Static leveling also moves rarely changed data to bring lightly used blocks into rotation.",
+      "investigate": "Spread 100 daily erases across ten blocks. Compare with one hot block and account for relocation cost.",
+      "solution": "Even placement gives each block ten erases per day. With 3000 cycles left that gives 300 instead of 30 days. Migration erases erode the gain.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
+    },
+    "overprovision": {
+      "name": "Overprovisioning",
+      "first": "Physical capacity (GiB)",
+      "second": "Physical reserve (%)",
+      "metric": "Usable GiB",
+      "concept": "Spare blocks allow relocation and replacement outside the exposed address range. Our denominator is physical capacity. Vendors may report a ratio relative to user capacity.",
+      "investigate": "Express a reserve of 20% of physical capacity as a percentage of usable capacity.",
+      "solution": "Of 100 physical units 20 are reserved and 80 exposed. Reserve relative to exposed capacity is 20/80 = 25%.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "SNIA · SSD",
+          "url": "https://www.snia.org/education/what-is-ssd"
+        }
+      ]
+    },
+    "trim": {
+      "name": "TRIM and validity",
+      "first": "Live pages",
+      "second": "Discarded pages",
+      "metric": "Remaining copies",
+      "concept": "Deleting a file updates filesystem metadata. After processing a discard covering complete pages the controller can skip them during future cleaning. Physical erasure is a separate operation.",
+      "investigate": "Trace deletion before and after the controller receives the discard. When does the relocation count change?",
+      "solution": "After the controller processes the discard, those pages need no relocation. Removing a directory entry alone does not communicate this.",
+      "section": "Flash management",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
+    },
+    "nvme": {
+      "name": "NVMe queues",
+      "first": "Entries per queue",
+      "second": "Queue pairs",
+      "metric": "Storage (KiB)",
+      "concept": "Assume 64 B commands, 16 B completions, equal depths and a dedicated completion queue per submission queue. Data buffers and alignment are separate.",
+      "investigate": "Draw a 16-entry ring with identical indices. Explain why distinguishing successive laps requires additional information.",
+      "solution": "After one lap the index repeats. A phase bit distinguishes fresh completion entries. For submissions the host tracks the head and available slots.",
+      "section": "Interface",
+      "sources": [
+        {
+          "label": "SPDK · NVMe",
+          "url": "https://spdk.io/doc/nvme_spec.html"
+        }
+      ]
+    },
+    "dma": {
+      "name": "DMA and PCIe",
+      "first": "Data (KiB)",
+      "second": "Payload rate (GB/s)",
+      "metric": "Transfer (µs)",
+      "concept": "The host prepares descriptors and the device transfers data using DMA. Divide bytes by effective decimal bandwidth. Setup, NAND access and completion notification take additional time.",
+      "investigate": "Add 20 µs fixed overhead per request. Compare sixteen 4 KiB transfers with a single 64 KiB transfer.",
+      "solution": "Payload is identical. Sixteen serial requests pay 320 µs overhead versus 20 µs once. The difference is 300 µs without overlap.",
+      "section": "Interface",
+      "sources": [
+        {
+          "label": "SPDK · NVMe",
+          "url": "https://spdk.io/doc/nvme_spec.html"
+        }
+      ]
+    },
+    "ftl-project": {
+      "name": "Project · Mini FTL",
+      "first": "Pages per block",
+      "second": "Relocated pages",
+      "metric": "Cycle WAF",
+      "concept": "Cleaning releases A slots but B compensate for copied pages. Filling the rest with host writes gives A − B useful writes for A programs. Ignore metadata.",
+      "investigate": "Implement an LBA map and write log. In an eight-page block overwrite six and relocate two before erasure. Verify WAF = 8/6 excluding initial fill and ensure reads return the latest version. Repeat with TRIM.",
+      "solution": "Without TRIM copy G and H for 8/6. Discarding G leaves only H to copy for 7/6. G no longer has a valid mapping.",
+      "section": "Final project",
+      "sources": [
+        {
+          "label": "OSTEP · Flash-based SSDs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+        }
+      ]
     }
   }
 }

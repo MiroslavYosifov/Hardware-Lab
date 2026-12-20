@@ -287,6 +287,214 @@
         "vremeto_za_reaktsiya_e_samo": "Response time is only one part",
         "ot_prochita_na_vhoda_do": "From input polling to scanout takes {p0} ms. The row at {y}% adds {p1} ms. The last {p2} ms cover the chosen pixel transition."
       }
+    },
+    "lcd-oled": {
+      "name": "LCD and OLED contrast",
+      "first": "White (cd/m²)",
+      "second": "Black (cd/m²)",
+      "metric": "Contrast to one",
+      "concept": "Liquid crystals modulate backlight transmission. OLED controls emission at individual elements. Divide white luminance by measured black under identical conditions. A zero reading requires the instrument sensitivity limit.",
+      "investigate": "Add 1 cd/m² reflected light to both measurements. Why does dark-room contrast fail to predict daylight readability?",
+      "solution": "At 300 and 0.1 cd/m² contrast is 3000 to one. With reflections it becomes 301/1.1 ≈ 274 to one. Black changes far more in relative terms.",
+      "section": "Panel",
+      "sources": [
+        {
+          "label": "RTINGS · LED vs OLED",
+          "url": "https://www.rtings.com/monitor/learn/led-vs-oled"
+        }
+      ]
+    },
+    "tft": {
+      "name": "TFT matrix timing",
+      "first": "Active rows",
+      "second": "Refresh (Hz)",
+      "metric": "Row budget (µs)",
+      "concept": "Active matrix transistors select cells for updating. Divide a frame period equally among rows without blanking. This budgets row addressing while optical transitions may continue beyond it.",
+      "investigate": "Add 45 blank rows to 1080 active lines. How does row time change at fixed refresh?",
+      "solution": "At 60 Hz the budget falls from 15.43 to 14.81 µs because the period is shared among 1125 lines.",
+      "section": "Panel",
+      "sources": [
+        {
+          "label": "Linux · Kernel Mode Setting",
+          "url": "https://www.kernel.org/doc/html/latest/gpu/drm-kms.html"
+        }
+      ]
+    },
+    "subpixels": {
+      "name": "Subpixel geometry",
+      "first": "Width",
+      "second": "Height",
+      "metric": "RGB subpixels",
+      "concept": "A conventional RGB stripe has three independently driven color elements per pixel. Other layouts can share elements or introduce a white subpixel. Logical resolution alone does not determine geometry.",
+      "investigate": "Sketch RGB and BGR stripes around a vertical edge. How could the wrong channel order affect subpixel text rendering?",
+      "solution": "Red and blue exchange places. Compensation for the wrong geometry shifts color edges the opposite way and can produce fringes.",
+      "section": "Panel",
+      "sources": [
+        {
+          "label": "RTINGS · LED vs OLED",
+          "url": "https://www.rtings.com/monitor/learn/led-vs-oled"
+        }
+      ]
+    },
+    "color-depth": {
+      "name": "Color depth",
+      "first": "Bits per channel",
+      "second": "Independent channels",
+      "metric": "Code combinations",
+      "concept": "Each additional bit doubles the codes of one channel. Independent channels multiply the number of combinations. Distinct codes may appear identical under particular viewing conditions.",
+      "investigate": "Compare 8-bit and 10-bit RGB per channel. Separate the ratio of code counts from the ratio of bits required.",
+      "solution": "30 versus 24 bits means 1.25 times the bits but 2⁶ = 64 times the RGB combinations.",
+      "section": "Color and light",
+      "sources": [
+        {
+          "label": "W3C · CSS Color 4",
+          "url": "https://www.w3.org/TR/css-color-4/"
+        }
+      ]
+    },
+    "gamma": {
+      "name": "Power-law response",
+      "first": "Normalized code",
+      "second": "Exponent γ",
+      "metric": "Light (%)",
+      "concept": "An ideal power response raises the code to the gamma exponent. Above one, half code gives less than half light. This curve is approximate because sRGB uses a piecewise transfer function.",
+      "investigate": "Use the inverse power to find the code for exactly 50% light. Compare with code 0.5 at γ = 2.2.",
+      "solution": "0.5^(1/2.2) ≈ 0.73. Code 0.5 yields only about 21.8% light under this response.",
+      "section": "Color and light",
+      "sources": [
+        {
+          "label": "W3C · CSS Color 4",
+          "url": "https://www.w3.org/TR/css-color-4/"
+        }
+      ]
+    },
+    "srgb": {
+      "name": "sRGB and linear light",
+      "first": "sRGB code",
+      "second": "Weight",
+      "metric": "Linear contribution",
+      "concept": "For A up to 0.04045 divide by 12.92. Otherwise raise (A + 0.055) / 1.055 to 2.4. Apply the weight after decoding. Once contributions are summed use the inverse transfer function for display.",
+      "investigate": "Mix equal black and white in linear light. Encoding the result gives roughly 0.735. Compare with the direct code average.",
+      "solution": "Linear mean is 0.5. Encoding gives 1.055 × 0.5^(1/2.4) − 0.055 ≈ 0.735. Averaging to sRGB 0.5 directly decodes to about 0.214.",
+      "section": "Color and light",
+      "sources": [
+        {
+          "label": "W3C · CSS Color 4",
+          "url": "https://www.w3.org/TR/css-color-4/"
+        }
+      ]
+    },
+    "color-matrix": {
+      "name": "RGB and relative luminance",
+      "first": "Linear red",
+      "second": "Linear green",
+      "metric": "Relative luminance Y",
+      "concept": "Use approximate linear sRGB coefficients with blue fixed at zero. Green contributes more to Y. Add 0.0722 times linear blue when present. Different primaries need a different matrix.",
+      "investigate": "Compute Y for white and each primary. Why does averaging encoded channels give a different result?",
+      "solution": "Red, green and blue yield 0.2126, 0.7152 and 0.0722. The sum is one for white. A code average would give all three primaries equal values.",
+      "section": "Color and light",
+      "sources": [
+        {
+          "label": "W3C · CSS Color 4",
+          "url": "https://www.w3.org/TR/css-color-4/"
+        }
+      ]
+    },
+    "hdr": {
+      "name": "HDR headroom",
+      "first": "Peak (cd/m²)",
+      "second": "Reference white (cd/m²)",
+      "metric": "Stops of headroom",
+      "concept": "Each doubling of luminance adds one exposure stop. Compare peak to reference white. Full dynamic range also depends on black. This estimate does not simulate PQ or tone mapping.",
+      "investigate": "Compare 1000 and 2000 cd/m² at fixed reference white. Investigate why bright patch size matters to actual measurements.",
+      "solution": "Doubling adds one stop. Compare equal durations at different patch sizes. Power limits can lower luminance on a large white field.",
+      "section": "Color and light",
+      "sources": [
+        {
+          "label": "W3C · CSS Color 4",
+          "url": "https://www.w3.org/TR/css-color-4/"
+        }
+      ]
+    },
+    "framebuffers": {
+      "name": "Double and triple buffering",
+      "first": "Width at 16 by 9",
+      "second": "Buffers",
+      "metric": "RGBA8 storage (MiB)",
+      "concept": "A back buffer lets rendering proceed without touching scanout. A third buffer can reduce producer blocking. Queue policy determines whether it increases waiting. Ignore alignment.",
+      "investigate": "Draw front, ready and rendering buffers with a slow display. Compare FIFO with selecting the latest completed frame.",
+      "solution": "FIFO preserves order and displays the oldest ready frame. Latest-ready selection may drop an intermediate frame and reduce displayed data age.",
+      "section": "Transport and frames",
+      "sources": [
+        {
+          "label": "Linux · Kernel Mode Setting",
+          "url": "https://www.kernel.org/doc/html/latest/gpu/drm-kms.html"
+        }
+      ]
+    },
+    "link-budget": {
+      "name": "HDMI and DisplayPort",
+      "first": "Refresh (Hz)",
+      "second": "Bits per pixel",
+      "metric": "Active payload (Gbit/s)",
+      "concept": "For 4K UHD multiply active pixels by refresh and transmitted bits. Check lane count, encoding, blanking and color mode when comparing with a link. Connector shape alone cannot establish capacity.",
+      "investigate": "Compare active payload with a hypothetical usable 25 Gbit/s. When does even this lower bound exceed the link?",
+      "solution": "120 Hz and 24 bits need about 23.89 Gbit/s before overhead. With 30 bits the payload is 29.86 Gbit/s and 25 Gbit/s is insufficient.",
+      "section": "Transport and frames",
+      "sources": [
+        {
+          "label": "RTINGS · Refresh rate",
+          "url": "https://www.rtings.com/monitor/tests/motion/refresh-rate"
+        }
+      ]
+    },
+    "chroma": {
+      "name": "Chroma subsampling",
+      "first": "Bits per sample",
+      "second": "Pixels per chroma pair",
+      "metric": "Mean bit/px",
+      "concept": "YCbCr keeps a luma sample per pixel. Two chroma components serve one, two or four pixels in 4:4:4, 4:2:2 and 4:2:0. Average over complete groups.",
+      "investigate": "Compare small colored text with a smooth gradient. Which details disappear at 4:2:0 and why is luma resolution preserved?",
+      "solution": "A 2 × 2 group keeps four luma samples but only one chroma pair. At 8 bits this totals 48 bits per group or 12 per pixel. Fine chroma edges lose detail.",
+      "section": "Transport and frames",
+      "sources": [
+        {
+          "label": "VESA · Display Compression",
+          "url": "https://vesa.org/vesa-display-compression-codecs/"
+        }
+      ]
+    },
+    "dsc": {
+      "name": "Display Stream Compression",
+      "first": "Input bit/px",
+      "second": "Target bit/px",
+      "metric": "Compression ratio",
+      "concept": "DSC encodes imagery toward a target bit budget. Visually lossless quality does not guarantee bit identity. Divide source by target bits without framing or padding.",
+      "investigate": "At 30 to 10 bit/px calculate active payload for 3840 × 2160 at 120 Hz. Check support at both ends of a proposed link.",
+      "solution": "3840 × 2160 × 120 × 10 = 9,953,280,000 bit/s. This is payload at 10 bit/px. Include overhead when selecting a link.",
+      "section": "Transport and frames",
+      "sources": [
+        {
+          "label": "VESA · Display Compression",
+          "url": "https://vesa.org/vesa-display-compression-codecs/"
+        }
+      ]
+    },
+    "presentation-project": {
+      "name": "Project · Frame simulator",
+      "first": "Rendering (ms)",
+      "second": "Refresh (Hz)",
+      "metric": "To middle row (ms)",
+      "concept": "Input is polled on a boundary. Round rendering up to a whole period, then add half a period for the middle row and 4 ms for transition. Each sample starts with an empty queue.",
+      "investigate": "Implement a timeline of readiness, scan start and visibility. At 60 Hz verify 29 ms for 16.5 ms work and 45.67 ms for 17 ms. Then feed 120 alternating frame times. Report median and 95th percentile and specify your policy for pending frames.",
+      "solution": "Independent trials give 60 values at 29 ms and 60 at 45.67 ms. Median is 37.33 ms and p95 is 45.67 ms. A queue of dependent frames can change both.",
+      "section": "Final project",
+      "sources": [
+        {
+          "label": "RTINGS · Input lag",
+          "url": "https://www.rtings.com/monitor/tests/inputs/input-lag"
+        }
+      ]
     }
   }
 }

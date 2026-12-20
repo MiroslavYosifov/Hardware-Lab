@@ -1,5 +1,7 @@
 // Lessons of module "ram". Text lives in src/content/<lang>/ram.json.
 // define(E) runs on every mount; E holds the lab engine's helpers (see engines/lab/engine.js).
+import { addExperiments, experimentFields } from '../experiments.js';
+import models from './models.js';
 export default function define(E) {
 const {ico,num,arr,hex,fmt,lessons,narrow,segment,range,stats,ib,reset,tools,strip,box,panel,more,svg,band,legend,M,G,B,W,D,F,N,rect,dot,line,txt,defs,pins,screw,pad,stack,row,label,cue,status,sbar,controls,stage,code,p,sel,nodes,duo,track,route,table,stepHead,ticks,defaultQ,lesson,welcome}=E;
 const tx=E.tx;
@@ -73,6 +75,9 @@ lesson(tx("memory-peak.name"),tx("memory-peak.title"),tx("memory-peak.lead"),
  tx("memory-peak.try"),
  [tx("memory-peak.extra.title"),p(tx("memory-peak.extra.body.0"),tx("memory-peak.extra.body.1"))],
  defaultQ(tx("memory-peak.quiz.question"),['8','12','6'],2,tx("memory-peak.quiz.feedback.0"),tx("memory-peak.quiz.feedback.1"),tx("memory-peak.quiz.feedback.2")));
+course.intro = addExperiments(E, models);
 return course;
 }
-define.slugs=["inside-dram","rows-banks","ddr-timings","bytes-in-js","memory-peak"];
+define.slugs=["inside-dram","rows-banks","ddr-timings","bytes-in-js","memory-peak", ...Object.keys(models)];
+define.experiments = models;
+define.experimentFields = experimentFields;

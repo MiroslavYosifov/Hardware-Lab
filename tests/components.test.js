@@ -16,13 +16,17 @@ test.each([['bg', bg], ['en', en]])('all component lessons have titles, routes, 
     list.querySelector('summary').click();
     expect(list.open).toBe(true);
     const links = [...list.querySelectorAll('ol a')];
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength({cpu:25,ram:20,ssd:17,gpu:24,display:18}[mod]);
     const content = (await loadModule(mod))[lang];
     for (const [i, [slug, lesson]] of Object.entries(content.lessons).entries()) {
       expect(lesson.name.trim().length).toBeGreaterThan(0);
       expect(links[i].textContent).toContain(lesson.name);
       expect(links[i].getAttribute('href')).toBe('#/' + lang + '/' + mod + '/' + slug);
-      expect(data.lessons[mod + '/' + slug]).toBeDefined();
+      if (i < 5) expect(data.lessons[mod + '/' + slug]).toBeDefined();
+      else {
+        expect(lesson.concept.length).toBeGreaterThan(60);
+        expect(lesson.investigate.length).toBeGreaterThan(30);
+      }
       expect(lesson.sources.length).toBeGreaterThan(0);
     }
   }

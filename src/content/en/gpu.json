@@ -294,6 +294,310 @@
         "podavaneto_na_komandi_otnema": "Submitting the commands takes longer. Combining compatible sprites can help.",
         "gpu_e_po_bavniyat_etap": "The GPU is the slower stage. Overlapping transparent layers mean the colors of the same pixels are computed and blended many times."
       }
+    },
+    "multiprocessor": {
+      "name": "Multiprocessors",
+      "first": "Multiprocessors",
+      "second": "Lanes per unit",
+      "metric": "Total lanes",
+      "concept": "A multiprocessor combines execution resources with local scheduling. We count lanes for one arithmetic type assuming fully busy units. Lane count alone cannot predict single-thread speed.",
+      "investigate": "Distribute 1000 independent operations evenly. Find the minimum steps if each lane executes one operation per step.",
+      "solution": "Eight units of 32 lanes give 256 operations per step. We need ⌈1000/256⌉ = 4 steps, the last using 232 lanes.",
+      "section": "Execution and memory",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "warps": {
+      "name": "Warps and waves",
+      "first": "Threads in block",
+      "second": "Group width",
+      "metric": "Groups per block",
+      "concept": "SIMT groups consecutive logical threads for execution. The final group can be partial. NVIDIA warps contain 32 threads. Other widths here compare hypothetical designs.",
+      "investigate": "Compute inactive lanes for 257 threads at width 32. Compare with 256 threads while preserving the last element.",
+      "solution": "Nine groups provide 288 slots, leaving 31 inactive. Eight groups can cover element 257 with a second iteration on one thread.",
+      "section": "Execution and memory",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "occupancy": {
+      "name": "Resident blocks",
+      "first": "Registers per thread",
+      "second": "Threads per block",
+      "metric": "Blocks per multiprocessor",
+      "concept": "Our model allows 65,536 registers, 2048 threads and 16 blocks. Use the tightest constraint and ignore allocation granularity. Other storage is sufficient.",
+      "investigate": "Multiply blocks by threads and divide by 2048. Explain why reducing register allocation can trigger extra memory traffic.",
+      "solution": "At 96 registers and 256 threads only two blocks fit, filling 25% of slots. Limiting registers may spill some values into local memory.",
+      "section": "Execution and memory",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "shared-memory": {
+      "name": "Shared memory",
+      "first": "Tile side",
+      "second": "Bytes per element",
+      "metric": "Two tiles (B)",
+      "concept": "A matrix multiplication block loads one square tile per input. Threads reuse the data after synchronization. Doubling the side quadruples local storage.",
+      "investigate": "With 48 KiB available calculate how many blocks fit by this criterion alone. What must synchronize before overwriting a tile?",
+      "solution": "Two 32 × 32 tiles at 4 B use 8192 B. Six blocks fit by this limit. Wait for all readers before overwrite and all writers before consumption.",
+      "section": "Execution and memory",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "coalescing": {
+      "name": "Coalescing",
+      "first": "Stride in float32 words",
+      "second": "Initial offset (B)",
+      "metric": "32 B sectors",
+      "concept": "32 lanes read four bytes each from aligned words. These strides skip no whole sector, so count from the first through the last touched. Larger strides require counting distinct sectors.",
+      "investigate": "Compute useful bytes 128 B divided by total transferred bytes. Explain why a four-byte offset at stride one adds a whole sector.",
+      "solution": "Stride one from byte 4 through 131 touches five sectors instead of four. Useful fraction is 128/160 = 80%.",
+      "section": "Execution and memory",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "vectors": {
+      "name": "Vectors and normals",
+      "first": "x coordinate",
+      "second": "y coordinate",
+      "metric": "Dot product",
+      "concept": "Take the dot product of (x,y) with normal (2,−1). Its sign identifies the side of the line through the origin. Divide by the normal length for geometric distance.",
+      "investigate": "Find a point exactly on the line. Compare doubling the normal with normalizing it.",
+      "solution": "Point (1,2) gives zero. Doubling the normal doubles nonzero results but dividing by its length preserves signed distance.",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "matrices": {
+      "name": "Transform order",
+      "first": "Scale",
+      "second": "Translation",
+      "metric": "Final x",
+      "concept": "With column vectors T × S applies scale before translation. For a point at x = 3 only the original coordinate scales. Reversing the order also scales the offset.",
+      "investigate": "Derive the difference between 3A + B and A(3 + B). Which inputs make both orders agree?",
+      "solution": "The difference is B(1 − A). It vanishes at zero translation or unit scale. A = 2 and B = 5 give 11 versus 16.",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "view": {
+      "name": "Model and view",
+      "first": "World x",
+      "second": "Camera position",
+      "metric": "View coordinate",
+      "concept": "The model matrix places a point in world coordinates. The view applies the inverse camera transform. Without rotation this means subtracting its position.",
+      "investigate": "Translate camera and object equally. Prove the view coordinate stays constant. Then rotate the camera by 90 degrees.",
+      "solution": "(A + d) − (B + d) = A − B. A +90° camera rotation applies −90° to the relative position, taking (x,y) to (y,−x).",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "projection": {
+      "name": "Perspective",
+      "first": "Object width",
+      "second": "Positive depth",
+      "metric": "Pixel width",
+      "concept": "For a front-facing object and focal length of 400 pixels, similar triangles yield an inverse dependence on depth. Evaluate before clipping to the screen.",
+      "investigate": "Compare two pairs with equal width-to-depth ratios. How would orthographic projection change the result?",
+      "solution": "1/2 and 2/4 both give 200 pixels. With a fixed orthographic scale doubling width doubles the image regardless of depth.",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "clipping": {
+      "name": "Segment clipping",
+      "first": "Inside distance",
+      "second": "Outside distance",
+      "metric": "Intersection parameter",
+      "concept": "Along an inside-to-outside segment signed distance varies linearly from A to −B. Solve A − t(A + B) = 0. Use the same t for the new vertex before perspective division.",
+      "investigate": "For A = 2 and B = 6 interpolate an attribute from 10 to 30. Repeat with the segment reversed.",
+      "solution": "t = 2/8 = 0.25. The attribute is 10 + 0.25 × 20 = 15. Reversed, t = 0.75 gives 30 − 0.75 × 20 = 15 again.",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "depth": {
+      "name": "Depth buffer",
+      "first": "Bits",
+      "second": "Range (m)",
+      "metric": "Step (mm)",
+      "concept": "Uniform quantization has two endpoints and one fewer interval than codes. This is linear orthographic depth. Perspective projection gives nonuniform precision in world space.",
+      "investigate": "When could two layers 1 mm apart share a code? Compare adding bits and narrowing the range.",
+      "solution": "With 16 bits over 100 m the step is about 1.526 mm and layers may coincide. Over 10 m it falls to about 0.153 mm.",
+      "section": "Geometry",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "lighting": {
+      "name": "Fragment lighting",
+      "first": "Light angle cosine",
+      "second": "Reflectance",
+      "metric": "Relative brightness",
+      "concept": "For normalized directions the dot product gives the angle cosine. This diffuse model clamps negative values to zero and scales by reflectance. Other sources are ignored.",
+      "investigate": "Interpolate two distinct normals and normalize the result before lighting. Compare with interpolating the final brightnesses.",
+      "solution": "For normals (1,0) and (0,1) and light (1,0), mean brightness is 0.5 at unit reflectance. The normalized mean normal gives 1/√2 ≈ 0.707.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "mipmaps": {
+      "name": "Mip levels",
+      "first": "Texture side",
+      "second": "Bytes per texel",
+      "metric": "Full chain (B)",
+      "concept": "For a square power-of-two texture each next level has one quarter as many texels. Sum the geometric progression through 1 × 1 without padding or compression.",
+      "investigate": "Compare with base level A²B. Why does extra storage approach one third of the original?",
+      "solution": "The series 1 + 1/4 + 1/16 + … tends to 4/3. For a finite chain the ratio is 4/3 − 1/(3A²).",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "alpha": {
+      "name": "Alpha blending",
+      "first": "Foreground channel (%)",
+      "second": "Alpha",
+      "metric": "Output channel (%)",
+      "concept": "With an opaque 10% linear background and straight color, alpha weights the foreground and its complement weights the background. Multiplying premultiplied color again would darken edges.",
+      "investigate": "Composite two different translucent colors and reverse their order. Explain why sorting by texture can change a frame.",
+      "solution": "Over 10% place 20% then 80% at alpha 0.5. The result is 47.5%. Reversing gives 32.5% because the last layer carries more weight.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "msaa": {
+      "name": "MSAA coverage",
+      "first": "Covered samples",
+      "second": "Samples per pixel",
+      "metric": "Contribution (%)",
+      "concept": "With equal sample weights and constant color the covered fraction sets the triangle contribution. MSAA may reuse a shading result for several samples. Timing need not scale directly with sample count.",
+      "investigate": "Compute final brightness for a white triangle over black. Contrast with fine texture detail inside a triangle.",
+      "solution": "Two of eight samples give a white edge 25% linear light. Fully covered samples sharing one texture lookup receive no extra interior filtering from MSAA alone.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
+    },
+    "compute": {
+      "name": "Compute shaders",
+      "first": "Elements",
+      "second": "Threads per group",
+      "metric": "Workgroups",
+      "concept": "One thread per element requires rounding the group count up. Some indices in the final group may exceed the array. Guard accesses while keeping group barriers uniform.",
+      "investigate": "Write pseudocode to square each value. Check the first out-of-range and last valid index for 1000 elements.",
+      "solution": "i = group × B + lane. If i < 1000, write out[i] = in[i]². Last valid index is 999. At B = 256 the last group has 24 extra threads.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "rays": {
+      "name": "Ray tracing",
+      "first": "Samples per pixel",
+      "second": "Segments per path",
+      "metric": "Million segments",
+      "concept": "Each pixel launches several paths. Paths have fixed length without branching or extra shadow rays. Real materials and early termination change the cost.",
+      "investigate": "Add one shadow ray per hit segment. How does the estimate change when half of the segments miss?",
+      "solution": "Four samples with two segments give 16,588,800 primary path segments. If half add one shadow ray each, the total is 24,883,200.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "Ray Tracing in One Weekend",
+          "url": "https://raytracing.github.io/books/RayTracingInOneWeekend.html"
+        }
+      ]
+    },
+    "roofline": {
+      "name": "Roofline profiling",
+      "first": "Operations per byte",
+      "second": "Memory (GB/s)",
+      "metric": "Ceiling (GFLOP/s)",
+      "concept": "Arithmetic intensity relates useful operations to traffic at a chosen memory level. Multiply by bandwidth and cap at the compute peak of 4000 GFLOP/s. This is an upper bound.",
+      "investigate": "At 200 GB/s find the crossover intensity. Compare improving reuse with doubling compute units.",
+      "solution": "The crossover is 4000/200 = 20 operations/B. Below it a doubled compute peak leaves the bound unchanged. Reuse raises intensity.",
+      "section": "Imaging and profiling",
+      "sources": [
+        {
+          "label": "NVIDIA · CUDA Best Practices",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html"
+        }
+      ]
+    },
+    "renderer-project": {
+      "name": "Project · Rasterizer",
+      "first": "Buffer side",
+      "second": "Samples per pixel",
+      "metric": "Coverage tests",
+      "concept": "A naive rasterizer visits the whole square buffer for one triangle. Restricting traversal to a bounding box reduces tested samples while preserving the output.",
+      "investigate": "Implement a CPU rasterizer with barycentric weights. Split a 64 × 64 square into two triangles. With one center sample and a top-left rule verify 4096 covered pixels without double coverage. Compare with bounded traversal.",
+      "solution": "With a single diagonal owner the triangles cover 2080 and 2016 samples. Two inclusive edges count 4160 hits on 4096 unique pixels.",
+      "section": "Final project",
+      "sources": [
+        {
+          "label": "WebGL2 Fundamentals",
+          "url": "https://webgl2fundamentals.org/"
+        }
+      ]
     }
   }
 }

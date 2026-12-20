@@ -1,5 +1,7 @@
 // Lessons of module "cpu". Text lives in src/content/<lang>/cpu.json.
 // define(E) runs on every mount; E holds the lab engine's helpers (see engines/lab/engine.js).
+import { addExperiments, experimentFields } from '../experiments.js';
+import models from './models.js';
 export default function define(E) {
 const {ico,num,arr,hex,fmt,lessons,narrow,segment,range,stats,ib,reset,tools,strip,box,panel,more,svg,band,legend,M,G,B,W,D,F,N,rect,dot,line,txt,defs,pins,screw,pad,stack,row,label,cue,status,sbar,controls,stage,code,p,sel,nodes,duo,track,route,table,stepHead,ticks,defaultQ,lesson,welcome}=E;
 const tx=E.tx;
@@ -91,6 +93,9 @@ lesson(tx("two-cores.name"),tx("two-cores.title"),tx("two-cores.lead"),
  tx("two-cores.try"),
  [tx("two-cores.extra.title"),p(tx("two-cores.extra.body.0"),tx("two-cores.extra.body.1"))],
  defaultQ(tx("two-cores.quiz.question"),['3','4','0'],0,tx("two-cores.quiz.feedback.0"),tx("two-cores.quiz.feedback.1"),tx("two-cores.quiz.feedback.2")),{max:()=>8,keepStep:['gap','alt'],delay:1400});
+course.intro = addExperiments(E, models);
 return course;
 }
-define.slugs=["inside-the-core","pipeline","branch-prediction","cache-organization","two-cores"];
+define.slugs=["inside-the-core","pipeline","branch-prediction","cache-organization","two-cores", ...Object.keys(models)];
+define.experiments = models;
+define.experimentFields = experimentFields;

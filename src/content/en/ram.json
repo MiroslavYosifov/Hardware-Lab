@@ -302,6 +302,246 @@
         "grupi": " groups.",
         "izobrazheniya_mib_bufera_64": "{n} images × {one} MiB × {p0} buffers + 64 MiB for the app. {p1}"
       }
+    },
+    "sram": {
+      "name": "SRAM versus DRAM",
+      "first": "Capacity (KiB)",
+      "second": "Transistors per bit",
+      "metric": "Cell transistors",
+      "concept": "A typical SRAM cell retains state through feedback with six transistors. In 1T1C DRAM one transistor controls a capacitor. Count only cell transistors. An eight-transistor implementation is another scenario.",
+      "investigate": "Count capacitors for DRAM too. Explain why transistor ratios alone cannot predict silicon area ratios.",
+      "solution": "A 1 KiB 1T1C array needs 8192 capacitors. Cell geometry, routing and peripheral amplifiers also consume area.",
+      "section": "Organization",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "physical-address": {
+      "name": "Address space",
+      "first": "Address bits",
+      "second": "Bytes per unit",
+      "metric": "Capacity (MiB)",
+      "concept": "Each bit doubles the number of unique addresses. The addressable unit determines the bytes represented. Installed memory can be smaller and devices can reserve address ranges.",
+      "investigate": "Reserve the top 512 MiB of a 32-bit byte-addressed space for devices. Find the last address of the remaining contiguous range.",
+      "solution": "The upper 512 MiB start at 0xE0000000. The final byte below them is 0xDFFFFFFF.",
+      "section": "Organization",
+      "sources": [
+        {
+          "label": "OSTEP · Paging",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+        }
+      ]
+    },
+    "rank": {
+      "name": "Chips and ranks",
+      "first": "Chip width (bits)",
+      "second": "Ranks",
+      "metric": "Chip count",
+      "concept": "One rank provides 64 data bits through simultaneously selected chips. A second rank shares the bus and adds capacity. Extra check chips are excluded.",
+      "investigate": "Draw two ranks of x8 chips. How many chips participate in one selection and how many remain inactive?",
+      "solution": "Eight chips each drive eight bits. The other eight belong to the unselected rank. Both ranks share the data bus.",
+      "section": "Organization",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "interleaving": {
+      "name": "Channel interleaving",
+      "first": "Byte address",
+      "second": "Channels",
+      "metric": "Channel index from 0",
+      "concept": "Distribute consecutive 64 B blocks across channels in rotation. Integer division removes the block offset. Real controllers may mix additional address bits.",
+      "investigate": "List channels for eight addresses spaced 256 B apart with four channels. Compare with a 64 B stride.",
+      "solution": "From address zero a 256 B stride increments the block by four and always selects channel zero. A 64 B stride visits 0,1,2,3 twice.",
+      "section": "Organization",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "bank-groups": {
+      "name": "Bank groups",
+      "first": "READ commands",
+      "second": "Spacing (cycles)",
+      "metric": "First to last issue",
+      "concept": "Banks may hold different active rows yet share transfer resources. With a fixed command spacing there is one fewer gap than commands. The timings here are illustrative.",
+      "investigate": "Compare eight commands in one group eight cycles apart with alternating groups four cycles apart. Add the final burst duration.",
+      "solution": "Seven intervals give 56 versus 28 cycles. Completion includes the final READ latency and burst duration.",
+      "section": "Commands and timing",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "row-cycle": {
+      "name": "Row cycle",
+      "first": "Minimum tRAS (ns)",
+      "second": "tRP (ns)",
+      "metric": "Minimum tRC (ns)",
+      "concept": "After ACT a row must remain active long enough for restoration. PRE requires preparation time. Add the lower bounds between activations of the same bank assuming no other constraints.",
+      "investigate": "Place ACT at zero and derive the earliest PRE and next ACT. What changes if a write needs additional recovery time?",
+      "solution": "Earliest PRE is at A ns and the next ACT at A + B. Following a write, PRE also waits for write recovery. Use the later bound.",
+      "section": "Commands and timing",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "refresh": {
+      "name": "Refresh and tRFC",
+      "first": "tRFC (ns)",
+      "second": "tREFI interval (ns)",
+      "metric": "Busy fraction (%)",
+      "concept": "Under periodic all-bank refresh a rank is unavailable for tRFC out of each tREFI interval. The ratio measures the time during which normal accesses cannot start in this model.",
+      "investigate": "Halve the interval. Why might performance loss be smaller with another available rank?",
+      "solution": "The fraction doubles at fixed tRFC. Requests to an available rank can use part of the interval when the controller has work ready.",
+      "section": "Commands and timing",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "scheduling": {
+      "name": "Request scheduling",
+      "first": "Later row hits",
+      "second": "Hit time (ns)",
+      "metric": "Old request finish (ns)",
+      "concept": "The controller favors ready hits to the open row. An older conflict takes 30 ns after them. An endless stream of hits without a fairness bound can postpone it indefinitely.",
+      "investigate": "Cap overtaking at four requests. Compare worst wait and row switches with arrival-order service.",
+      "solution": "Capping bypass at four bounds extra wait by 4B. At B = 10 the old request finishes within 70 ns. Strict arrival order finishes it in 30 ns but revisiting the first row costs another switch.",
+      "section": "Commands and timing",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    "ecc": {
+      "name": "ECC syndromes",
+      "first": "Data bits",
+      "second": "Check bits",
+      "metric": "Spare syndromes",
+      "concept": "For single-error correction a Hamming syndrome must distinguish each data and check bit plus the no-error case. A negative result indicates a deficit. SECDED adds separate overall parity.",
+      "investigate": "For 64 data bits find the minimum checks and add overall parity. Calculate overhead relative to payload.",
+      "solution": "Six checks give 64 syndromes where 71 are needed. Seven give 128 for 72 cases. Overall parity brings overhead to 8/64 = 12.5%.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "pages": {
+      "name": "Pages and frames",
+      "first": "Size (MiB)",
+      "second": "Page (KiB)",
+      "metric": "Frame count",
+      "concept": "A virtual page maps to a physical frame of the same size. For an aligned fully populated range divide its size in KiB by the page size.",
+      "investigate": "Add one byte to the range. How much space goes unused in the last frame for each page size?",
+      "solution": "The extra byte starts a new frame. For 4, 8 and 16 KiB pages it leaves 4095, 8191 and 16383 bytes unused respectively.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "OSTEP · Paging",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+        }
+      ]
+    },
+    "page-walk": {
+      "name": "Hierarchical page tables",
+      "first": "Levels",
+      "second": "Read time (ns)",
+      "metric": "Total time (ns)",
+      "concept": "On a TLB miss each level points to the next address. Without cached entries those reads are dependent. One data access follows the final entry. The page is resident.",
+      "investigate": "Cache the first two levels at 1 ns each. Compare against an entirely uncached walk.",
+      "solution": "At four levels and 50 ns the cost is 250 ns. Caching two levels gives 2 × 1 + 3 × 50 = 152 ns including data.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "OSTEP · Paging",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+        }
+      ]
+    },
+    "tlb-reach": {
+      "name": "TLB reach",
+      "first": "Entries",
+      "second": "Page (KiB)",
+      "metric": "Maximum reach (MiB)",
+      "concept": "The TLB stores completed translations. When entries map distinct equal-size pages their product gives maximum coverage. Conflicts and sharing can reduce it.",
+      "investigate": "Use a 1 MiB working set and read once per page. Which settings can hold every translation?",
+      "solution": "At 4 KiB we need 256 entries and no setting suffices. At 16 KiB we need 64. A single 2 MiB page covers the aligned range.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "OSTEP · TLBs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+        }
+      ]
+    },
+    "page-faults": {
+      "name": "Page fault cost",
+      "first": "Major faults per million",
+      "second": "Extra time (ms)",
+      "metric": "Mean time (ns)",
+      "concept": "An ordinary access takes 100 ns. Across a million accesses each extra millisecond becomes one nanosecond on average. Only faults requiring I/O are modeled.",
+      "investigate": "How many faults per million double the time at 5 ms? Explain why a TLB miss need not read a disk.",
+      "solution": "20 × 5 adds 100 ns on average. A missing TLB translation can still refer to a valid resident frame in the page table.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "OSTEP · TLBs",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+        }
+      ]
+    },
+    "numa": {
+      "name": "NUMA placement",
+      "first": "Remote reads (%)",
+      "second": "Remote time (ns)",
+      "metric": "Mean time (ns)",
+      "concept": "The local controller serves a read in 80 ns. A remote node requires crossing an interconnect. Weight both latencies by the fractions of dependent serial reads.",
+      "investigate": "Compare initialization by one thread with first touch by each future owner. Control migration between cores.",
+      "solution": "With local first touch the OS may place pages near the consuming core. Verify policy and actual placement. Shared pages cannot be local to every node.",
+      "section": "Reliability and addressing",
+      "sources": [
+        {
+          "label": "Linux · NUMA",
+          "url": "https://docs.kernel.org/mm/numa.html"
+        }
+      ]
+    },
+    "memory-project": {
+      "name": "Project · Allocator",
+      "first": "Block size (KiB)",
+      "second": "Reserve (KiB)",
+      "metric": "Blocks in arena",
+      "concept": "A 256 KiB arena has a fixed reserve. Integer division bounds equal-size allocations. Mixed requests can leave enough total space without a suitable contiguous region due to external fragmentation.",
+      "investigate": "Implement first fit with adjacent hole merging. Reserve 64 and allocate three 64 KiB blocks. Free the outer two and verify a 96 KiB request fails. Free the middle and check success. Log peak use and largest hole.",
+      "solution": "Freeing A and C gives 128 KiB total with a largest hole of 64 KiB. Merging after B yields 192 KiB. Allocating 96 leaves 96 KiB.",
+      "section": "Final project",
+      "sources": [
+        {
+          "label": "LWN · Memory",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
     }
   }
 }

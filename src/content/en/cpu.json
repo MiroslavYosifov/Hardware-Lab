@@ -302,6 +302,326 @@
         "za_zapis_v_liniya_yadro": "To write to line {p0}, core {p1} {p2}",
         "parvoto_pridobivane_ne_se": "The first acquisition does not count as a handover. A yellow bar under a step will show a transfer between the cores."
       }
+    },
+    "isa": {
+      "name": "ISA and encoding",
+      "first": "Registers",
+      "second": "Register fields",
+      "metric": "Remaining bits",
+      "concept": "An ISA defines operations visible to programs. Each field in our 32-bit instruction must distinguish every register. Doubling the register count costs one extra bit per field at the expense of the opcode or immediate.",
+      "investigate": "Draw a format with three of 32 registers and a 7-bit opcode. Find the remaining signed immediate width and range.",
+      "solution": "Three 5-bit fields plus a 7-bit opcode take 22 bits. The remaining 10 encode −512 through 511 in two’s complement.",
+      "section": "Instructions and control",
+      "sources": [
+        {
+          "label": "MIT · Instruction Set Architectures",
+          "url": "https://computationstructures.org/lectures/isa/isa.html"
+        }
+      ]
+    },
+    "relative-branch": {
+      "name": "Machine code and branches",
+      "first": "PC in bytes",
+      "second": "Word displacement",
+      "metric": "Target address",
+      "concept": "Our teaching ISA branches relative to the next four-byte instruction. A signed displacement counts words. Sign-extend before multiplying by four. Other ISAs may use different bases and scales.",
+      "investigate": "Encode a loop from address 128 back to 100. Explain why division by four must be exact.",
+      "solution": "Next PC is 132. Displacement (100 − 132)/4 = −8 encodes as 0xF8 in eight bits. A remainder would indicate an unreachable unaligned target.",
+      "section": "Instructions and control",
+      "sources": [
+        {
+          "label": "MIT · Instruction Set Architectures",
+          "url": "https://computationstructures.org/lectures/isa/isa.html"
+        }
+      ]
+    },
+    "datapath": {
+      "name": "Datapath",
+      "first": "ALU (ps)",
+      "second": "One mux (ps)",
+      "metric": "Critical path (ps)",
+      "concept": "On the LOAD path two sequential multiplexers select an operand and the result. Other logic adds 300 ps. Delays in series add up. Across parallel paths the slowest constrains the clock.",
+      "investigate": "Compare with an independent 650 ps path. When does a faster ALU stop improving the permitted clock?",
+      "solution": "Clock period is at least max(650, A + 2B + 300) ps. At B = 50 ps the crossover is A = 250 ps. A faster ALU cannot shorten the other path.",
+      "section": "Instructions and control",
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        }
+      ]
+    },
+    "control-store": {
+      "name": "Control store",
+      "first": "Microinstructions",
+      "second": "Bits per word",
+      "metric": "Size (B)",
+      "concept": "A microinstruction encodes control signals and sequencing information. Each fixed-width row occupies a whole word. Narrower encoding saves storage but requires decoding.",
+      "investigate": "Split LOAD into register read, address calculation, memory read and write-back. Which operations can share a cycle without conflict?",
+      "solution": "Combinational register read can feed the ALU within one long enough cycle. Synchronous memory may need another cycle before writing the destination.",
+      "section": "Instructions and control",
+      "sources": [
+        {
+          "label": "MIT · Instruction Set Architectures",
+          "url": "https://computationstructures.org/lectures/isa/isa.html"
+        }
+      ]
+    },
+    "multicycle": {
+      "name": "Single versus multicycle",
+      "first": "LOAD share (%)",
+      "second": "Clock (ps)",
+      "metric": "Mean time (ps)",
+      "concept": "Assume five cycles per LOAD and three for other instructions. Mean CPI is a weighted sum. A single-cycle design pays the longest instruction delay on every operation.",
+      "investigate": "Compare with an 800 ps single-cycle core. Find the break-even LOAD share at a 200 ps clock.",
+      "solution": "Solving 200(3 + 2p) = 800 gives p = 0.5. Below 50% the multicycle design wins. Above it the extra LOAD cycles dominate.",
+      "section": "Instructions and control",
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        }
+      ]
+    },
+    "hazards": {
+      "name": "Pipeline hazards",
+      "first": "Conflicts per 100 instructions",
+      "second": "Stall cycles",
+      "metric": "CPI",
+      "concept": "A shared port may be needed for data and instruction fetch at once. This structural hazard adds non-overlapping stalls to a baseline CPI of one. Data and control hazards have different causes.",
+      "investigate": "Draw a schedule with unified instruction and data memory. Repeat with two ports and identify remaining stalls.",
+      "solution": "A LOAD using the port for data prevents fetch. A second independent port removes that collision while a dependent ADD still needs the value.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        }
+      ]
+    },
+    "forwarding": {
+      "name": "Forwarding",
+      "first": "Ready at start of cycle",
+      "second": "Independent instructions",
+      "metric": "Bubble cycles",
+      "concept": "The consumer needs its operand at the start of cycle two plus the intervening independent instructions. Forwarding bypasses the register file but cannot deliver a result before it exists.",
+      "investigate": "Find the minimum independent work for each availability time. Check whether moving those instructions preserves dependencies.",
+      "solution": "A = 3, 4, 5 requires 1, 2, 3 intervening operations respectively. In the last case two still leave one bubble.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        }
+      ]
+    },
+    "superscalar": {
+      "name": "Superscalar issue",
+      "first": "Issue width",
+      "second": "Ready independent operations",
+      "metric": "Instructions per cycle",
+      "concept": "Decoded instructions can issue together only with ready operands and resources. Here functional units are plentiful. The result is a one-cycle issue ceiling.",
+      "investigate": "Add a single multiplication port. Compare four multiplies with two additions and two multiplies.",
+      "solution": "Four independent multiplies require at least four issue cycles. Two multiplies and two adds can issue in two cycles with width at least two and a separate add port.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "out-of-order": {
+      "name": "Out-of-order execution",
+      "first": "LOAD wait",
+      "second": "Independent work",
+      "metric": "Total cycles",
+      "concept": "Ready operations can run during a cache miss. Separate resources and a sufficiently large window let both paths finish in the longer of their times. A true dependent must wait for LOAD.",
+      "investigate": "Compare with A + B on a blocking core. Restrict the window to four independent single-cycle operations and recalculate.",
+      "solution": "With a four-operation window the saving is min(A, B, 4). At A = 12 and B = 8 that leaves 16 cycles instead of the ideal 12.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "renaming": {
+      "name": "Register renaming",
+      "first": "Physical registers",
+      "second": "New destinations per cycle",
+      "metric": "Full cycles before exhaustion",
+      "concept": "Older versions of 32 architectural registers remain allocated. Each destination receives a new physical version. This removes false WAW and WAR dependencies while preserving RAW. No registers are reclaimed during the interval.",
+      "investigate": "Trace two writes to R1 with a read between them. Identify which version the reader needs and when the old one can be reclaimed.",
+      "solution": "If writes receive P7 and P9, the intervening read names P7. A typical design releases the previous version when the replacing write retires after older reads.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "reorder-buffer": {
+      "name": "Reorder buffer",
+      "first": "Free entries",
+      "second": "Instructions per cycle",
+      "metric": "Cycles until full",
+      "concept": "The buffer tracks program order while execution may finish out of order. A stalled oldest instruction prevents retirement. With one entry per instruction, free slots bound dispatch.",
+      "investigate": "Place an exception in the oldest instruction. Identify younger results that must be discarded for precise recovery.",
+      "solution": "Squash every younger instruction. Restore committed register mappings. Younger stores must not already have become visible.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "speculation": {
+      "name": "Speculation",
+      "first": "Cycles until resolution",
+      "second": "Issued per cycle",
+      "metric": "Maximum wrong-path instructions",
+      "concept": "A misprediction discards younger wrong-path instructions. Multiplication gives an upper bound at full issue width. Squashed instruction count and lost cycles measure different quantities.",
+      "investigate": "If recovery adds three cycles, compare total delay across two widths at equal depth.",
+      "solution": "At A = 8 the pause is 11 cycles for either width. Width four can discard 32 instructions versus eight at width one.",
+      "section": "Execution",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "replacement": {
+      "name": "LRU and cyclic scans",
+      "first": "Ways per set",
+      "second": "Blocks per loop",
+      "metric": "Misses in three passes",
+      "concept": "Distinct blocks map to one initially empty set. Under exact LRU a block survives if fewer than A other distinct blocks intervene. Exceeding capacity can turn every pass into misses.",
+      "investigate": "Compare LRU and FIFO for 1,2,1,3,1 with two ways. Which hit changes the future victim only for LRU?",
+      "solution": "Reusing 1 makes 2 the LRU victim. FIFO keeps insertion order and evicts 1 when 3 arrives. The final access hits under LRU and misses under FIFO.",
+      "section": "Cache and coherence",
+      "sources": [
+        {
+          "label": "Cornell · Caches",
+          "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html"
+        }
+      ]
+    },
+    "write-policy": {
+      "name": "Write policies",
+      "first": "4 B stores",
+      "second": "Dirty evictions",
+      "metric": "WT / WB traffic",
+      "concept": "On hits write-through forwards every store. Write-back delays transfer until a dirty 64 B line leaves. We ignore fills and combining. A ratio above one means more traffic under write-through.",
+      "investigate": "Compare repeated stores to one address with scattered stores. Add initial line fills under write-allocate.",
+      "solution": "For 32 stores to one line WT transfers 128 B versus 64 B for WB. With four dirty lines WB transfers 256 B. Add another 64 B fill per allocating miss.",
+      "section": "Cache and coherence",
+      "sources": [
+        {
+          "label": "Cornell · Caches",
+          "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html"
+        }
+      ]
+    },
+    "mesi": {
+      "name": "MESI coherence",
+      "first": "Sharing cores",
+      "second": "Write bursts",
+      "metric": "Invalidated copies",
+      "concept": "At each burst start all cores hold the line in Shared. The writer acquires Modified and other copies become Invalid. Further writes by that owner need no new acquisition. All readers return before the next burst.",
+      "investigate": "Trace a sole reader holding a clean Exclusive line. Why can its first write avoid invalidations?",
+      "solution": "Exclusive establishes a clean line with no other valid copies. E → M can be local. Shared lacks that guarantee.",
+      "section": "Cache and coherence",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "ordering": {
+      "name": "Memory ordering",
+      "first": "Thread 1 operations",
+      "second": "Thread 2 operations",
+      "metric": "Possible interleavings",
+      "concept": "Under sequential consistency choose A slots for the first thread and leave the rest for the second. Each thread retains its own order. Different schedules can give the same observed outcome.",
+      "investigate": "Enumerate the six schedules with two operations per thread. Add release and acquire on one flag and mark which reads observe publication.",
+      "solution": "Orders are AABB, ABAB, ABBA, BAAB, BABA and BBAA. If the second A publishes and the first B reads the flag once, only AABB puts publication first.",
+      "section": "Cache and coherence",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "simd": {
+      "name": "SIMD tails",
+      "first": "Elements",
+      "second": "Vector lanes",
+      "metric": "Useful lanes (%)",
+      "concept": "A masked tail still issues a whole vector. Divide useful elements by all issued lanes across vectors. Loads and horizontal reductions are outside the model.",
+      "investigate": "Compare 33 elements at width 4 and 16. Why can lower utilization coincide with fewer instructions?",
+      "solution": "Width four gives 9 vectors with 33/36 useful lanes. Width sixteen gives 3 vectors with 33/48. Fewer instructions can leave more lanes idle.",
+      "section": "Parallelism and energy",
+      "sources": [
+        {
+          "label": "MIT · Parallel Processing",
+          "url": "https://computationstructures.org/lectures/parallel/parallel.html"
+        }
+      ]
+    },
+    "smt": {
+      "name": "Simultaneous multithreading",
+      "first": "Idle slots per 100",
+      "second": "Filled by sibling (%)",
+      "metric": "Used slots",
+      "concept": "SMT lets a sibling thread fill unused core resources. We assume the first thread loses no slots. Shared caches and execution ports can violate this assumption.",
+      "investigate": "Charge ten displaced slots to the first thread. When does total work increase while that thread slows down?",
+      "solution": "Net gain is AB/100 − 10 slots. At A = 40 and B = 50 total work gains ten while the first thread drops from 60 to 50.",
+      "section": "Parallelism and energy",
+      "sources": [
+        {
+          "label": "MIT · Parallel Processing",
+          "url": "https://computationstructures.org/lectures/parallel/parallel.html"
+        }
+      ]
+    },
+    "dynamic-power": {
+      "name": "Power and frequency",
+      "first": "Voltage (cV)",
+      "second": "Frequency (GHz)",
+      "metric": "Dynamic power (W)",
+      "concept": "Charging capacitance costs energy proportional to voltage squared. Effective switched capacitance includes activity and is fixed at 1 nF. We exclude leakage and thermal limits.",
+      "investigate": "Compare energy for a billion cycles at equal voltage. Add 1 W static power and repeat.",
+      "solution": "A billion cycles take 1/B seconds. Dynamic energy is (A/100)² J independent of B at fixed voltage. Static energy adds 1/B J.",
+      "section": "Parallelism and energy",
+      "sources": [
+        {
+          "label": "MIT · Computer System Architecture",
+          "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/lecture-notes/"
+        }
+      ]
+    },
+    "pipeline-project": {
+      "name": "Project · Core simulator",
+      "first": "Instructions",
+      "second": "Total bubbles",
+      "metric": "Cycles to finish",
+      "concept": "A five-stage pipeline needs four extra cycles to fill. Every stall delays following instructions. Retirement is in order with at most one instruction per cycle.",
+      "investigate": "Implement a cycle table for F/D/E/M/W. A LOAD, dependent ADD and two independent XORs take 9 cycles with one stall. Move an XOR between LOAD and ADD for 8 cycles. Check final registers against a serial interpreter.",
+      "solution": "Record each W cycle. Stalling gives 5, 7, 8, 9. An independent XOR between LOAD and ADD gives 5, 6, 7, 8. Compare by instruction identity because the order differs.",
+      "section": "Final project",
+      "sources": [
+        {
+          "label": "MIT · Pipelining the Beta",
+          "url": "https://computationstructures.org/lectures/pbeta/pbeta.html"
+        }
+      ]
     }
   }
 }

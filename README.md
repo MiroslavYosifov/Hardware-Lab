@@ -24,11 +24,11 @@ The site is static. It has no backend and no account, and your progress and note
 
 | Deep dive | Lessons | Topics |
 |---|---|---|
-| SSD | 5 | NAND cells, writing and erasing, IOPS, queues and sustained writes |
-| RAM | 5 | DRAM cells, rows and banks, DDR timings and memory in JavaScript |
-| CPU | 5 | Core, pipeline, branch prediction, cache and two cores |
-| GPU | 5 | From draw command to frame: rasterisation, textures and parallel threads |
-| Display | 5 | Panel, pixel density, FPS and Hz, VSync and input latency |
+| SSD | 17 | NAND, NVMe, wear leveling and a flash translation project |
+| RAM | 20 | From DRAM and DDR to TLBs, NUMA and your own allocator |
+| CPU | 25 | ISA, pipelines, cache, MESI and a core simulator |
+| GPU | 24 | Parallel threads, 3D math, textures and your own rasterizer |
+| Display | 18 | From subpixels and HDR to VRR and a latency simulator |
 | From signal to ALU | 15 | Voltage, switches, gates, carry propagation, subtraction and overflow in an interactive 8-bit ALU |
 
 A lesson combines:
@@ -43,7 +43,7 @@ Module 04 already uses the complete lesson template. That template adds a "how t
 
 ### Theory and experiments
 
-In 42 lessons, including every CPU, RAM, SSD, GPU and display lesson, “Go deeper” includes a derivation, a formula, a worked example and a problem with a separate solution. Start at `#/en/cpu/cache-organization`. Compare two passes over 9 addresses at 32 and 64 KiB, then find when a slower cache wins by missing less often. See `#/en/performance/find-bottleneck` for measurement methods.
+In 121 lessons, including every CPU, RAM, SSD, GPU and display lesson, “Go deeper” includes theory, a formula, a worked example and a problem with a separate solution. Start at `#/en/cpu/cache-organization`. Compare two passes over 9 addresses at 32 and 64 KiB, then find when a slower cache wins by missing less often. See `#/en/performance/find-bottleneck` for measurement methods.
 
 ### Translation status
 

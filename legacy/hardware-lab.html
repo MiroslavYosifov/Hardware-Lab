@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Lab · From bits to frames</title>
+<style>
+:root{
+ --paper:#f5f6f3;--ink:#172a2c;--body:#405354;--soft:#596b6b;--line:#dbe1de;
+ --teal:#086956;--lite:#e0f3ea;--night:#0d2127;--panel:#172f36;--edge:#345057;
+ --light:#eaf6f3;--dim:#b3cbc9;--mint:#71edbc;--gold:#ffcb78;--blue:#8bc8fc;--error:#914411;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-size:16px;color:var(--ink);background:var(--paper);font-synthesis:none;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre,dl,dd,ol,ul{margin:0}
+body{line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{color:inherit;background:transparent;border:0;padding:0;line-height:1.3}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+a{color:var(--teal);text-underline-offset:3px}
+svg{display:block;max-width:100%}
+button svg,summary svg{flex-shrink:0}
+:focus-visible{outline:3px solid #3096db;outline-offset:3px}
+.dark :focus-visible{outline-color:var(--gold)}
+h1:focus{outline:none}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.18}
+strong,b,h1,h2,h3{font-weight:650}
+p,li,dd{color:var(--body)}
+code,pre,.mono,.eyebrow,.tag,.progress-label,.nav-num,.group,.tiny,.stat b,.readout,.metric,.unit{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.92em;overflow-wrap:anywhere}
+p code,.question code,dd code{background:#edf1ee;color:#165649;border-radius:4px;padding:.1em .3em}
+#shell{max-width:1600px;margin:auto;display:grid;grid-template-columns:252px minmax(0,1fr)}
+aside{background:#fff;position:sticky;top:0;height:100dvh;overflow-y:auto;scrollbar-width:thin;padding:28px 17px 22px;display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:720;letter-spacing:-.8px;line-height:1.1;white-space:nowrap;margin:0 10px 24px}
+.logo{width:37px;height:37px;display:grid;place-items:center;background:var(--teal);color:white;border-radius:10px}
+.progress-wrap{margin:0 11px 6px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-bottom:7px;letter-spacing:-.2px}
+.progress{background:#e8edea;height:5px;border-radius:6px;overflow:hidden}
+.progress>div{height:100%;background:#12866a;transition:width .25s ease}
+.group,.eyebrow,.tag,.tiny{font-weight:600;letter-spacing:1.5px;font-size:11.5px;text-transform:uppercase}
+.group{margin:22px 10px 7px;color:var(--soft)}
+.nav-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border-radius:8px;min-height:40px;padding:8px 11px;font-size:14px;color:#405454;letter-spacing:-.15px;margin-bottom:2px;font-weight:500}
+.nav-btn:hover,.utility:hover,.back:hover{background:#ebf1ef}
+.nav-btn[aria-current]{background:var(--lite);color:#075743;font-weight:650}
+.nav-num{font-size:12px;min-width:17px;color:#657878}
+.nav-btn[aria-current] .nav-num{color:var(--teal)}
+.nav-done{margin-left:auto;color:var(--teal)}
+.aside-foot{margin:23px 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
+main{padding:30px clamp(28px,4.7vw,85px) 65px;min-width:0}
+.page{max-width:1050px;margin:auto}
+.topline,.row,.inline,.utility,.primary,.secondary,.icon,.back,.forward,.status,.btn-sm,.pill,.choice,.reset,.action,.routebtn{display:flex;align-items:center}
+.topline,.spread{justify-content:space-between}
+.row{flex-wrap:wrap;gap:10px}
+.inline,.utility,.primary,.secondary,.icon,.back,.forward,.status,.btn-sm,.pill,.reset,.action,.routebtn{justify-content:center;gap:8px}
+.topline{min-height:38px;gap:10px;margin-bottom:19px}
+.eyebrow{display:flex;gap:12px;align-items:center;color:var(--teal)}
+.eyebrow .line{height:1px;width:28px;background:#95b9ac}
+.utility,.back{font-size:14px;border:1px solid #d6dfda;min-height:38px;border-radius:9px;background:#fff;padding:6px 13px;font-weight:550}
+h1{font-size:clamp(34px,3.55vw,52px);letter-spacing:-.047em;font-weight:680;line-height:1.1}
+.lead{font-size:clamp(16px,1.34vw,19px);margin-top:12px;letter-spacing:-.01em;line-height:1.55;max-width:82ch}
+#lab{margin-top:23px}
+.labbox{background:#fff;border-radius:17px;border:1px solid #d7dfdc;box-shadow:0 3px 4px #16342a04,0 11px 25px #0e292302;overflow:hidden}
+.dark{color:var(--light);background:var(--night);--pad:clamp(16px,2.1vw,28px);padding:var(--pad);font-size:15px}
+.dark p{color:var(--dim)}
+.dark strong,.dark b{color:var(--light)}
+.dark code{color:var(--mint);background:transparent}
+.dark .tag,.dark .tiny{color:var(--dim)}
+.dark .mint,.mint{color:var(--mint)}
+.dark .gold,.gold{color:var(--gold)}
+.dark .blue,.blue{color:var(--blue)}
+.dark .faint,.faint{color:var(--dim);font-size:13px}
+.flex1{flex:1}
+.stack{display:grid;gap:16px}
+.stack.sm{gap:9px}
+.grid2,.grid3,.grid4{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.center{text-align:center}
+.plate{border-radius:11px;border:1px solid var(--edge);background:#152e35;padding:17px;min-width:0}
+.plate.active{border-color:var(--mint);background:#143f3c}
+.segments{display:inline-flex;flex-wrap:wrap;background:#07191f;border-radius:9px;padding:4px;border:1px solid #335057;gap:2px;max-width:100%}
+.segments button,.btn-sm,.reset,.icon,.secondary{padding:9px 14px;border-radius:6px;color:var(--dim);font-weight:550;font-size:14px}
+.segments button[aria-pressed=true]{background:#285048;color:#a6f5d4;box-shadow:inset 0 0 0 1px #46786a}
+.segments button:not(:disabled):hover,.btn-sm:not(:disabled):hover,.dark .secondary:not(:disabled):hover,.dark .icon:not(:disabled):hover,.dark .reset:hover{background:#325259;color:#fff}
+.btn-sm,.dark .icon,.dark .secondary,.dark .reset{border:1px solid #486369;background:#183239;color:var(--light);min-height:38px}
+.primary,.secondary,.icon,.forward,.back,.action,.reset{border-radius:9px;min-height:42px;font-size:14px;font-weight:600}
+.primary,.forward,.action{background:var(--teal);color:#fff;padding:10px 17px}
+.primary:hover:not(:disabled),.forward:hover,.action:hover{background:#034d40}
+.dark .action{background:var(--mint);color:#0a312a}
+.dark .action:hover:not(:disabled){background:#a3f6d5}
+.secondary,.icon,.reset{border:1px solid #ccd7d3;background:#fff;color:var(--ink)}
+.secondary:hover:not(:disabled),.icon:hover:not(:disabled),.reset:hover{background:#f0f5f2}
+.icon,.reset{width:42px;padding:0;flex-shrink:0}
+.unit{font-size:12px;color:var(--dim)}
+.status{font-size:12px;letter-spacing:.3px;font-family:var(--mono);color:var(--mint)}
+.status:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 9px #73e5b866}
+.readout{font-size:clamp(21px,2.32vw,32px);font-weight:600;letter-spacing:-.7px;line-height:1.25;color:var(--mint)}
+.stats{display:flex;gap:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:94px}
+.stat span{font-size:13px;color:var(--dim);display:block;line-height:1.4;margin-bottom:3px}
+.stat b{font-size:clamp(19px,2.02vw,29px);line-height:1.2;font-weight:500;letter-spacing:-.6px}
+.stat+.stat{padding-left:17px;border-left:1px solid var(--edge)}
+.hair{height:1px;background:var(--edge)}
+.slider{display:grid;gap:5px;line-height:1.3;min-width:0}
+.slider span{font-size:14px;display:flex;align-items:baseline;gap:5px;justify-content:space-between;flex-wrap:wrap;color:var(--dim)}
+.slider output{color:var(--mint);font-size:15px;font-family:var(--mono);font-weight:600}
+input[type=range]{accent-color:var(--mint);width:100%;min-width:0;height:25px;margin:0;cursor:pointer}
+.explain{padding:20px clamp(16px,2.2vw,28px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.explain .msg{flex:1 1 335px;min-width:0}
+.msg h3{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.025em}
+.msg p{margin-top:6px;font-size:15px}
+.playback{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.playback .primary{min-width:104px}
+.stepstrip{display:flex;gap:5px;flex-wrap:nowrap}
+.stepstrip button{display:flex;align-items:center;justify-content:center;min-height:28px;background:#203d43;border-radius:5px;font:13px var(--mono);color:var(--dim);flex:1;min-width:0;position:relative}
+.stepstrip button.past{background:#25554f;color:#b8e4d7}
+.stepstrip button.now,.stepstrip button:hover{background:var(--mint);color:#12382d}
+.stepstrip button.miss{box-shadow:inset 0 -3px var(--gold)}
+.stepstrip button.hit{box-shadow:inset 0 -3px var(--mint)}
+.learn{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.learn h2,.check h2,.review h2{font-size:21px;letter-spacing:-.035em;margin-bottom:9px}
+.learn p,.more p{font-size:15.5px}
+.learn p+p,.more p+p,.guide-body p+p{margin-top:10px}
+.learn strong,.more strong,.msg strong{color:var(--ink)}
+.try{border-left:3px solid #169476;padding:2px 0 2px 17px;align-self:start}
+.try .tag{color:var(--teal);display:flex;align-items:center;gap:7px;letter-spacing:1.1px;margin-bottom:6px}
+.more{margin:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;list-style:none;padding:15px 0;font-weight:600;gap:9px;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary .chev{margin-left:auto}
+details[open] .chev{transform:rotate(180deg)}
+.more .body{padding:0 0 19px}
+pre{background:#e8eeea;color:#214a41;padding:14px 17px;font-size:14px;line-height:1.6;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.check{padding:23px;background:#fff;border:1px solid var(--line);border-radius:15px;margin-top:22px}
+.check .tag,.review .tag{color:var(--teal);margin-bottom:10px}
+.question{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.options{margin-top:15px;display:grid;gap:9px}
+.choice{gap:12px;border-radius:9px;background:#fafbf9;padding:12px 14px;border:1px solid #dce5df;font-size:15px;text-align:left}
+.choice:hover{background:#f0f6f2}
+.letter{font:13px var(--mono);color:var(--soft);min-width:23px;height:23px;border:1px solid #d7e0dc;border-radius:6px;display:grid;place-items:center}
+.choice.correct{background:#e1f6eb;border-color:#76c0a3;color:#075b45}
+.choice.wrong{background:#fff3e5;border-color:#e8b17a;color:#824111}
+.choice.correct .letter,.choice.wrong .letter{background:currentColor;border-color:transparent}
+.choice.correct .letter svg,.choice.wrong .letter svg{color:white}
+.feedback{color:var(--teal);padding-top:13px;font-size:15px}
+.feedback.again{color:var(--error)}
+.text-btn{color:var(--teal);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 0}
+.bottom .forward{margin-left:auto}
+#mobile,#mask{display:none}
+dialog{padding:0;width:min(670px,94vw);max-height:88dvh;border:1px solid #b9cac3;border-radius:18px;color:var(--ink);box-shadow:0 24px 100px #001c2444}
+dialog::backdrop{background:#061a21a3;backdrop-filter:blur(3px)}
+.dialog-top{position:sticky;top:0;padding:18px 24px;background:white;border-bottom:1px solid var(--line);z-index:2}
+.dialog-top h2{font-size:22px;letter-spacing:-.04em}
+.guide-body{padding:20px 25px 28px}
+.guide-body details{border-bottom:1px solid var(--line);padding-bottom:3px}
+.guide-body details[open]{padding-bottom:14px}
+.guide-body p,.guide-body dd,.guide-body li{font-size:15px}
+.guide-body dt{font-weight:650;margin-top:9px}
+.guide-body ul{padding-left:20px}
+.guide-body li{margin-bottom:6px}
+.guide-body .text-btn{margin-top:16px}
+.review{margin-top:24px;background:white;border-radius:16px;border:1px solid var(--line);padding:24px}
+.review h2{font-size:28px}
+.review .nav-btn{min-height:45px}
+.review p{margin-bottom:15px}
+@media(min-width:1600px){#shell{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-height:810px) and (min-width:901px){
+ aside{padding-top:19px}.group{margin-top:15px}.nav-btn{min-height:34px;padding-top:6px;padding-bottom:6px}.brand{margin-bottom:19px}
+}
+@media(max-width:1100px){
+ #shell{grid-template-columns:223px minmax(0,1fr)}aside{padding-left:12px;padding-right:12px}main{padding-left:28px;padding-right:28px}
+ .nav-btn{font-size:13.5px;gap:8px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ #shell{display:block}main{padding:20px clamp(16px,4vw,36px) 45px}
+ aside{display:none;width:min(310px,88vw);position:fixed;left:0;top:0;bottom:0;padding:24px 17px}
+ #mobile{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:12px clamp(16px,4vw,36px)}
+ #mobile .brand{margin:0;font-size:18px}.logo{width:33px;height:33px}#mobile .utility{font-size:13px}
+ .menu-open aside{display:flex}.menu-open #mask{display:block;position:fixed;inset:0;background:#0a202689;z-index:4}
+ .menu-open{overflow:hidden}.nav-btn{font-size:15px}
+ .topline{margin-bottom:13px}#lab{margin-top:18px}
+}
+@media(max-width:660px){
+ .grid3,.grid2,.learn{grid-template-columns:minmax(0,1fr);gap:17px}.stats{gap:11px}
+ .stat+.stat{padding-left:11px}.stat{min-width:0}.stat span{font-size:12px}
+ .stat b{font-size:clamp(16px,4.2vw,20px);overflow-wrap:anywhere}
+ .msg h3{font-size:18px}.check{padding:18px 16px}.check .choice{padding:12px;font-size:14px}
+ .explain{gap:15px;padding:16px}.playback{width:100%}.playback .primary{flex:1}
+ .lead{font-size:16px}.eyebrow{font-size:11px;gap:8px;letter-spacing:1.1px}.eyebrow .line{width:17px}
+ .utility{padding:7px 10px;font-size:13px}
+ .plate{padding:13px}.dark .tiny{font-size:11px}
+ .segments button,.btn-sm{font-size:13px;padding:10px 11px}
+ .stepstrip{gap:3px}.stepstrip button{font-size:12px;min-height:34px}
+ .learn{margin-top:20px}.bottom .back,.bottom .forward{font-size:13px;padding:9px 12px}
+ h1{font-size:34px}.tag{letter-spacing:1px}.labbox{border-radius:14px}
+}
+@media(max-width:425px){.dark{--pad:13px}.eyebrow .topic,.eyebrow .line{display:none}.stat b{letter-spacing:-.5px}.grid4{gap:11px}.stepstrip.long{display:grid;grid-template-columns:repeat(8,1fr)}.playback{gap:6px}.reset,.icon{width:38px}.playback .primary{min-width:88px;padding:10px 11px}.segments button{padding:10px 9px}.dark .unit{font-size:11px}h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+.map{padding-bottom:15px}
+.board{margin:8px 0 9px}
+.pulse{animation:move 1.15s linear infinite}
+@keyframes move{to{stroke-dashoffset:-64}}
+.route{display:flex;gap:6px}
+.routebtn{flex-direction:column;flex:1;min-width:0;color:var(--dim);gap:8px;padding:4px 0;font:13px var(--mono)}
+.routebtn span{background:var(--edge);height:4px;width:100%;border-radius:8px}
+.routebtn.past span{background:#408776}
+.routebtn[aria-current],.routebtn:hover{color:var(--mint)}
+.routebtn[aria-current] span,.routebtn:hover span{background:var(--mint)}
+@media(max-width:620px){.board{max-height:390px}.routebtn{font-size:clamp(10px,2.74vw,13px)}.route{gap:4px}.map .segments button{font-size:12px;padding:8px}.map .status{font-size:11px}}
+@media(max-width:370px){.map .status{display:none}.routebtn{font-size:10px;overflow-wrap:anywhere}}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,1vw,12px)}
+.bits button,.toggle{color:var(--dim);font:15px var(--mono);display:grid;gap:7px}
+.bits button b{display:grid;place-items:center;background:var(--panel);border:1px solid #45656b;border-radius:10px;padding:13px 0;font-size:clamp(22px,3vw,36px);color:var(--dim);font-weight:500}
+.bits button:hover b,.bits button:focus-visible b{border-color:var(--mint)}
+.bits button[aria-pressed=true] b{background:var(--mint);color:#0a372f;border-color:var(--mint);box-shadow:0 0 18px #65ffc015}
+.bits button[aria-pressed=true] span{color:var(--mint)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .plate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pair .readout{font-size:20px;letter-spacing:0}.swatch{width:34px;height:26px;display:inline-block;border:1px solid #759597;border-radius:5px}
+.sum{font-size:17px}
+.gates{max-height:280px}.toggle{background:#1b363d;border:1px solid #456369;border-radius:9px;display:flex;align-items:center;gap:10px;padding:12px 17px;color:#e3efec}
+.toggle i{width:12px;height:12px;background:#627b80;border-radius:50%}
+.toggle[aria-pressed=true]{color:var(--mint);border-color:#65bd9e;background:#17413b}.toggle[aria-pressed=true] i{background:var(--mint);box-shadow:0 0 11px #74edbc66}
+.gate-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(194px,1fr);align-items:center;gap:30px}
+.truth{display:grid;grid-template-columns:1fr 1fr 1.5fr 1.3fr;font:15px var(--mono);text-align:center;padding:9px 0;width:100%;border-radius:5px}
+.truth.heading{color:var(--dim);font-size:13px}
+button.truth:hover{background:#26464d}
+.truth[aria-pressed=true]{background:#244f48;color:var(--mint)}
+@media(max-width:680px){.gate-grid{grid-template-columns:1fr;gap:12px}.bits button b{padding:10px 0;border-radius:7px}.bits button{font-size:12px}.pair .plate{flex-direction:column;justify-content:center}.pair .readout{font-size:16px;text-align:center}.sum{font-size:14px}.pair .mono{font-size:14px}}
+.cpugrid{display:grid;grid-template-columns:1fr 1.32fr;gap:18px}
+.listing,.reglist{font:15px var(--mono);display:grid;gap:4px}
+.listing div,.reglist>div{border-radius:7px;display:flex;align-items:center;padding:11px 13px;background:#10262d;gap:12px}
+.listing div{font-size:clamp(14px,1.3vw,18px)}
+.listing span,.reglist span{color:var(--dim)}
+.reglist>div{padding:7px 10px;justify-content:space-between}
+.reglist b{font-weight:500}
+.listing .lit,.reglist .lit{background:#245249;color:var(--mint)}.reglist .lit b{color:var(--mint)}
+.stages{display:flex;gap:3px}
+.stages div{flex:1;background:#233e44;color:var(--dim);padding:6px 4px;font-size:13px;border-radius:4px;text-align:center}
+.stages div.on{background:var(--mint);color:#082e24}
+.band{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#0a1f26}
+.band i{transition:width .14s ease;display:block}
+.green{background:var(--mint)}.amber{background:var(--gold)}.ocean{background:var(--blue)}.steel{background:#527580}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:13px var(--mono);color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+@media(max-width:640px){.cpugrid{grid-template-columns:1fr;gap:12px}.listing div{padding:8px 12px}.listing{gap:2px}.cpugrid .plate{padding:12px}.cpugrid .stack{gap:8px}.cpugrid .readout{font-size:20px}}
+.matrixpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(20px,5vw,70px)}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cells div,.pagecell{background:#152e36;border:1px solid #33515b;border-radius:7px;min-height:41px;display:grid;place-items:center;font:15px var(--mono);position:relative}
+.cells .resident{background:#1d4745;border-color:#427f73}
+.cells .seen:after{content:'';position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#76dcbc}
+.cells .picked{background:var(--mint);border-color:var(--mint);color:#082e24;font-weight:700}
+.cells .picked:after{background:#0d654d}
+.pagecell{display:flex;padding:13px 15px;justify-content:space-between;gap:7px;font-size:14px}
+.pagecell span:last-child{text-align:right;min-width:66px}
+.focuscell{border-color:var(--mint);background:#20473f}
+@media(max-width:640px){.matrixpair{grid-template-columns:1fr;gap:15px}.cells{gap:5px}.cells div{min-height:33px}.pagecell{padding:9px 14px;min-height:37px}.matrixpair .stack.sm{gap:5px}}
+.lanes{display:grid;gap:4px}.lanes .band{height:16px}
+.pair.workers .plate{display:grid;align-items:stretch;justify-content:stretch;gap:10px}
+.workers .row{gap:4px}.workers .mono{font-size:14px}.workers .btn-sm{color:var(--mint)}
+.race-log{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.race-log div{display:grid;gap:4px;padding:8px 0;background:#163038;border-radius:6px;font:14px var(--mono);text-align:center;color:var(--dim)}
+.race-log .used{background:#215247}.race-log .used b{color:var(--mint)}
+.race-log div span{font-size:13px}
+@media(max-width:500px){.race-log{gap:4px}.race-log div span{font-size:11px}.workers .btn-sm{padding:9px 5px;font-size:12px}.pair.workers .plate{padding:11px}.workers .mono{font-size:13px}}
+.framegrid{display:grid;grid-template-columns:1.04fr 1fr;gap:25px;align-items:center}
+.scenery{border-radius:9px}
+.timeplot{position:relative;margin:7px 0 3px}
+.marker{position:absolute;height:calc(100% + 8px);width:2px;top:-4px;background:#fff}
+.target-line{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.target-line:before{content:'';height:14px;width:2px;background:#fff}
+.actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.actions3 .btn-sm{min-height:54px}
+.actions3 .btn-sm[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#1b4841}
+@media(max-width:680px){.framegrid,.actions3{grid-template-columns:1fr;gap:14px}.framegrid .scenery{max-height:200px}.actions3 .btn-sm{min-height:40px}.actions3{gap:7px}}
+
+.map-picture{position:relative;margin:8px auto 9px}
+.map-picture .board{max-height:none;margin:0}
+.hotspot{position:absolute;border-radius:9px}
+.hotspot:hover{background:#75f4ba0e;box-shadow:0 0 0 1.5px #96e5c4aa}
+@media(max-width:620px){.map-picture{width:min(100%,350px)}.map>.row{gap:7px}.map .segments button{padding:9px 8px}.map .status{font-size:10px}}
+@media(max-width:381px){.map .status{display:none}}
+@media(max-width:360px){.playback{gap:5px}.playback .icon{width:35px}.playback .primary{padding:10px 8px}.routebtn{font-size:10px;letter-spacing:-.3px}.map .segments button{font-size:12px;padding:8px}}
+@media(min-width:901px) and (max-height:960px){.group{margin-top:16px}.nav-btn{min-height:37px}.aside-foot{margin-top:18px}}
+</style>
+</head>
+<body>
+<div id="shell">
+<div id="mobile"></div><div id="mask"></div>
+<aside aria-label="Course contents">
+ <div class="brand" id="brand"></div>
+ <div class="progress-wrap"><div class="progress-label"><span>Checks passed</span><span id="score"></span></div><div class="progress" role="progressbar" aria-label="Checks passed" aria-valuemin="0" aria-valuemax="12"><div id="bar"></div></div></div>
+ <nav id="nav" aria-label="Lessons"></nav>
+ <div class="aside-foot" id="saveNote"></div>
+</aside>
+<main><div class="page">
+ <div class="topline"><div id="trail" class="eyebrow"></div><button class="utility" data-act="guide" id="guideBtn"></button></div>
+ <div id="intro"></div>
+ <div id="lab"></div>
+ <div id="notes"></div>
+ <div id="check"></div>
+ <div id="bottom" class="bottom"></div>
+</div></main>
+</div>
+<dialog id="guide" aria-labelledby="guidetitle">
+ <div class="dialog-top row spread"><h2 id="guidetitle">Field guide</h2><button class="icon" data-act="close" id="close" aria-label="Close field guide"></button></div>
+ <div class="guide-body" id="guideBody"></div>
+</dialog>
+<noscript>Open this workbook in a browser with JavaScript enabled to run the experiments.</noscript>
+<script>
+'use strict';
+(()=>{
+const $=q=>document.querySelector(q);
+const icons={
+ chip:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx=".8"/>',
+ arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ book:'<path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>',
+ tick:'<path d="m5 12 4 4L19 6"/>',cross:'<path d="m6 6 12 12M6 18 18 6"/>',menu:'<path d="M3 6h18M3 12h13M3 18h18"/>',
+ reset:'<path d="M3 10a9 9 0 1 1 2.4 8.6M3 4v6h6"/>',
+ play:'<path d="m7 4 12 8-12 8Z" fill="currentColor"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+ end:'<path d="m5 5 10 7-10 7Z" fill="currentColor"/><path d="M19 5v14"/>',
+ code:'<path d="m7 7-5 5 5 5M17 7l5 5-5 5m-4-13-3 16"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.1"/>',
+ bolt:'<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+};
+const ico=(k,n=18)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
+const num=n=>String(n).padStart(2,'0'),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),hex=(n,len=2)=>'0x'+n.toString(16).toUpperCase().padStart(len,'0'),fmt=(n,d=2)=>Number(n.toFixed(d)).toString();
+const brand=`<span class="logo">${ico('chip',25)}</span>Hardware Lab`;
+const lessons=[];
+let id=0,s,states=[],timer=0,answers={},done=[],storageOK=false;
+const key='hardware-workbook.en.v1';
+const narrow=matchMedia('(max-width:620px)');
+const segment=(key,values,label)=>`<div class="segments" role="group" aria-label="${label}">${values.map(([v,t])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${s[key]===v}">${t}</button>`).join('')}</div>`;
+const range=(key,title,min,max,step=1,unit='',fmtFn=x=>x)=>`<label class="slider"><span>${title}<output>${fmtFn(s[key])}${unit}</output></span><input aria-label="${title}" data-range="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}" aria-valuetext="${fmtFn(s[key])}${unit}"></label>`;
+const stats=(...data)=>`<div class="stats">${data.map(([label,value,cls=''])=>`<div class="stat"><span>${label}</span><b class="${cls}">${value}</b></div>`).join('')}</div>`;
+const ib=(a,i,label,off=false)=>`<button class="icon" data-act="${a}" title="${label}" aria-label="${label}" ${off?'disabled':''}>${ico(i,17)}</button>`;
+const reset=()=>ib('reset','reset','Reset this experiment');
+const tools=(max,options={})=>`<div class="playback">${ib('rewind','reset','Return to the beginning',!s.step&&!timer)}${ib('prev','back','Previous step',!s.step)}${ib('play',timer?'pause':'play',timer?'Pause':s.step>=max?'Play again':'Play steps')}${options.fast?ib('end','end','Jump to the result',s.step>=max):''}<button class="primary" data-act="${s.step>=max?'rewind':'next'}">${s.step>=max?'Replay':options.label||'Next step'} ${ico(s.step>=max?'reset':'arrow',16)}</button></div>`;
+const strip=(seq,kinds=[])=>`<div class="stepstrip ${seq.length>=15?'long':''}" role="group" aria-label="Jump to a step">${seq.map((l,i)=>`<button data-step="${i+1}" class="${i+1===s.step?'now':i<s.step?'past':''} ${kinds[i]||''}" aria-label="Step ${i+1}, ${l} ${kinds[i]||''}" ${s.step===i+1?'aria-current="step"':''}>${l}</button>`).join('')}</div>`;
+const box=(inner,title,desc,buttons='',cls='')=>`<section class="labbox" aria-label="Interactive experiment"><div class="dark ${cls}">${inner}</div><div class="explain"><div class="msg" aria-live="${timer?'off':'polite'}" aria-atomic="true"><h3>${title}</h3><p>${desc}</p></div>${buttons}</div></section>`;
+function panel(title,content){return `<div class="plate stack sm"><div class="tiny">${title}</div>${content}</div>`}
+const more=(title,body)=>`<details class="more"><summary>${ico('code',19)}${title}<span class="chev">${ico('down')}</span></summary><div class="body">${body}</div></details>`;
+const svg=(w,h,desc,body,cls='')=>`<svg class="${cls}" role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+// An original, schematic desktop computer. Routes denote the data path, not physical pinouts.
+const cold=[
+ ['SSD','Read the sprite file','The file starts on a solid-state drive (SSD). The operating system (OS) asks the drive controller for the compressed PNG bytes. The drive keeps them when power is off.'],
+ ['RAM','Bring the bytes into RAM','The drive controller transfers those bytes into main memory (RAM), typically using direct memory access (DMA). The CPU sets up the read without copying every byte itself.'],
+ ['CPU','Decode the image','The central processing unit (CPU) runs the decoder. It reads compressed bytes through its caches and computes red, green, blue and alpha values for each pixel.'],
+ ['RAM','Keep the decoded pixels','The decoder writes a pixel buffer in random-access memory (RAM). A 256 × 256 image with four 8-bit channels now occupies 256 KiB before padding, regardless of its compressed file size.'],
+ ['GPU','Upload and draw','The image is uploaded to a discrete graphics processing unit (GPU) as a texture in video memory (VRAM). It samples that texture as it draws the sprite into a frame buffer.'],
+ ['Display','Scan out the frame','At presentation time, the display engine reads the finished frame and sends a signal to the monitor. The panel updates pixels as it refreshes.']
+];
+const warm=[
+ ['CPU','Submit another draw','The existing texture is still in video memory. The CPU can update the sprite’s position and submit a draw command without opening the PNG again.'],
+ ['GPU','Reuse the texture','The GPU samples the resident texture and draws a new frame. Reusing an asset avoids another decode and upload, but drawing it still takes work.'],
+ ['Display','Present the new frame','The display engine scans out the new frame. Reusing the texture saved preparation work. The monitor still has its own refresh schedule.']
+];
+const parts=[
+ ['SSD','SSD · persistent storage','A solid-state drive stores data in flash cells that retain charge without external power. Capacity in GB or TB tells you how much fits. Sequential MB/s describes large transfers. Small random reads also depend on latency.'],
+ ['RAM','RAM · working memory','Dynamic RAM holds bits as electrical charge that must be refreshed. Capacity in GiB determines how much active data can fit. Transfer rate and channel count affect bandwidth. RAM contents are lost when power goes away.'],
+ ['CPU','CPU · general-purpose processing','A processor core runs instructions using registers, control logic and arithmetic circuits. Core count indicates potential parallelism. Clock speed measures cycles per second. How much work each cycle delivers depends on both the core design and your code.'],
+ ['GPU','GPU · parallel computation','A GPU runs many operations on vertices, pixels or other data in parallel. Dedicated video memory holds textures and buffers. VRAM capacity tells you what fits. Bandwidth and shader work can limit speed even when it all fits.'],
+ ['Display','Display · visible output','Resolution counts pixels. Refresh rate counts how often the screen can update. A 120 Hz screen has a refresh interval of about 8.33 ms. The computer must produce frames quickly enough to show a new one at every refresh.']
+];
+function landscape(w,h,draw=true){
+ return `<svg x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" viewBox="0 0 120 68" preserveAspectRatio="none" shape-rendering="crispEdges">
+ <rect width="120" height="68" fill="${draw?'url(#sky)':'#122e38'}"/>
+ ${draw?`<circle cx="85" cy="24" r="11" fill="#ffe59e"/><path d="M0 41 25 19 51 41 66 27 89 47 108 33 120 39V68H0" fill="#567f95"/>
+ <path d="M13 30 25 19 36 29 28 26 23 29 21 26Z" fill="#d2e7dd"/><path d="M0 49 25 39 36 45 67 22 101 49 120 41V68H0" fill="#295368"/>
+ <path d="M53 33 67 22 83 34 71 30 65 34 62 30Z" fill="#d3eddf"/>
+ <path d="M0 46 36 51 57 45 78 51 120 43V68H0" fill="#1e736b"/>
+ <path d="M0 53H120V68H0Z" fill="#64c8b3"/><path d="M0 51 43 57 28 60 15 62 38 68H0M120 45 77 57 96 62 84 68H120" fill="#0c4247"/>
+ ${[3,12,17,28,95,101,110,117].map((x,i)=>`<path d="M${x} ${i%2?34:44}l-5 14h2l-5 8h16l-5-8h2Z" fill="#103740"/>`).join('')}<path d="M49 57h22m-10 4h16m-35 3h13" stroke="#d7f0cc" stroke-width="1.5"/>`:`<path stroke="#406171" d="M8 58h104M8 10h104M8 34h104M60 10v48M34 10v48M86 10v48"/><path d="M34 44 55 23 69 37 78 28 89 40" fill="none" stroke="#60828c" stroke-width="2"/>`}</svg>`;
+}
+function machineArt(steps,i){
+ const mob=narrow.matches,w=mob?400:900,h=mob?445:294;
+ const positions=mob?{SSD:[94,60],RAM:[303,60],CPU:[94,216],GPU:[303,216],Display:[199,361]}:{SSD:[107,136],RAM:[350,61],CPU:[350,206],GPU:[593,136],Display:[802,136]};
+ const paths=mob?['M94 60H303','M303 60v78H94V216','M94 216V138H303V60','M303 60V216','M303 216H382V316L337 361H199','M94 216H303']:['M107 136H216L291 61H350','M350 61V206','M350 206V61','M350 61H426L501 136H593','M593 136H802','M350 206H431L501 136H593'];
+ const inspecting=steps===parts,active=steps[i][0],trail=inspecting?[]:steps===cold?[-1,0,1,2,3,4]:[-1,5,4],prev=inspecting?[]:steps.slice(0,i+1).map(z=>z[0]);
+ const pinrow=(x,y,n,pitch,width,height,color='#debc75')=>arr(n,k=>`<rect x="${x+pitch*k}" y="${y}" width="${width}" height="${height}" rx=".65" fill="${color}"/>`);
+ const fan=x=>`<g transform="translate(${x} 0)"><circle r="30" fill="#0a141b" stroke="#61757c" stroke-width="2"/>
+ ${arr(11,j=>`<path d="M5 -4 Q11 -24 25 -15 Q19 -14 14 -2 L6 3Z" fill="url(#blade)" transform="rotate(${j*360/11})"/>`)}
+ <circle r="8" fill="#182e36" stroke="#6b8488" stroke-width="2"/><circle r="3" fill="#425d65"/></g>`;
+ const art={
+ SSD:`<rect x="-72" y="-25" width="144" height="50" rx="4" fill="url(#pcb)" stroke="#59a593"/><circle cx="-64" r="5" stroke="#e8c776" stroke-width="3" fill="#0b2424"/>
+ ${pinrow(-58,-26,18,6,2.7,3,'#77c1b2')}${arr(2,k=>`<g transform="translate(${-53+k*38} -18)"><rect width="34" height="36" rx="3" fill="url(#chip)" stroke="#0f2026"/><path d="M4 23h21m-21 4h13" stroke="#405157" stroke-width="1.2"/><circle cx="5" cy="5" r="1.5" fill="#7e8a82"/></g>`)}
+ <rect x="28" y="-15" width="26" height="30" rx="2" fill="url(#steel)" stroke="#0b2a34"/><path stroke="#183134" stroke-width="2" d="M36 -5h11m-11 5h11m-11 5h5"/>
+ <g transform="rotate(90)">${pinrow(-22,-74,12,3.8,2.5,10)}</g>`,
+ RAM:arr(2,k=>`<g transform="translate(0 ${k?5:-31})"><rect x="-73" y="0" width="146" height="30" rx="2.5" fill="url(#pcb)" stroke="#589f8a"/>
+ ${arr(8,a=>`<rect x="${-66+a*17}" y="4" width="14" height="18" rx="1" fill="url(#chip)" stroke="#0d2429"/><rect x="${-64+a*17}" y="6" width="2" height="2" fill="#849394"/>`)}
+ ${pinrow(-68,26,19,3.3,2.3,6)}${pinrow(0,26,21,3.3,2.3,6)}</g>`),
+ CPU:`<rect x="-49" y="-49" width="98" height="98" rx="7" fill="#18383e" stroke="#50737a" stroke-width="2"/>
+ ${arr(4,k=>`<g transform="rotate(${k*90})">${pinrow(-38,-51,20,3.9,2,10)}</g>`)}
+ <rect x="-41" y="-41" width="82" height="82" rx="5" fill="url(#pcb)" stroke="#86c8ad"/>
+ <path d="M-31 -35H31L35 -31V31L31 35H-31L-35 31V-31Z" fill="url(#steel)" stroke="#bbd0ca" stroke-width="1.5"/>
+ <path d="M-29 -29h12l-12 12Z" fill="#fbdd92"/><g transform="translate(-13 -13)" stroke="#45636a"><rect width="26" height="26" rx="2" fill="#89a2a3"/><path d="M0 13h26M13 0v26" stroke-width="2"/><path d="M4 4h5v5H4zm13 13h5v5h-5z" fill="#46636c"/></g>`,
+ GPU:`<rect x="-74" y="-40" width="148" height="80" rx="4" fill="url(#pcb)" stroke="#628b7e"/>
+ ${pinrow(-60,39,7,3.4,2.4,7)}${pinrow(-32,39,23,3.4,2.4,7)}
+ <path d="M-80 -49H-71V48h-6V-42h-10v-7Z" fill="url(#steel)"/>
+ <rect x="-69" y="-36" width="139" height="72" rx="8" fill="url(#chip)" stroke="#526c73" stroke-width="2"/>
+ ${pinrow(-62,-32,41,3,1,64,'#29414b')}${fan(-34)}${fan(34)}
+ <path d="M-68-22v-12h21M68 22v12H47" stroke="#68c7ac" stroke-width="2" fill="none"/>`,
+ Display:`<path d="M-8 26H8l3 25h21v5h-64v-5h21Z" fill="url(#steel)" stroke="#17272e"/><rect x="-73" y="-49" width="146" height="92" rx="6" fill="#0a171e" stroke="#91aaa9" stroke-width="2"/>
+ <g transform="translate(0 -5)">${landscape(132,75,active==='Display'||steps===warm||inspecting)}</g><circle cy="38" cx="62" r="1.6" fill="#88ffbf"/>`
+ };
+ const names={SSD:'SSD',RAM:'RAM',CPU:'CPU',GPU:'GPU',Display:'DISPLAY'};
+ const offsets={SSD:51,RAM:61,CPU:73,GPU:70,Display:76};
+ const spots=parts.map(([k],j)=>{
+ const [x,y]=positions[k],rx=k==='CPU'?56:82,ry={SSD:34,RAM:43,CPU:54,GPU:51,Display:55}[k],dy={SSD:59,RAM:69,CPU:81,GPU:78,Display:84}[k];
+ return `<button class="hotspot" data-act="inspect${j}" title="Inspect ${k}" aria-label="Inspect ${k}" style="left:${(x-rx)*100/w}%;top:${(y-ry)*100/h}%;width:${rx*200/w}%;height:${(ry+dy)*100/h}%"></button>`;
+ }).join('');
+ return '<div class="map-picture">'+svg(w,h,'Desktop computer. Highlighted component is '+active+'. '+steps[i][1],`
+ <defs>
+ <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#f2f7e9"/><stop offset=".46" stop-color="#92a9ac"/><stop offset=".58" stop-color="#d2dcd7"/><stop offset="1" stop-color="#72898e"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5a97c8"/><stop offset=".64" stop-color="#f6c092"/></linearGradient>
+ <linearGradient id="chip" x2="0.5" y2="1"><stop stop-color="#374c57"/><stop offset="1" stop-color="#0c171f"/></linearGradient>
+ <linearGradient id="pcb" x2=".8" y2="1"><stop stop-color="#317e65"/><stop offset="1" stop-color="#174c42"/></linearGradient>
+ <linearGradient id="blade" x2=".4" y2="1"><stop stop-color="#72858e"/><stop offset="1" stop-color="#172833"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#5effbb" stop-opacity=".29"/><stop offset="1" stop-color="#5effbb" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#2b4851"/></pattern>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#grid)"/>
+ <g stroke="#265153" stroke-width="1.1" fill="none" opacity=".8">
+ ${arr(4,k=>`<g transform="translate(${k%2?w:0} ${k>1?h:0}) scale(${k%2?-1:1} ${k>1?-1:1})">
+ ${arr(5,j=>`<path d="M-1 ${18+j*6}h${53-j*4}l21 21h${30+j*10}l24 -24h${44+j*2}"/><circle cx="${171+j*8}" cy="${15+j*6}" r="2"/>`)}
+ <path d="M0 93h10l23-23h62l38 38h36m-169-9h13l23-23h53l38 38h34"/><circle cx="169" cy="108" r="2"/></g>`)}
+ </g>
+ ${[0,1,3,4,5].map(k=>arr(3,j=>`<path d="${paths[k]}" transform="translate(${(j-1)*4} ${(j-1)*4})" fill="none" stroke="#3b6469" stroke-width="1.6"/>`)).join('')}
+ ${trail.slice(1,i+1).map((k,j)=>`<path d="${paths[k]}" fill="none" stroke="${j===i-1?'#73f6bb':'#479483'}" stroke-linecap="round" stroke-width="3"/>`).join('')}
+ ${i&&!inspecting?`<path class="pulse" d="${paths[trail[i]]}" stroke="#fffed5" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 28" fill="none"/>`:''}
+ ${Object.entries(positions).map(([k,[x,y]])=>{
+ const act=active===k,r=k==='CPU'?56:82,ry=k==='SSD'?33:k==='RAM'?43:k==='Display'?56:55,lab=offsets[k],lw=k==='Display'?103:64;
+ return `<g transform="translate(${x} ${y})">
+ ${act?`<ellipse rx="120" ry="115" fill="url(#halo)"/><rect x="${-r}" y="${-ry}" width="${r*2}" height="${ry*2}" rx="9" stroke="#72f5ba" stroke-width="2" fill="#173c36"/>`:''}
+ ${art[k]}<rect x="${-lw/2}" y="${lab-16}" rx="5" width="${lw}" height="24" fill="${act?'#71edbc':'#0d2127'}"/>
+ <text text-anchor="middle" y="${lab+1}" font-family="monospace" font-size="${mob?16:16.5}" font-weight="bold" letter-spacing="1.5" fill="${act?'#0c312b':prev.includes(k)?'#8adbc4':'#c3d4d7'}">${names[k]}</text></g>`}).join('')}`,'board')+spots+'</div>';
+}
+lessons.push({
+ name:'Inside a computer',title:'From file to frame',group:'The machine',
+ lead:'When you draw a sprite in a game, where do its pixels come from? Follow one image through a desktop computer, then draw it a second time.',
+ init:{warm:0,step:0},max:()=>[5,2,4][s.warm],delay:5300,
+ action(k){if(k.startsWith('inspect')){s.warm=2;s.step=Number(k.slice(7))}},
+ render(){
+ const seq=[cold,warm,parts][s.warm],step=seq[s.step],labels=[['Read','Transfer','Decode','Buffer','Draw','Present'],['Submit','Draw','Present'],parts.map(p=>p[0])][s.warm];
+ return box(`<div class="row spread">${segment('warm',[[0,'First load'],[1,'Texture cached'],[2,'Parts']],'Walkthrough mode')}<div class="status">${s.warm===2?'Part':'Step'} ${s.step+1} / ${seq.length}</div></div>
+ ${machineArt(seq,s.step)}
+ <div class="route">${seq.map(([part,title],i)=>`<button class="routebtn ${i<s.step?'past':''}" data-step="${i}" aria-label="Step ${i+1}, ${title}" ${i===s.step?'aria-current="step"':''}><span></span>${labels[i]}</button>`).join('')}</div>`,step[1],step[2],tools(seq.length-1,{label:s.warm===2?'Next part':'Next step'}),'map');
+ },
+ why:['The parts have different jobs','<strong>Storage</strong> keeps the file. <strong>RAM</strong> holds the active data. The <strong>CPU</strong> runs the program and the <strong>GPU</strong> does much of the drawing. The motherboard carries power and signals between components.'],
+ try:'Compare <b>First load</b> with <b>Texture cached</b>. Which work still happens every frame? Select a component in the diagram to learn how it works and what its specifications tell you.',
+ extra:['Where the browser and operating system fit',`<p>JavaScript asks a browser or rendering library to draw. The browser, operating system and graphics driver arrange the work. On this logical map, the bright line follows the data or command. Real electrical routes go through controllers and interconnects.</p><p>This example assumes a local PNG, software decoding and a discrete GPU. An integrated GPU may share system memory. A browser can cache a file, decoded pixels or a GPU texture separately. A file cache hit alone does not guarantee a ready-to-draw texture.</p><p>The motherboard connects components through links such as PCI Express (PCIe). Each link has a finite bandwidth. A device rarely runs faster than its slowest required link. The power supply converts incoming power, voltage regulators feed chips, and cooling moves heat away. At startup, firmware initializes the hardware and starts the boot process that loads the operating system.</p>`],
+ q:['The PNG is in the operating system’s file cache, but it has never been decoded. Which step can the program skip in this example?',['Reading the PNG from the SSD','Decoding the PNG into pixels','Drawing the sprite on the GPU'],0,['The compressed bytes are already in RAM. The decoder and drawing work are still needed.','A file cache holds the compressed file. Decoded pixels are a separate representation.','A cached file supplies input data. The program still has to draw a new frame.']]
+});
+lessons.push({
+ name:'Bits & bytes',group:'The machine',title:'One byte, many meanings',
+ lead:'A bit has two possible values, 0 and 1. Eight bits make a byte, giving you 256 possible patterns. Flip the switches to see how the same pattern can represent a number, a character or a color.',
+ init:{byte:65,last:''},
+ action(k){if(k.startsWith('bit'))s.byte^=1<<Number(k.slice(3));else s.byte=(s.byte+(k==='inc'?1:255))&255;s.last=k},
+ render(){
+ const b=s.byte,ascii=b===32?'Space':b>=33&&b<=126?String.fromCharCode(b).replace('&','&amp;').replace('<','&lt;'):b<32||b===127?'Control':'Outside ASCII',signed=b>127?b-256:b;
+ const parts=Array.from({length:8},(_,i)=>128>>i).filter(x=>b&x);
+ return box(`<div class="stack"><div class="row spread"><div class="tag">8-bit register</div><div class="row"><button class="btn-sm" data-act="dec">− 1</button><button class="btn-sm" data-act="inc">+ 1</button>${reset()}</div></div>
+ <div class="bits">${arr(8,i=>`<button data-act="bit${7-i}" aria-label="Bit ${7-i}, weight ${128>>i}" aria-pressed="${!!(b&(128>>i))}"><span>${128>>i}</span><b>${(b>>(7-i))&1}</b></button>`)}</div>
+ <div class="sum mono center">${parts.length?parts.join(' + '):'0'} = <b class="mint">${b}</b></div>
+ <div class="hair"></div>
+ ${stats(['Unsigned',b,'mint'],['Signed',signed],['Hexadecimal',hex(b)])}
+ <div class="pair"><div class="plate"><div class="tiny">ASCII</div><div class="readout">${ascii}</div></div><div class="plate"><div class="tiny">Gray level</div><div class="row"><span class="swatch" style="background:rgb(${b},${b},${b})"></span><span class="mono">${fmt(100*b/255,1)}%</span></div></div></div>
+ <div class="row spread"><span class="faint">Presets</span>${segment('byte',[0,65,127,255].map(n=>[n,n]),'Byte presets')}</div></div>`,
+ b===42?'You built 42':b===0&&s.last==='inc'?'The byte wrapped to zero':b>=128?'The high bit is set':'Add the weights of the 1s',
+ b===0&&s.last==='inc'?'255 + 1 needs a ninth bit. An unsigned eight-bit store keeps only the low eight bits, so it stores 0.':b>=128?`Unsigned, this byte is ${b}. In two’s complement the leftmost bit has weight −128, so the signed value is ${b} − 256 = ${signed}.`:`The leftmost bit is zero, so both signed and unsigned readings give ${b}. The other interpretations use the very same bits.`);
+ },
+ why:['A pattern needs an interpretation','Each position in an unsigned integer is worth twice as much as its neighbor to the right. Hexadecimal groups four bits per digit, using A through F for 10 through 15. <strong>0x41</strong> is 4 × 16 + 1, which is 65 or the ASCII letter A.'],
+ try:'Choose <b>0</b> and build <b>42</b> with three switches. Next, choose <b>127</b> and add one. Predict both numeric readings before you click.',
+ extra:['JavaScript, typed arrays and byte order',`<p>JavaScript’s <code>Number</code> uses binary64 semantics. Assigning a finite integer to a <code>Uint8Array</code> keeps it modulo 256. Two views can interpret the same buffer differently.</p><pre>const u = new Uint8Array([255])
+const i = new Int8Array(u.buffer)
+console.log(u[0], i[0])  // 255, -1
+u[0]++
+console.log(u[0], i[0])  // 0, 0</pre><p>A larger integer spans multiple bytes. In little-endian order, 0x1234 is stored as 0x34 followed by 0x12. Big-endian order stores 0x12 first. Use <code>DataView</code> when a file or network protocol specifies an order.</p>`],
+ q:['What is stored by new Uint8Array([260])[0]?',['260','255','4'],2,['Eight bits can only store unsigned values from 0 to 255.','Uint8ClampedArray would clamp the value to 255. Uint8Array wraps.','260 = 256 + 4. The low eight bits encode 4.']]
+});
+function gates(a,b){
+ const sum=a^b,carry=a&b,col=x=>x?'#71edbc':'#68828a';
+ const wire=(v,path)=>`<path d="${path}" fill="none" stroke="${col(v)}" stroke-width="3" stroke-linejoin="round"/>`;
+ const label=(x,y,t,c='#e1eeec',size=17)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="middle" font-family="monospace">${t}</text>`;
+ return svg(412,205,`A ${a} plus B ${b} produces sum bit ${sum} and carry bit ${carry}`,`
+ ${wire(a,'M41 54H182 M80 54V144H179') }
+ ${wire(b,'M41 163H70Q80 151 90 163H179 M119 163V73H182')}
+ <circle cx="80" cy="54" r="4.6" fill="${col(a)}"/><circle cx="119" cy="163" r="4.6" fill="${col(b)}"/>
+ ${label(21,59,'A '+a,col(a))}${label(21,168,'B '+b,col(b))}
+ ${wire(sum,'M279 64H338')}${wire(carry,'M279 154H338')}
+ <g stroke="${col(sum)}" stroke-width="2.5"><path d="M170 32Q199 64 170 96" fill="none"/><path d="M180 32Q209 64 180 96Q246 99 279 64Q246 29 180 32Z" fill="#18353c"/></g>
+ <path d="M179 122H247A32 32 0 0 1 247 186H179Z" fill="#18353c" stroke="${col(carry)}" stroke-width="2.5"/>
+ ${label(227,70,'XOR') }${label(226,160,'AND')}
+ ${[sum,carry].map((v,i)=>`<circle cx="358" cy="${64+i*90}" r="20" fill="#0b1c21" stroke="${col(v)}" stroke-width="2"/>${label(358,71+i*90,v,col(v),22)}${label(358,31+i*90,i?'CARRY':'SUM','#c3d6d5',15)}`).join('')}`,'gates');
+}
+lessons.push({
+ name:'Logic gates',group:'The machine',title:'How switches add',
+ lead:'A transistor can act like a voltage-controlled switch. Arrangements of switches form logic gates. Combine two gates and you can add two one-bit numbers.',
+ init:{a:1,b:0},
+ action(k){if(k==='a'||k==='b')s[k]^=1;else {s.a=Number(k[1]);s.b=Number(k[2])}},
+ render(){
+ const {a,b}=s,n=a+b;
+ return box(`<div class="stack"><div class="row spread"><div class="row">
+ ${['a','b'].map(k=>`<button class="toggle" aria-pressed="${!!s[k]}" data-act="${k}"><i></i>${k.toUpperCase()} = ${s[k]}</button>`).join('')}</div>${reset()}</div>
+ <div class="gate-grid"><div>${gates(a,b)}</div><div>
+ <div class="tiny">Truth table</div><div class="truth heading"><span>A</span><span>B</span><span>Carry</span><span>Sum</span></div>
+ ${arr(4,i=>`<button aria-label="A equals ${i>>1}, B equals ${i%2}" class="truth" data-act="g${i>>1}${i%2}" aria-pressed="${i===2*a+b}"><span>${i>>1}</span><span>${i%2}</span><span>${i===3?1:0}</span><span>${(i>>1)^(i%2)}</span></button>`)}
+ </div></div><div class="hair"></div>${stats(['Inputs',a+' + '+b],['Binary result',String(a&b)+String(a^b),'mint'],['Decimal',n])}</div>`,
+ n===2?'One column overflows':n===1?'Exactly one input is high':'Both inputs are low',
+ n===2?'1 + 1 is 10 in binary. XOR produces 0 in the ones column. AND sends a carry of 1 to the twos column.':n===1?'XOR outputs 1 when the inputs differ. AND stays at 0 because it needs both inputs to be 1.':'Neither gate has an active output. The result is 00, with no carry.');
+ },
+ why:['This circuit is a half adder','<strong>XOR</strong> gives the sum bit. <strong>AND</strong> gives the carry bit. To add larger numbers, a full adder also accepts a carry from the previous column. Real processors can calculate several carries in parallel.'],
+ try:'Turn both inputs on. Read <b>carry</b> first, then <b>sum</b>. Click each row of the truth table and see whether changing A and B in opposite directions changes the result.',
+ extra:['Voltage, logic and state',`<p>Voltage measures electrical potential difference. Current measures the flow of charge. A digital input treats low and high voltage ranges as 0 and 1, leaving a gap for uncertainty. The precise thresholds depend on the circuit.</p><p>A CMOS inverter uses complementary transistors. A low input enables a path to the high supply and a high input enables a path to ground. That creates a NOT gate. OR outputs 1 when at least one input is 1. XOR requires exactly one high input for this two-input gate.</p><pre>const sum   = a ^ b ^ carryIn
+const carry = (a &amp; b) | ((a ^ b) &amp; carryIn)</pre><p>These are combinational circuits. Once signals settle, their outputs depend on the current inputs. A flip-flop can hold one bit across time. Put several together and you have a register.</p>`],
+ q:['A full adder receives A = 1, B = 0 and carry-in = 1. What are carry-out and sum, in that order?',['0 and 1','1 and 0','1 and 1'],1,['That would give 1. Include the incoming carry in the addition.','1 + 0 + 1 = 2, written 10 in binary. The high bit is the carry.','11 in binary means 3. Only two of the three inputs are high.']]
+});
+lessons.push({
+ name:'CPU instructions',group:'The processor',title:'Step inside the CPU',
+ lead:'What happens when you run <code>bytes[0]++</code>? Step through an 8-bit CPU model with one working register. Watch when the value changes inside the processor and when it changes in memory.',
+ init:{step:0,start:41},max:()=>9,delay:2200,
+ render(){
+ const {step:t,start:v}=s,n=(v+1)&255,program=['LOAD [0x10]','ADD 1','STORE [0x10]'],i=t?Math.floor((t-1)/3):0,phase=(t-1)%3,reg=t>=6?n:t>=3?v:0;
+ const explain=[
+ ['Ready to fetch','The program counter (PC) holds the address of the next instruction. Our program starts at instruction 0. The byte at data address 0x10 holds '+v+'.'],
+ ['Fetch LOAD','Copy instruction 0 into the instruction register (IR). Advance the PC to 1, the instruction to fetch next.'],
+ ['Decode LOAD','The control circuit interprets LOAD as a memory read. Its operand, 0x10, tells the CPU which byte to read.'],
+ ['Execute LOAD',`Copy ${v} from memory into register R0. Reading the byte leaves memory unchanged.`],
+ ['Fetch ADD','Read instruction 1 into the IR. The program counter advances to 2. R0 still holds the byte we loaded.'],
+ ['Decode ADD','The control circuit selects addition in the arithmetic logic unit (ALU). The 1 is an immediate value encoded in this instruction.'],
+ ['Execute ADD',`The ALU computes ${v} + 1. R0 receives ${n}${n===0?' after the ninth bit is discarded':''}. The memory byte still contains ${v}.`],
+ ['Fetch STORE','Instruction 2 enters the IR. The PC advances to 3, just past this three-instruction program.'],
+ ['Decode STORE','The control circuit selects R0 as the source and address 0x10 as the destination. The write has not happened yet.'],
+ ['Execute STORE',`The memory byte becomes ${n}. The program has finished. A real CPU can satisfy the store using a cache and a store buffer before DRAM is updated.`]
+ ];
+ return box(`<div class="stack"><div class="row spread">${segment('start',[[41,'Start at 41'],[255,'Start at 255']],'Initial byte')}<span class="status">Step ${t} / 9</span></div>
+ <div class="cpugrid"><div class="stack sm">
+ <div class="tiny">Program</div><div class="listing">${program.map((x,j)=>`<div class="${i===j?'lit':''}"><span>${num(j)}</span> ${x}</div>`).join('')}</div>
+ <div class="plate ${[3,9].includes(t)?'active':''}"><div class="row spread"><span class="unit">Memory [0x10]</span><strong class="readout">${t===9?n:v}</strong></div></div></div>
+ <div class="plate stack"><div class="row spread"><span class="tiny">CPU core</span><span class="unit">8-bit data</span></div>
+ <div class="stages">${['Fetch','Decode','Execute'].map((x,j)=>`<div class="${phase===j?'on':''}">${x}</div>`).join('')}</div>
+ <div class="reglist">${[['PC',Math.ceil(t/3),phase===0],['IR',t?program[i]:'—',phase===0||phase===1],['R0',reg,t===3||t===6||t===9],['ALU',t===6?v+' + 1 → '+n:t===5?'ADD selected':'idle',t===5||t===6]].map(([k,x,on])=>`<div class="${on?'lit':''}"><span>${k}</span><b>${x}</b></div>`).join('')}</div></div></div>
+ ${strip([1,2,3,4,5,6,7,8,9])}</div>`,...explain[t],tools(9,{fast:true}));
+ },
+ why:['Instructions change state','The <strong>instruction set architecture</strong> (ISA) defines what instructions do. A register holds bits close to the processing logic. At a clock edge, a register can capture a computed result for the next operation.'],
+ try:'Stop at <b>step 6</b> and compare R0 with memory. Continue to step 9. Repeat with <b>Start at 255</b>. Why is the final value zero?',
+ extra:['From JavaScript to machine instructions',`<p>A JavaScript engine can interpret bytecode or generate optimized machine code for an ISA such as x86-64 or Arm. The sequence here illustrates the semantics of updating a byte. A particular engine may check bounds, use different instructions or eliminate the update if no result is observable.</p><pre>const bytes = new Uint8Array([41])
+bytes[0]++   // read, add, write back</pre><p>We use separate instruction and data addresses. One step is a conceptual phase. Real processors can overlap instructions in a pipeline, execute independent operations out of order and retire several instructions per clock cycle. A branch can redirect the PC, which is how machine code implements loops and decisions.</p>`],
+ q:['You stop immediately after executing ADD. Which state has changed since the LOAD completed?',['The working register holds the incremented value. The data byte is unchanged.','The data byte holds the incremented value. The working register is unchanged.','Both the register and the data byte have been incremented.'],0,['The ALU writes its result into R0. STORE is a separate instruction in this CPU.','The ADD here targets R0. Only STORE writes to the data address.','A register is separate storage. Changing its contents does not update the byte that was loaded.']]
+});
+const band=(parts,total,desc)=>`<div class="band" role="img" aria-label="${desc}">${parts.map(([v,cls])=>`<i class="${cls}" style="width:${100*v/Math.max(.00001,total)}%"></i>`).join('')}</div>`;
+const legend=(...items)=>`<div class="legend">${items.map(([t,c])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`;
+lessons.push({
+ name:'Clocks & power',group:'The processor',title:'What does a GHz buy you?',
+ lead:'One gigahertz means a billion clock cycles per second. How fast a job finishes also depends on the work done per cycle, time spent waiting and how much heat the system can remove.',
+ init:{ghz:3,ipc:2,wait:4,cap:40},
+ render(){
+ const {ghz:f,ipc,wait,cap}=s,eff=Math.min(f,cap/10),power=eff*10,cpu=24/(eff*ipc),base=24/(2*ipc),total=cpu+wait,axis=Math.max(base,cpu)+wait;
+ return box(`<div class="stack"><div class="row spread"><div class="tag">24 million instructions</div>${reset()}</div>
+ <div class="grid2">${range('ghz','Requested clock',1,5,.25,' GHz') }${range('ipc','Active instructions / cycle',.5,4,.5)}${range('wait','Fixed wait',0,20,1,' ms') }${range('cap','Dynamic power limit',20,50,5,' W')}</div>
+ <div class="plate stack sm">${legend(['Computing','green'],['Waiting','amber'])}
+ <div class="row spread"><span class="unit">Reference · 2 GHz</span><span class="mono">${fmt(base+wait)} ms</span></div>${band([[base,'green'],[wait,'amber']],axis,'Reference time in milliseconds, '+fmt(base)+' computing, '+wait+' waiting')}
+ <div class="row spread"><span class="unit">Current · ${fmt(eff)} GHz</span><span class="mono">${fmt(total)} ms</span></div>${band([[cpu,'green'],[wait,'amber']],axis,'Current time in milliseconds, '+fmt(cpu)+' computing, '+wait+' waiting')}</div>
+ ${stats(['Effective clock',fmt(eff)+' GHz',eff<f?'gold':'mint'],['Dynamic power',fmt(power)+' W'],['vs. 2 GHz',fmt((base+wait)/total)+'×','mint'])}</div>`,
+ eff<f?'The power limit caps the clock':wait>cpu?'Waiting takes longer than computing':'Count cycles and work per cycle',
+ `Computing takes ${fmt(cpu)} ms at ${fmt(eff)} GHz and ${ipc} active instructions per cycle (IPC). Add ${wait} ms of waiting to get ${fmt(total)} ms. ${eff<f?'The model caps the clock at '+fmt(eff)+' GHz to stay within '+cap+' W.':'The fixed wait is independent of CPU speed.'}`);
+ },
+ why:['Frequency and throughput','At 2 GHz with an average of two instructions per active cycle, a core completes four billion instructions per second of active work. Cache misses, dependencies and branch prediction can all change the observed IPC.'],
+ try:'Set the fixed wait to zero and compare <b>2 GHz</b> with <b>4 GHz</b>. Now add 16 ms of waiting. Finally request 5 GHz with the power limit at 30 W. Which change still helps?',
+ extra:['Timing, heat and the limits of this model',`<p><b>Compute time</b> = instruction count ÷ (active IPC × cycles per second). We hold the instruction count and active IPC fixed for each clock comparison. The wait is separate and cannot overlap the work. If you measured IPC across all cycles, adding the same stalls again would double-count them.</p><p><b>Power</b> is energy per second. One watt is one joule per second. Switching power approximately scales with switching activity × capacitance × voltage² × frequency. Here we use an illustrative 10 W per GHz at fixed voltage and cap the effective frequency. There is no leakage or thermal history in the calculation.</p><p>Higher frequencies can require higher voltage. Real chips adjust voltage and clock rates based on load, temperature and power limits. A short boost and sustained operation can look very different. No control here changes your device.</p>`],
+ q:['A task spends 5 ms computing and 15 ms waiting. If computing becomes twice as fast and the wait stays fixed, what is the new time?',['10 ms','17.5 ms','20 ms'],1,['Only the 5 ms of compute time can be divided by two.','The new time is 2.5 ms of work plus 15 ms of waiting.','The wait still dominates, but the faster compute phase saves 2.5 ms.']]
+});
+// Exact least-recently-used replacement for two small, separate teaching models.
+function lru(keys,capacity){
+ const slots=Array(capacity).fill(null),times=Array(capacity).fill(-1),history=[];
+ keys.forEach((v,t)=>{
+ let slot=slots.indexOf(v),hit=slot>=0;
+ if(!hit)slot=times.indexOf(Math.min(...times));
+ let evicted=hit?null:slots[slot];
+ slots[slot]=v;times[slot]=t;
+ history.push({v,hit,slot,evicted,slots:[...slots]});
+ });
+ return history;
+}
+const outcome=h=>h.map(x=>x.hit?'hit':'miss');
+const traceCost=h=>h.reduce((a,x)=>a+(x.hit?1:20),0);
+const indices=order=>Array.from({length:16},(_,i)=>order?4*(i%4)+Math.floor(i/4):i);
+lessons.push({
+ name:'Cache locality',group:'Memory & I/O',title:'Same data, different speed',
+ lead:'Two loops read exactly the same 16 numbers. One reads neighbors. The other jumps between rows. See how a tiny CPU cache changes the cost of each loop.',
+ init:{order:0,cap:2,step:0},max:()=>16,delay:820,keepStep:['order','cap'],
+ render(){
+ const {order,cap,step:t}=s,seq=indices(order),data=seq.slice(0,t),hist=lru(data.map(x=>x>>2),cap),cur=hist.at(-1),slots=cur?cur.slots:Array(cap).fill(null),index=data.at(-1),hits=hist.filter(x=>x.hit).length;
+ const other=traceCost(lru(indices(1-order).slice(0,t).map(x=>x>>2),cap)),cost=traceCost(hist);
+ return box(`<div class="stack"><div class="row spread">${segment('order',[[0,'By row'],[1,'By column']],'Access order')}<div class="row"><span class="unit">Cache lines</span>${segment('cap',[[1,1],[2,2],[4,4]],'Cache lines')}</div></div>
+ <div class="matrixpair"><div class="stack sm"><div class="tiny">RAM · array indices</div>
+ <div class="cells">${arr(16,i=>`<div class="${slots.includes(i>>2)?'resident':''} ${data.includes(i)?'seen':''} ${i===index?'picked':''}">${i}</div>`)}</div></div>
+ <div class="stack sm"><div class="tiny">CPU cache · ${cap} lines</div>
+ ${slots.map((block,i)=>`<div class="cells">${arr(4,j=>`<div class="${block!==null?'resident':''} ${cur&&cur.slot===i&&block*4+j===index?'picked':''}">${block===null?'·':block*4+j}</div>`)}</div>`).join('')}
+ <span class="faint">Each line holds four adjacent values.</span></div></div>
+ <div class="row spread"><span class="unit">Access ${t} / 16</span>${legend(['Hit','green'],['Miss','amber'])}</div>
+ ${strip(seq,outcome(hist))}
+ ${stats(['Hits / misses',hits+' / '+(t-hits)],['Cost',cost+' cycles','mint'],[order?'By row':'By column',other+' cycles'])}</div>`,
+ !t?'Start with an empty cache':`${cur.hit?'Hit':'Miss'} at index ${index}${t===16?' · loop complete':''}`,
+ !t?'One read costs 1 cycle on a hit or 20 cycles on a miss in this model. Use the skip button to finish all 16 reads.':(cur.hit?`Index ${index} is already cached, so the read costs 1 cycle.`:`Load indices ${cur.v*4}–${cur.v*4+3} for 20 cycles.${cur.evicted!==null?' Evict indices '+4*cur.evicted+'–'+(4*cur.evicted+3)+'.':''}`)+(t===16?` ${other===cost?'Both orders now cost the same.':order?'Column order keeps replacing lines before it can reuse them.':'Row order uses all four values before moving on.'}`:''),
+ tools(16,{fast:true,label:'Read'}));
+ },
+ why:['Locality makes caches useful','<strong>Spatial locality</strong> means nearby data will be useful soon. <strong>Temporal locality</strong> means the same data will be useful again. A cache holds copies of recently accessed blocks so a core can avoid slower memory reads.'],
+ try:'Finish all reads with <b>two cache lines</b>, then switch the access order. Leave column order selected and change the capacity to <b>four lines</b>. Why does the gap disappear?',
+ extra:['The memory hierarchy and a JavaScript loop',`<p>Registers hold immediate operands. A small cache is usually built from fast static RAM (SRAM), which holds its state while powered without the periodic refresh required by dynamic RAM. A core can look for data in L1 cache, then larger caches such as L2 and a shared last-level cache, before reaching main memory. Hardware designs differ. A miss in L1 may still hit in L2.</p><pre>const a = new Uint32Array(16)
+let sum = 0
+for (let row = 0; row &lt; 4; row++) {
+  for (let col = 0; col &lt; 4; col++) {
+    sum += a[4 * row + col]
+  }
+}
+// Swap the loops to visit by column.</pre><p>We assume a 16-byte-aligned array and four 4-byte values per line. A new line can use any slot, replacing the least recently used (LRU) line when full. All reads are serialized. The displayed costs include the entire read. Real caches have different line sizes, placement rules, prefetching and overlapping misses. These cycle counts illustrate locality. They cannot predict JavaScript performance on a specific machine.</p>`],
+ q:['A fresh cache holds one four-value line. You read indices 0, 1, 4, then 0. How many misses occur?',['One','Two','Three'],2,['The first read loads indices 0–3. Index 4 needs a different line.','Index 4 evicts the only resident line, so the last read must load the first line again.','Miss at 0, hit at 1, miss at 4 and miss again at 0. Capacity matters as much as reuse.']]
+});
+const pageSeq=[0,1,2,0,1,2,0,1,2],offsets=[24,64,16,24,64,16,24,64,16];
+lessons.push({
+ name:'Virtual memory',group:'Memory & I/O',title:'When RAM runs short',
+ lead:'A program uses virtual addresses. Hardware translates them into physical addresses with help from the operating system. Follow a file that spans three pages through a small pool of RAM.',
+ init:{frames:2,step:0},max:()=>9,delay:1500,keepStep:['frames'],
+ render(){
+ const {frames,step:t}=s,hist=lru(pageSeq.slice(0,t),frames),cur=hist.at(-1),slots=cur?cur.slots:Array(frames).fill(null),faults=hist.filter(x=>!x.hit).length,letter=n=>'ABC'[n];
+ const offset=offsets[t-1],physical=cur?hex(cur.slot*4096+offset,4):'—',virt=cur?hex((cur.v+4)*4096+offset,4):'—';
+ return box(`<div class="stack"><div class="row spread"><div class="row"><span class="unit">RAM frames</span>${segment('frames',[[2,2],[3,3]],'Physical frames')}</div><span class="status">4 KiB pages</span></div>
+ <div class="matrixpair">
+ <div class="stack sm"><div class="tiny">Page table</div>${arr(3,i=>`<div class="pagecell ${cur?.v===i?'focuscell':''}"><b>${letter(i)}</b> <span>${hex((i+4)*4096,4)}</span><span class="${slots.includes(i)?'mint':'faint'}">${slots.includes(i)?'Frame '+slots.indexOf(i):'Absent'}</span></div>`)}</div>
+ <div class="stack sm"><div class="tiny">Physical RAM</div>${slots.map((v,i)=>`<div class="pagecell ${cur?.slot===i?'focuscell':''}"><b>${i}</b><span>${hex(i*4096,4)}</span><span>${v===null?'Free':'Page '+letter(v)}</span></div>`).join('')}</div>
+ </div>
+ <div class="row spread"><span class="unit">Read ${t} / 9</span>${legend(['Resident','green'],['Page fault','amber'])}</div>
+ ${strip(pageSeq.map(letter),outcome(hist))}
+ ${stats(['Virtual address',virt],['Physical address',physical,'mint'],['Page faults',faults,'gold'])}</div>`,
+ cur?(cur.hit?'Page '+letter(cur.v)+' is already present':'Page fault on '+letter(cur.v)):'Three pages, '+frames+' frames',
+ cur?`${cur.hit?'Use the existing mapping.':(cur.evicted!==null?'Drop clean page '+letter(cur.evicted)+'. ':'')+'The OS loads '+letter(cur.v)+' into frame '+cur.slot+' and retries the read.'} The page offset ${hex(offset,3)} stays the same.${t===9?(frames===2?' With two frames, every read faults.':' After the first three reads the whole working set fits.'):''}`:'A, B and C are read-only pages backed by a file. Start reading to see the operating system make a page resident and update the page table.',
+ tools(9,{fast:true,label:'Read'}));
+ },
+ why:['A page is a unit of mapping','The memory management unit (MMU) uses page tables to translate addresses and enforce permissions. A <strong>frame</strong> is a page-sized region of physical memory. The translation lookaside buffer (TLB) caches recent mappings.'],
+ try:'Run all nine reads using <b>two frames</b>, then switch to <b>three</b>. The same addresses now cause fewer faults. Watch how the low three hexadecimal digits stay unchanged across each translation.',
+ extra:['Page faults, swapping and isolation',`<p>In this model a page holds 4,096 bytes. The bottom 12 bits of an address give the byte offset. The other bits identify the page. A different process can use the same virtual address with a different physical mapping.</p><p>A TLB miss can require a page-table lookup without any page fault. If a valid page is absent, the OS may allocate a zero-filled page, find a copy in RAM or fetch data from storage. An illegal access can instead trigger a program error.</p><p>Our clean file pages can be discarded and loaded again. Modified data may need to be written back first. An OS can move some anonymous memory to swap. Continual eviction and reloading is called thrashing. Real operating systems use more complex policies than this LRU example.</p>`],
+ q:['A translation is missing from the TLB, but the page table shows the page is resident and readable. What is required?',['Read the whole page from storage','Look up the existing mapping','Evict a different RAM frame'],1,['The bytes are already in RAM. It is the shortcut to their location that is missing.','A page-table lookup can provide the mapping. A TLB miss alone does not imply a storage read.','No new physical frame is required to use an existing resident mapping.']]
+});
+lessons.push({
+ name:'Storage & I/O',group:'Memory & I/O',title:'Waiting versus moving bytes',
+ lead:'An SSD read and a network request both take time to start. After that, bandwidth determines how quickly bytes arrive. Compare one large transfer with the same data split across sequential requests.',
+ init:{parts:16,mb:4,bw:500,lat:1},
+ action(k){Object.assign(s,k==='file'?{bw:1000,lat:.1}:{bw:25,lat:20})},
+ render(){
+ const {parts:n,mb,bw,lat}=s,move=mb/bw*1000,waiting=n*lat,total=waiting+move,one=lat+move;
+ const line=k=>band(Array.from({length:k},()=>[[lat,'amber'],[move/k,'green']]).flat(),total,`${k} requests, ${fmt(k*lat)} milliseconds waiting and ${fmt(move)} transferring`);
+ return box(`<div class="stack"><div class="row spread"><div class="row"><button class="btn-sm" data-act="file">SSD example</button><button class="btn-sm" data-act="net">Network example</button></div>${reset()}</div>
+ <div class="grid2">${range('mb','Total data',1,32,1,' MB')}${range('bw','Bandwidth',25,1500,25,' MB/s')}${range('lat','Start delay per request',0,40,.1,' ms')}<div class="stack sm"><span class="unit">Sequential requests</span>${segment('parts',[1,4,16,32].map(x=>[x,x]),'Requests')}</div></div>
+ <div class="plate stack sm">${legend(['Start delay','amber'],['Transfer','green'])}
+ <div class="row spread"><span class="unit">One request</span><span class="mono">${fmt(one)} ms</span></div>${line(1)}
+ <div class="row spread"><span class="unit">${n} × ${fmt(mb*1000/n,3)} kB</span><span class="mono">${fmt(total)} ms</span></div>${line(n)}
+ </div>${stats(['Total waiting',fmt(waiting)+' ms','gold'],['Moving bytes',fmt(move)+' ms','mint'],['Effective rate',fmt(mb*1000/total,1)+' MB/s'])}</div>`,
+ n===1?'One request pays the delay once':waiting>move?'Start delays dominate':'Moving the data dominates',
+ `${n} × ${lat} ms of startup plus ${fmt(move)} ms of transfer gives ${fmt(total)} ms. ${n>1&&lat>0?'Combining the requests would save '+fmt(total-one)+' ms in this model.':'There is no extra startup cost to remove.'}`);
+ },
+ why:['Different bottlenecks need different fixes','<strong>Latency</strong> is the wait for a result to begin arriving. <strong>Bandwidth</strong> is the data rate once the transfer is underway. Batching saves repeated startup costs. Larger payloads benefit more from bandwidth.'],
+ try:'Choose the <b>network example</b> with 16 requests. Double the bandwidth from 25 to 50 MB/s. Now change to one request. Which change saves more time for 4 MB?',
+ extra:['From an async read to hardware',`<p>For a local read, the OS first checks cached pages. On a miss, the storage driver can submit a request to an SSD controller. NVMe is a command protocol commonly used over PCI Express. The drive reads nonvolatile flash memory. DMA lets a controller transfer data into RAM. Completion may be signaled by an interrupt or discovered by polling.</p><p>A network interface controller moves packets between the machine and a network. An asynchronous API lets other work proceed while a transfer is pending. A sequence of dependent <code>await</code> calls can still pay each delay in turn.</p><pre>for (const part of parts) {
+  await readPart(part)  // one outstanding request
+}</pre><p>The model assumes identical per-request delays, no overlap and an otherwise idle link. Real systems can overlap work and share a bandwidth limit. Combining requests can increase time to the first useful result. Here 1 MB = 1,000,000 bytes and 1 MB/s = 8 Mb/s.</p>`],
+ q:['Four sequential reads each wait 2 ms and then transfer 1 MB at 500 MB/s. How long do they take altogether?',['16 ms','10 ms','8 ms'],0,['Each read takes 2 ms of startup and 2 ms of data movement. Four reads take 16 ms.','10 ms assumes one startup for a single combined 4 MB read.','8 ms accounts for only one of the two costs. The four delays and the four transfers each take 8 ms.']]
+});
+lessons.push({
+ name:'Cores & speedup',group:'Parallel work',title:'How much do more cores help?',
+ lead:'Imagine a 100 ms image-processing job. Some work must happen in order. The rest can be shared evenly across CPU cores. Change the split and see where extra cores stop paying off.',
+ init:{cores:4,serial:20,over:0},
+ render(){
+ const {cores:n,serial:a,over:o}=s,b=(100-a)/n,c=o*(n-1),total=a+b+c,axis=Math.max(100,total),f=x=>fmt(100*x/axis,4);
+ return box(`<div class="stack">
+ <div class="row spread"><div class="row"><span class="unit">Cores</span>${segment('cores',[1,2,4,8].map(x=>[x,x]),'CPU cores')}</div>${reset()}</div>
+ <div class="grid2">${range('serial','Serial fraction',0,100,5,'%')}${range('over','Setup per extra core',0,5,.5,' ms')}</div>
+ <div class="plate stack sm">${legend(['Serial','amber'],['Setup','ocean'],['Parallel','green'])}
+ <div class="row spread"><span class="unit">One core</span><span class="mono">100 ms</span></div>${band([[a,'amber'],[100-a,'green']],axis,'One core, 100 milliseconds')}
+ <div class="row spread"><span class="unit">${n} active core${n>1?'s':''}</span><span class="mono">${fmt(total)} ms</span></div>
+ <div class="lanes" role="img" aria-label="${n} cores, each has ${fmt(b)} milliseconds of parallel work after ${fmt(a+c)} milliseconds of serial work and overhead.">
+ ${arr(n,i=>`<div class="band">${i===0?`<i class="amber" style="width:${f(a)}%"></i><i class="ocean" style="width:${f(c)}%"></i>`:`<i style="width:${f(a+c)}%"></i>`}<i class="green" style="width:${f(b)}%"></i></div>`)}
+ </div></div>
+ ${stats(['Time',fmt(total)+' ms'],['Speedup',fmt(100/total)+'×','mint'],['Ideal ceiling',a?fmt(100/a)+'×':'∞'])}</div>`,
+ total>100?'Setup costs more than you save':a===100?'The whole job is serial':'The serial part sets a limit',
+ `${a} ms in order + ${fmt(c)} ms of setup + ${fmt(b)} ms of work per core = ${fmt(total)} ms. ${a?'Even unlimited cores cannot remove the '+a+' ms serial section.':'With no serial work, the ideal speedup has no finite ceiling.'}`);
+ },
+ why:['Amdahl’s law','For a fixed workload, the ideal time fraction is <strong>s + (1 − s) / N</strong>, where s is the serial fraction and N is the number of cores. Speedup is the reciprocal. The ceiling assumes no coordination cost.'],
+ try:'Set the serial fraction to <b>20%</b>. Compare four and eight cores. Add <b>3 ms</b> of setup per extra core and compare them again. Which arrangement finishes sooner?',
+ extra:['Cores, threads and JavaScript workers',`<p>A CPU core has execution resources. A software thread is a sequence of instructions the operating system can schedule. One core can alternate between threads, giving concurrency. Separate cores can run simultaneously, giving parallelism. Simultaneous multithreading (SMT) allows hardware threads to share a core’s resources.</p><p>JavaScript work on one browser main thread does not spread across cores simply because you use promises. Web Workers can run CPU work in parallel. Communication, task setup, memory bandwidth and uneven partitions reduce speedup. SIMD is another kind of parallelism where one instruction operates on several data elements.</p><p>The chart assigns one worker per core and a fixed setup cost per additional worker. In real systems a reusable worker pool can amortize setup across many jobs.</p>`],
+ q:['One quarter of a fixed job is serial. With four cores and zero overhead, what is the ideal speedup?',['4×','About 2.29×','1.75×'],1,['Fourfold speedup would require the entire job to be parallel. Here a quarter stays serial.','The time fraction is 0.25 + 0.75 / 4 = 0.4375. Its reciprocal is approximately 2.29.','Compute the remaining time first. The parallel 75% takes 18.75% of the original time. Add the serial 25%, then take the reciprocal.']]
+});
+function raceTrace(log,atomic){
+ const ws=[{r:null,i:0},{r:null,i:0}],events=[];
+ let mem=0;
+ for(const id of log){
+ const w=ws[id],name='AB'[id],old=mem;
+ let title,detail;
+ if(atomic){w.r=mem++;title='Atomic add';detail=`Worker ${name} reads ${old} and writes ${mem} as one indivisible operation. The return value is ${old}.`}
+ else if(w.i===0){w.r=mem;title='Load';detail=`Worker ${name} copies the shared value ${mem} into its own register.`}
+ else if(w.i===1){w.r++;title='Add';detail=`Worker ${name} adds 1 to its private copy. Shared memory still holds ${mem}.`}
+ else{mem=w.r;title='Store';detail=`Worker ${name} writes ${mem} to shared memory, replacing ${old}.`}
+ w.i++;events.push({name,title,detail,mem});
+ }
+ return {ws,mem,events};
+}
+const schedule=()=>s.atomic?[0,1]:s.order?[0,0,0,1,1,1]:[0,1,0,1,0,1];
+const raceMax=()=>s.atomic?2:6;
+lessons.push({
+ name:'Race conditions',group:'Parallel work',title:'Where did the second +1 go?',
+ lead:'Two workers each increment one shared counter. You control which worker runs next. Make an update disappear, then see what changes when the increment is atomic.',
+ init:{atomic:0,order:0,log:[],step:0},max:raceMax,delay:1700,
+ action(k){if(k==='runA'||k==='runB'){const id=Number(k==='runB');if(s.log.filter(v=>v===id).length<(s.atomic?1:3))s.log.push(id)}s.step=s.log.length},
+ jump(k){
+ s.log=s.log.slice(0,k);
+ while(s.log.length<k){
+ let want=schedule()[s.log.length];
+ if(s.log.filter(v=>v===want).length>=(s.atomic?1:3))want=1-want;
+ s.log.push(want);
+ }
+ s.step=s.log.length;
+ },
+ render(){
+ const {atomic,log}=s,{ws,mem,events}=raceTrace(log,atomic),last=events.at(-1),max=raceMax(),finish=log.length===max,ops=atomic?['Atomic add']:['Load','Add','Store'];
+ const prescribed=schedule(),manual=log.some((v,i)=>v!==prescribed[i]);
+ return box(`<div class="stack">
+ <div class="row spread">${segment('atomic',[[0,'Read / add / write'],[1,'Atomic add']],'Increment method')}${reset()}</div>
+ <div class="plate row spread"><div><div class="tiny">Shared counter</div><div class="readout">${mem}</div></div><div class="unit">Expected after both · 2</div></div>
+ <div class="pair workers">${ws.map(({r,i},j)=>`<div class="plate stack sm ${log.at(-1)===j?'active':''}"><div class="row spread"><b>Worker ${'AB'[j]}</b><span class="unit">${i} / ${ops.length}</span></div>
+ <span class="mono">${atomic?'Old':'Local'} = ${r??'—'}</span><button class="btn-sm" data-act="run${'AB'[j]}" ${i===ops.length?'disabled':''}>${i===ops.length?'Done':('AB'[j]+' · '+ops[i])}</button></div>`).join('')}</div>
+ <div class="row spread"><span class="tiny">${manual?'Custom schedule':'Schedule'}</span>${!atomic?segment('order',[[0,'Interleaved'],[1,'Serial']],'Playback schedule'):''}</div>
+ <div class="race-log" style="--n:${max}">${arr(max,i=>`<div class="${i<log.length?'used':''}"><b>${events[i]?.name||'·'}</b><span>${events[i]?.title||'—'}</span></div>`)}</div>
+ </div>`,
+ finish?(mem===1?'Lost update · final value 1':'Both increments survived'):last?`Worker ${last.name} · ${last.title}`:'Pick a worker or play the schedule',
+ finish?(mem===1?'Both workers loaded 0, computed 1 and stored 1. The last write replaced an equally new value. The counter should be 2.':atomic?'Each atomic add observes the previous completed update. The two increments take effect in a single order.':'The second worker loaded 1 after the first store. This schedule worked, but the code still admits a lost update.'):last?last.detail:'Use the buttons inside each worker to choose its next operation. Play follows the selected schedule from a fresh start, or continues your partial trace.',
+ tools(max));
+ },
+ why:['Coherence and atomicity','<strong>Cache coherence</strong> keeps copies of the same memory location consistent across cores. Even when cores agree on the order of writes, another worker can interleave its actions with a multi-step update. An <strong>atomic read-modify-write</strong> makes this increment indivisible to other workers accessing the same counter.'],
+ try:'Click <b>A · Load</b>, then <b>B · Load</b>. Finish both workers. Replay with a serial schedule, then select <b>Atomic add</b>. Which change makes every possible order work?',
+ extra:['How to express this in JavaScript',`<p>Imagine two workers sharing the same <code>SharedArrayBuffer</code>. Each has an Int32Array view named <code>counter</code>. These are alternative operations, performed once per worker.</p><pre>// Multiple operations, vulnerable to lost updates
+counter[0]++
+
+// One atomic read-modify-write
+const oldValue = Atomics.add(counter, 0, 1)</pre><p>This is a simulation of a possible interleaving. There are no live threads in the workbook. Browser use of shared memory normally requires a secure, cross-origin-isolated context. Separate workers with private copies of a regular array would have a different problem.</p><p>An atomic increment covers one location. To maintain an invariant across multiple fields, consider a lock or single-owner message passing. Even correct atomic operations can slow down when many cores contend for one cache line.</p>`],
+ q:['Two workers use separate atomic loads and atomic stores to implement an increment. Can they still lose an update?',['No, because every individual memory access is atomic.','Only if they execute on different physical cores.','Yes, both loads can run before either store.'],2,['The complete read-modify-write sequence is still split into independent operations.','A scheduler can switch threads between operations on one core. Parallel execution is unnecessary for this race.','Both can read 0 and later store 1. Use a single atomic read-modify-write or protect the whole sequence.']]
+});
+const frameModel=(n,r,batch)=>{
+ const calls=batch?Math.ceil(n/50):n,cpu=2+.003*n+.03*calls,gpu=1.5+.003*n+4*r*r;
+ return {calls,cpu,gpu,interval:Math.max(cpu,gpu)};
+};
+function timeline(items,target,unit='ms'){
+ const max=Math.max(target,...items.map(x=>x[1]))*1.04;
+ return `<div class="stack sm">${items.map(([name,time,c])=>`<div><div class="row spread"><span class="unit">${name}</span><span class="mono">${fmt(time)} ${unit}</span></div>
+ <div class="timeplot">${band([[time,c]],max,`${name}, ${fmt(time)} ${unit}, target ${fmt(target)} ${unit}`)}<i class="marker" style="left:${target/max*100}%"></i></div></div>`).join('')}
+ <div class="unit target-line">Target · ${fmt(target)} ${unit}</div></div>`;
+}
+function scene(n,r){
+ const art=landscape(256,144,true);
+ const flakes=arr(n,i=>{let x=(i*17.1347+i*i*.137)%252+2,y=2+(i*11.11+i*i*.0203)%137;
+ return `<rect x="${fmt(x,1)}" y="${fmt(y,1)}" width="${(i%3+1)*.84}" height="${(i%3+1)*.84}" fill="${i%4?'#f0fcf8':'#fff7cd'}" opacity="${(i%5+5)/10}"/>`});
+ return svg(256,144,`A mountain scene with ${n} snow sprites, model resolution ${800*r} by ${450*r} pixels`,`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5086ba"/><stop offset=".64" stop-color="#f8c892"/></linearGradient></defs><g transform="translate(128 72)">${art}</g>${flakes}`,'scenery');
+}
+lessons.push({
+ name:'GPU & frames',group:'Parallel work',title:'Can you sustain 60 FPS?',
+ lead:'Render a mountain scene with hundreds of snow sprites. The CPU prepares drawing commands while the GPU shades pixels. Find out which stage limits how often a new frame can be ready.',
+ init:{n:600,r:1,batch:0,hz:60},
+ render(){
+ const {n,r,batch,hz}=s,{calls,cpu,gpu,interval}=frameModel(n,r,batch),target=1000/hz,met=interval<=target;
+ return box(`<div class="stack"><div class="row spread">${segment('batch',[[0,'One draw per sprite'],[1,'Batch 50']],'Draw submission')}${reset()}</div>
+ <div class="framegrid"><div class="stack sm">${scene(n,r)}<div class="row spread"><span class="unit">${800*r} × ${450*r} pixels</span><span class="unit">${calls} draws</span></div></div>
+ <div class="stack">${range('n','Snow sprites',100,1200,50)}${range('r','Resolution scale',.5,2,.25,'×')}<div class="row spread"><span class="unit">Target FPS</span>${segment('hz',[[30,30],[60,60],[120,120]],'Target frames per second')}</div></div></div>
+ <div class="plate">${timeline([['CPU · simulation & submission',cpu,'ocean'],['GPU · render',gpu,'green']],target)}</div>
+ ${stats(['Frame interval',fmt(interval)+' ms'],['Throughput',fmt(1000/interval,1)+' fps',met?'mint':'gold'],['Slower stage',cpu>=gpu?'CPU':'GPU'])}</div>`,
+ `${met?'Within':'Over'} the ${hz} FPS budget`,
+ `With overlapping frames, the slower stage sets the ideal interval. ${cpu>gpu?(batch?'The CPU still has more work per frame. Reduce simulation or submission costs.':'Submitting '+calls+' calls costs '+fmt(.03*calls)+' ms on the CPU. Try batching compatible sprites.'):'The GPU takes longer. Reducing the resolution scale lowers the pixel count in both dimensions.'}`);
+ },
+ why:['Throughput differs from latency','The CPU can prepare frame N + 1 while the GPU renders frame N. With ideal overlap, the interval approaches <strong>max(CPU, GPU)</strong>. One particular frame must still pass through both stages, and presentation can add more delay.'],
+ try:'At 600 sprites, turn on <b>Batch 50</b> to get under 16.67 ms. Then set resolution to <b>2×</b>. Why does doubling both dimensions increase the pixel work fourfold? Find a scale that restores 60 FPS.',
+ extra:['Follow a draw call through the pipeline',`<p>The CPU prepares commands. The GPU transforms vertices, rasterizes triangles into fragments and runs shader code. A fragment shader may read a texture. Blending can combine its output with an existing pixel in a frame buffer. Batching compatible sprites reduces CPU submission work.</p><p>The illustrated scene is a preview. The timings are synthetic. At scale 1, our base resolution is 800 × 450. Each batch holds up to 50 sprites.</p><pre>CPU ms = 2 + 0.003 × sprites + 0.03 × draws
+GPU ms = 1.5 + 0.003 × sprites + 4 × scale²
+Budget in ms = 1000 / target FPS</pre><p>A high device pixel ratio can multiply canvas pixel count. Shader complexity, transparent overdraw and memory traffic can also matter. The FPS readout is steady-state capacity before display limits. Real frame times vary with synchronization, compositing, garbage collection and refresh timing. Profile the actual workload.</p>`],
+ q:['For an ideal pipeline, the CPU needs 9 ms per frame and the GPU needs 19 ms. At 60 FPS, which change alone meets the time budget?',['Reduce CPU time to 4 ms.','Reduce GPU time to 15 ms.','Double the monitor refresh rate.'],1,['The GPU still takes 19 ms, which exceeds the 16.67 ms budget.','The slower stage would take 15 ms. That is within the 16.67 ms budget under the overlap assumption.','A display cannot make the GPU finish its work sooner. A 120 FPS target would also halve the time budget.']]
+});
+const cases=[
+ {name:'Cold start',unit:'ms',target:100,base:340,signal:'16 sequential file reads · 4 MB total · 20 ms startup per read · 200 MB/s',
+ plans:[['Double bandwidth',330,'Only the 20 ms transfer time halves. Each of the 16 requests still pays its 20 ms start delay.'],['Bundle into one read',40,'Pay startup once. The bytes still take 20 ms, so the complete read takes 20 + 20 = 40 ms.'],['Halve the file sizes',330,'Moving 2 MB takes 10 ms. The repeated starts still use 320 ms.']],
+ hint:'Each request pays a delay before it transfers any data.',link:7},
+ {name:'Texture scan',unit:'cycles',target:100,base:320,signal:'16 values · column order · 2 cache lines · 4 values per line · 1 cycle per hit, 20 per miss',
+ plans:[['Add one cache line',320,'The loop visits four different lines before returning to the first. Three slots still evict it before reuse.'],['Halve the miss cost',160,'Sixteen misses at 10 cycles each still cost 160 cycles. The access pattern has not changed.'],['Switch to row order',92,'Each group of four adjacent indices needs one miss and three hits. Four groups cost 4 × 20 + 12 = 92 cycles.']],
+ hint:'Assume the same fully associative LRU cache as in the locality lab. The calculation permits either traversal order.',link:5},
+ {name:'Slow frames',unit:'ms',target:1000/60,base:19.3,signal:'600 sprites · 12 batched draws · 2× resolution · CPU 4.16 ms · GPU 19.3 ms',
+ plans:[['Render at 1.5×',12.3,'The pixel term falls from 4 × 2² to 4 × 1.5². GPU time drops to 12.3 ms. This trades resolution for speed.'],['Halve CPU work',19.3,'The CPU now finishes in 2.08 ms. The 19.3 ms GPU stage still determines the frame interval.'],['Double the batch size',19.3,'The CPU submits fewer calls. The GPU still shades the same pixels, so the interval remains 19.3 ms.']],
+ hint:'Use the frame model and ideal overlap from the previous lab. You need to stay within the 60 FPS budget.',link:10}
+];
+lessons.push({
+ name:'Find the bottleneck',group:'Final challenge',title:'Find the bottleneck',
+ lead:'You have three performance problems and a budget for one change in each. Read the evidence, choose an intervention and compare the result with the target.',
+ init:{trial:0,fix:-1,solved:0},
+ action(k){if(k.startsWith('trial')){s.trial=+k.slice(5);s.fix=-1}else if(k.startsWith('fix')){s.fix=+k.slice(3);const x=cases[s.trial];if(x.plans[s.fix][1]<=x.target)s.solved|=1<<s.trial}},
+ render(){
+ const {trial,fix,solved}=s,c=cases[trial],plan=c.plans[fix],ok=plan&&plan[1]<=c.target,number=[0,1,2].filter(i=>solved&(1<<i)).length;
+ const rows=[['Before',c.base,'steel']];if(plan)rows.push(['After',plan[1],ok?'green':'amber']);
+ return box(`<div class="stack"><div class="row spread"><div class="segments" role="group" aria-label="Case">${cases.map(({name},i)=>`<button data-act="trial${i}" aria-pressed="${i===trial}">${solved&(1<<i)?'✓ ':''}${name}</button>`).join('')}</div><span class="status">${number} of 3 solved</span></div>
+ <div class="plate stack"><div class="tiny">Observed workload</div><b>${c.signal}</b><p>${c.hint}</p><div class="hair"></div>
+ ${timeline(rows,c.target,c.unit)}</div>
+ <span class="tiny">Choose one change</span><div class="actions3">${c.plans.map(([text],i)=>`<button class="btn-sm" data-act="fix${i}" aria-pressed="${i===fix}">${text}</button>`).join('')}</div></div>`,
+ !plan?'Make your prediction':ok?'Target reached':'Still over budget',!plan?'The measured quantity must fall to '+fmt(c.target)+' '+c.unit+' or less. Each choice starts from the same baseline.':plan[2],
+ ok&&number<3?`<button class="primary" data-act="trial${[0,1,2].find(i=>!(solved&(1<<i)))}">Next case ${ico('arrow')}</button>`:`<button class="secondary" data-go="${c.link}">Review lab ${num(c.link+1)}</button>`);
+ },
+ why:['Change one variable at a time','Start from a measurable symptom. Separate compute, waiting, memory traffic and rendering. Change the factor you suspect and repeat the same workload. If the result contradicts your prediction, revise the explanation.'],
+ try:'Solve all three cases. For each one, explain why a plausible alternative fails. A change can speed up one component and leave the end-to-end result almost unchanged.',
+ extra:['A practical profiling checklist',`<p>Reproduce the slow action and define your measurement. Track cold starts separately from warm ones. Use the same input and compare several runs. Look at slow frames and tail latency as well as averages.</p><p>For a browser workload, inspect main-thread tasks and network timing first. Compare a lower rendering resolution with fewer draw calls. For a memory-heavy loop, compare layouts with identical outputs. For parallel work, chart speedup against worker count. Watch for heat, background activity and warm-up effects.</p><p>Make one change, retest and check the resulting trade-off. A faster scene may use more memory or look less sharp. A bundled asset may take longer to update independently.</p>`],
+ q:['A 100 ms action spends 80 ms waiting on a dependent read and 20 ms computing. Which change can bring it below 60 ms without overlap?',['Run the CPU four times faster.','Cut the read wait to 35 ms.','Eliminate all computation.'],1,['The compute part falls to 5 ms, leaving 85 ms overall.','35 ms of waiting plus 20 ms of work is 55 ms. Improving the dominant cost meets the target.','Even free computation leaves the 80 ms wait on the critical path.']]
+});
+const count=lessons.length;
+const guideHTML=`<p>Work through the labs in order or jump to any topic. The dark panels are interactive. In a step-by-step lab, use play, step backward, or select a numbered position to inspect the state.</p>
+<details open><summary>Units and quick calculations<span class="chev">${ico('down')}</span></summary>
+<dl>
+<dt>Bits and bytes</dt><dd>8 bits (b) = 1 byte (B). A group of n bits has 2ⁿ patterns. One hexadecimal digit represents four bits.</dd>
+<dt>Capacity</dt><dd>1 kB = 1,000 B. 1 KiB = 1,024 B. 1 MB = 1,000,000 B. 1 MiB = 1,048,576 B. A 1,024 × 1,024 texture with four 8-bit channels takes 4 MiB before padding or extra levels.</dd>
+<dt>Rate and time</dt><dd>1 Gb/s = 125 MB/s before overhead. 1 second = 1,000 milliseconds (ms) = 1,000,000 microseconds (µs) = 1,000,000,000 nanoseconds (ns).</dd>
+<dt>CPU</dt><dd>1 GHz = 10⁹ cycles per second. At 2 GHz a cycle lasts 0.5 ns. Instructions per second ≈ clock rate × average instructions per cycle for a given core.</dd>
+<dt>Rendering</dt><dd>Budget in ms = 1,000 ÷ frames per second. 30 FPS allows 33.33 ms, 60 FPS allows 16.67 ms and 120 FPS allows 8.33 ms.</dd>
+</dl></details>
+<details><summary>Parts of a computer<span class="chev">${ico('down')}</span></summary><dl>
+<dt>Motherboard, interconnects and firmware</dt><dd>The board physically connects components and carries signals. PCIe links devices such as graphics cards and SSDs. Firmware initializes hardware during boot. A system on a chip (SoC) integrates many of these functions into one chip.</dd>
+<dt>CPU, registers and caches</dt><dd>The central processing unit executes instructions. A core has very small storage locations called registers and uses caches to keep recently accessed blocks close to its execution units.</dd>
+<dt>RAM and storage</dt><dd>Main memory typically uses volatile dynamic RAM, which needs refresh and loses state without power. An SSD stores data in nonvolatile flash. More RAM can help when the active data does not fit.</dd>
+<dt>GPU and VRAM</dt><dd>A graphics processor runs many operations in parallel. Dedicated video memory holds textures, geometry and frame buffers. Integrated graphics commonly use system RAM.</dd>
+<dt>Network and peripherals</dt><dd>A network interface controller (NIC) sends and receives packets. Other controllers connect devices such as keyboards, screens and USB storage. Drivers let the OS communicate with this hardware.</dd>
+<dt>Power and cooling</dt><dd>A power supply delivers electrical power. Regulators provide appropriate voltages. Heat sinks, fans or liquid cooling carry heat away. Sustained power and temperature limits can affect performance.</dd></dl></details>
+<details><summary>How to read hardware specifications<span class="chev">${ico('down')}</span></summary>
+<dl>
+<dt>Processor · 8 cores / 16 threads</dt><dd>A processor with this configuration can expose 16 logical processors to the OS using simultaneous multithreading. Two hardware threads on a core share some resources. Sixteen busy software threads may not get 16 cores’ worth of throughput.</dd>
+<dt>Memory · 32 GiB, dual channel, 5,600 MT/s</dt><dd>Capacity tells you what fits. MT/s means millions of transfers per second. Two 64-bit-wide channels at 5,600 MT/s have an ideal combined bandwidth of 2 × 8 bytes × 5.6 billion transfers per second = 89.6 GB/s. Sustained throughput is lower. The transfer rate alone does not give access latency.</dd>
+<dt>Storage · 1 TB, M.2, PCIe, NVMe</dt><dd>M.2 describes the physical module format, PCIe the link, and NVMe the storage protocol. Solid-state drives use flash. A hard disk drive (HDD) moves a head across rotating media, so scattered reads incur mechanical delays. Compare random access with sequential reads for your workload.</dd>
+<dt>Graphics · 8 GiB VRAM</dt><dd>A single 3,840 × 2,160 frame using four bytes per pixel occupies about 31.6 MiB. Multiple frame buffers, textures, depth buffers and other resources add up. VRAM capacity alone cannot tell you the frame rate.</dd>
+</dl></details>
+<details><summary>Software and the operating system<span class="chev">${ico('down')}</span></summary><dl>
+<dt>Process and thread</dt><dd>A process has resources and its own virtual address space. Threads in the same process typically share that address space while maintaining their own execution state and stacks.</dd>
+<dt>Stack and heap</dt><dd>These describe how software manages memory. Stack frames support nested calls. A heap supports dynamically allocated objects. Their contents can both occupy RAM and CPU caches.</dd>
+<dt>System calls and drivers</dt><dd>Programs use OS interfaces to request operations such as reading a file. The kernel manages access to resources. A device driver translates requests into commands the hardware understands.</dd>
+<dt>Memory protection</dt><dd>Page permissions help the operating system restrict which memory a process can read, write or execute. Translation and data caching are distinct mechanisms.</dd></dl></details>
+<details><summary>Models and further reading<span class="chev">${ico('down')}</span></summary>
+<p>The labs run offline. They are deterministic teaching examples. They do not measure, configure or benchmark your hardware. Timing constants and example machine sizes were chosen to make the effects easy to compare.</p>
+<ul>
+<li><a href="https://computationstructures.org/" target="_blank" rel="noopener noreferrer">MIT Computation Structures</a> covers circuits, processors and complete systems.</li>
+<li><a href="https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html" target="_blank" rel="noopener noreferrer">Cornell CS 3410 on caches</a> explains lines, misses and locality.</li>
+<li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf" target="_blank" rel="noopener noreferrer">Operating Systems in Three Easy Pieces, chapter 22</a> explores page replacement.</li>
+<li><a href="https://www.cs.cornell.edu/courses/cs5220/2020fa/lec/2020-09-10-arch.html" target="_blank" rel="noopener noreferrer">Cornell CS 5220 on single-core architecture</a> connects timing and memory access.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays" target="_blank" rel="noopener noreferrer">MDN on typed arrays</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/add" target="_blank" rel="noopener noreferrer">Atomics.add</a> connect low-level concepts with JavaScript.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices" target="_blank" rel="noopener noreferrer">MDN WebGL best practices</a> discusses batching and rendering resolution.</li>
+</ul></details>
+<details><summary>Your progress<span class="chev">${ico('down')}</span></summary>
+<p id="storageText"></p><button class="text-btn" data-act="clearAsk">Reset course progress</button>
+<div id="clearConfirm" hidden><p>Clear all checks and return to the beginning?</p><div class="row"><button class="secondary" data-act="clearCancel">Keep progress</button><button class="primary" data-act="clear">Clear progress</button></div></div></details>`;
+const fresh=(i)=>({...lessons[i].init,...(i===9?{log:[]}:{})});
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({done,id}));storageOK=true}catch{storageOK=false}
+ $('#saveNote').textContent=storageOK?'Progress saved in this browser.':'Progress kept for this session.';
+ $('#storageText').textContent=storageOK?'This browser stores your last lesson and passed checks when local storage is available. Experiments start fresh after reloading. Opening the workbook in another browser or at a different location may start a new record.':'Local storage is unavailable here. You can still use every lesson, but progress will end when you close or reload this page.';
+}
+function restore(){
+ try{const data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.done)){
+ done=[...new Set(data.done.filter(n=>Number.isInteger(n)&&n>=0&&n<count))];
+ if(Number.isInteger(data.id)&&data.id>=0&&data.id<=count)id=data.id;
+ }}catch{}
+ states=lessons.map((_,i)=>fresh(i));
+}
+function updateNav(){
+ const mark=i=>done.includes(i)?`<span class="nav-done" aria-label="Passed">${ico('check',16)}</span>`:'';
+ let prev='';
+ $('#nav').innerHTML=lessons.map(({group,name},i)=>{
+ const title=prev===group?'':`<div class="group">${group}</div>`;prev=group;
+ return title+`<button class="nav-btn" data-go="${i}" ${i===id?'aria-current="page"':''}><span class="nav-num">${num(i+1)}</span>${name}${mark(i)}</button>`;
+ }).join('')+`<button data-go="${count}" class="nav-btn" ${id===count?'aria-current="page"':''}><span class="nav-num">${ico('check',16)}</span>My progress</button>`;
+ $('#score').textContent=done.length+' / '+count;
+ $('#bar').style.width=(done.length/count*100)+'%';
+ $('.progress').setAttribute('aria-valuenow',done.length);
+ $('#mobile').innerHTML=`<div class="brand">${brand}</div><button class="utility" data-act="menu" aria-haspopup="true">${ico('menu')} Lessons · ${done.length}/${count}</button>`;
+}
+function buildCheck(){
+ const [question,choices,answer,reasons]=lessons[id].q,chosen=answers[id],correct=chosen===answer,passed=done.includes(id);
+ $('#check').innerHTML=`<section class="check" aria-label="Check your understanding">
+ <div class="row spread"><div class="tag">${passed?'✓ Check passed':'Check your understanding'}</div>${chosen!==undefined?'<button class="text-btn" data-act="again">Try again</button>':''}</div>
+ <div class="question">${question}</div>
+ <div class="options">${choices.map((x,i)=>`<button data-answer="${i}" aria-pressed="${i===chosen}" class="choice ${chosen===i?(correct?'correct':'wrong'):''}"><span class="letter">${chosen===i?ico(correct?'tick':'cross',15):'ABC'[i]}</span><span>${x}</span></button>`).join('')}</div>
+ <div aria-live="polite">${chosen===undefined?'':`<div class="feedback ${correct?'':'again'}"><strong>${correct?'Correct.':'Try again.'}</strong> ${reasons[chosen]}</div>`}</div>
+ </section>`;
+}
+function choose(n){
+ answers[id]=n;if(n===lessons[id].q[2]&&!done.includes(id)){done.push(id);save();updateNav()}
+ buildCheck();$('#check [data-answer="'+n+'"]')?.focus({preventScroll:true});
+}
+function focusPath(el){
+ if(!el||!el.dataset)return '';
+ return Object.keys(el.dataset).map(k=>'[data-'+k+'="'+el.dataset[k]+'"]').join('');
+}
+function draw(){
+ if(id===count)return;
+ const root=$('#lab'),focus=root.contains(document.activeElement)?focusPath(document.activeElement):'';
+ const old=Array.from(root.querySelectorAll('input[type="range"]'));
+ const area=document.createElement('div');area.innerHTML=lessons[id].render();
+ // Keep the live range input mounted during pointer drags.
+ if(old.length&&old.length===area.querySelectorAll('input[type="range"]').length&&old.every(el=>area.querySelector(focusPath(el)))){
+ 
+ const sync=(a,b)=>{
+ if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ if(a.nodeType!==1)return;
+ if(a.tagName==='INPUT'){a.value=b.value;a.setAttribute('aria-valuetext',b.getAttribute('aria-valuetext'));return}
+ if(!a.querySelector('input[type=range]')){if(!a.isEqualNode(b))a.replaceWith(b.cloneNode(true));return}
+ for(let i=0;i<b.childNodes.length;i++){
+ const c=a.childNodes[i],d=b.childNodes[i];
+ if(!c)a.appendChild(d.cloneNode(true));else if(c.nodeName!==d.nodeName)c.replaceWith(d.cloneNode(true));else sync(c,d);
+ }
+ while(a.childNodes.length>b.childNodes.length)a.lastChild.remove();
+ };
+ sync(root.firstElementChild,area.firstElementChild);
+ }else root.replaceChildren(...area.childNodes);
+ if(focus){
+ const next=root.querySelector(focus);
+ if(next&&next!==document.activeElement&&!next.disabled)next.focus({preventScroll:true});
+ }
+}
+function stop(){if(timer){clearInterval(timer);timer=0}}
+function jump(t){
+ const l=lessons[id];if(!l?.max)return;
+ t=Math.max(0,Math.min(l.max(),t));
+ if(l.jump)l.jump(t);else s.step=t;
+}
+function play(){
+ if(timer){stop();draw();return}
+ const l=lessons[id];if(!l.max)return;
+ if(s.step===l.max())jump(0);
+ timer=setInterval(()=>{jump(s.step+1);if(s.step===l.max())stop();draw()},l.delay||1400);
+ draw();
+}
+function menu(show){
+ document.body.classList.toggle('menu-open',show);
+ $('main').inert=show;$('#mobile').inert=show;
+ if(show)($('#nav [aria-current]')||$('#nav button')).focus();else if(innerWidth<=900)$('#mobile .utility')?.focus({preventScroll:true});
+}
+function review(){
+ const left=lessons.map((_,i)=>i).filter(i=>!done.includes(i)),all=!left.length;
+ $('#trail').textContent='Hardware Lab / Review';
+ $('#intro').innerHTML=`<h1 tabindex="-1">Your progress</h1><p class="lead">You’ve passed ${done.length} of ${count} checks. ${all?'Try explaining the entire trip from an image file to a displayed frame without opening the diagram.':'Each correct answer records a passed check. You can revisit any experiment at any time.'}</p>`;
+ $('#notes').innerHTML=`<div class="review"><div class="tag">${all?'All checks passed':'Still to explore'}</div>
+ ${all?`<h2>Explain it to another engineer</h2><p>Why might a sprite load slowly only on its first appearance? Which data can stay resident? If frame time still doubles on a high-density screen, what would you vary first and how would you verify it?</p>
+ <details class="more"><summary>Compare your reasoning ${ico('down')}</summary><p>A cold asset may require reading, decoding and uploading. Keeping a texture resident avoids repeating that preparation. Higher resolution increases pixel work, so compare GPU time at two render scales while keeping sprite count and draw calls fixed. Check CPU submission cost separately before deciding which optimization to make.</p></details>`:left.map(i=>`<button class="nav-btn" data-go="${i}"><span class="nav-num">${num(i+1)}</span>${lessons[i].name}<span class="nav-done">${ico('arrow',16)}</span></button>`).join('')}
+ </div>`;
+ $('#bottom').innerHTML=`<button class="back" data-go="11">${ico('back')} Final challenge</button><button class="forward" data-go="${all?0:left[0]}">${all?'Revisit the course':'Continue learning'} ${ico('arrow')}</button>`;
+}
+function go(n,first=false){
+ stop();if(document.body.classList.contains('menu-open'))menu(false);
+ id=Math.max(0,Math.min(n,count));s=states[id];
+ save();updateNav();
+ for(const x of ['#intro','#notes','#check','#lab','#bottom'])$(x).innerHTML='';
+ if(id===count)review();
+ else{
+ const l=lessons[id];
+ $('#trail').innerHTML=`<span>Lab ${num(id+1)} / ${count}</span><span class="line"></span><span class="topic">${l.group}</span>`;
+ $('#intro').innerHTML=`<h1 tabindex="-1">${l.title}</h1><p class="lead">${l.lead}</p>`;
+ draw();
+ $('#notes').innerHTML=`<section class="learn"><div><h2>${l.why[0]}</h2><p>${l.why[1]}</p></div><div class="try"><div class="tag">${ico('target',17)} Try it</div><p>${l.try}</p></div></section>${more(...l.extra)}`;
+ buildCheck();
+ $('#bottom').innerHTML=(id>0?`<button class="back" data-go="${id-1}">${ico('back',16)} Previous</button>`:'')+`<button class="forward" data-go="${id+1}">${id===count-1?'My progress':'Next · '+lessons[id+1].name} ${ico('arrow',17)}</button>`;
+ }
+ if(!first){window.scrollTo(0,0);$('#intro h1').focus({preventScroll:true})}
+}
+function setValue(k,v){
+ const l=lessons[id];
+ if(s[k]===v&&id!==1)return;
+ s[k]=v;
+ if(id===1)s.last='';
+ if(l.max&&!l.keepStep?.includes(k))jump(0);
+}
+document.addEventListener('input',e=>{
+ const k=e.target.dataset.range;if(!k)return;
+ stop();setValue(k,+e.target.value);draw();
+});
+document.addEventListener('click',e=>{
+ if(e.target===$('#mask')){menu(false);return}
+ const bt=e.target.closest('button');
+ if(!bt||bt.disabled)return;
+ const {go:target,act:a,k,v,answer,step}=bt.dataset;
+ if(target!==undefined){go(+target);return}
+ if(a==='play'){play();return}
+ const running=timer;stop();
+ if(running&&!bt.closest('#lab'))draw();
+ if(answer!==undefined){choose(+answer);return}
+ if(a==='again'){delete answers[id];buildCheck();$('#check .choice').focus({preventScroll:true});return}
+ if(a==='guide'){$('#guide').showModal();$('#guide').scrollTop=0;return}
+ if(a==='menu'){menu(true);return}
+ if(a==='close'){$('#guide').close();return}
+ if(a==='clearAsk'||a==='clearCancel'){$('#clearConfirm').hidden=a==='clearCancel';return}
+ if(a==='clear'){
+ done=[];answers={};states=lessons.map((_,i)=>fresh(i));$('#clearConfirm').hidden=true;$('#guide').close();go(0);return;
+ }
+ if(id>=count)return;
+ if(k)setValue(k,+v);
+ else if(step!==undefined)jump(+step);
+ else if(a==='next')jump(s.step+1);
+ else if(a==='prev')jump(s.step-1);
+ else if(a==='rewind')jump(0);
+ else if(a==='end')jump(lessons[id].max());
+ else if(a==='reset'){states[id]=s=fresh(id)}
+ else lessons[id].action?.(a);
+ draw();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))menu(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();draw()}});
+narrow.addEventListener('change',()=>{if(id===0)draw()});
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches&&document.body.classList.contains('menu-open'))menu(false)});
+$('#brand').innerHTML=brand;
+$('#guideBtn').innerHTML=ico('book',17)+'Field guide';
+$('#close').innerHTML=ico('cross');
+$('#guideBody').innerHTML=guideHTML;
+restore();go(id,true);
+})();
+</script>
+</body>
+</html>

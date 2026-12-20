@@ -1,0 +1,26 @@
+{
+  "name": "hardware-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive hardware & systems tutorials in Bulgarian and English",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "node scripts/check-content.mjs",
+    "golden:update": "vitest run tests/ui.test.js tests/models.test.js --mode golden",
+    "golden:legacy": "node scripts/golden-legacy.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

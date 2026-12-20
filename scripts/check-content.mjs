@@ -1,0 +1,172 @@
+// Content checks (npm run check).
+//
+// Errors (exit code 1):
+//   - a registry module without lesson code or source-language content
+//   - lesson slugs: not kebab-case, duplicated, or code and content disagree
+//   - a key used in code that exists in no language (the page would show the raw key)
+//   - a translation key that the source language does not have (stale)
+//   - {placeholders} that differ between languages
+//   - a lesson field translated with a different shape (fallback works per field)
+//     or with different non-text values (quiz answer index)
+//   - a lesson "strings" key that shadows a lesson field
+// Report:
+//   - untranslated keys per file and language (pending translation)
+//   - keys no code uses (with --strict these are errors too)
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const SRC = join(ROOT, 'src');
+const LANGS = ['bg', 'en'];
+const strict = process.argv.includes('--strict');
+const errors = [], notes = [];
+const err = m => errors.push(m);
+
+const read = f => readFileSync(f, 'utf8');
+const json = (l, name) => {
+  const f = join(SRC, 'content', l, name + '.json');
+  return existsSync(f) ? JSON.parse(read(f)) : null;
+};
+const flatten = (obj, prefix = '', out = {}) => {
+  for (const [k, v] of Object.entries(obj ?? {})) {
+    if (v && typeof v === 'object') flatten(v, `${prefix}${k}.`, out);
+    else if (typeof v === 'string') out[prefix + k] = v;
+  }
+  return out;
+};
+const holes = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
+/** Non-text leaves (quiz answer index …) as "path=value", which a translation must keep. */
+const values = (obj, prefix = '', out = []) => {
+  for (const [k, v] of Object.entries(obj ?? {})) {
+    if (v && typeof v === 'object') values(v, `${prefix}${k}.`, out);
+    else if (typeof v !== 'string') out.push(`${prefix}${k}=${v}`);
+  }
+  return out.sort().join('|');
+};
+
+// ── registry ────────────────────────────────────────────────────────────────
+const registry = read(join(SRC, 'lessons', 'registry.js'));
+const MODULES = [...registry.matchAll(/\{ slug: '([\w-]+)', num: '[^']*', engine: '(\w+)', source: '(\w+)'/g)]
+  .map(([, slug, engine, source]) => ({ slug, engine, source }));
+if (MODULES.length === 0) err('registry: no modules found (did the PATH/DEEP_DIVES format change?)');
+
+// ── keys as the app registers them (see src/core/content.js) ────────────────
+/** key → text, per language; `origin` remembers which source file/lang owns a key. */
+const defined = { bg: new Map(), en: new Map() };
+const define = (l, prefix, obj) => { for (const [k, v] of Object.entries(flatten(obj))) defined[l].set(prefix + k, v); };
+
+for (const l of LANGS) define(l, 'ui:', json(l, 'ui'));
+
+for (const m of MODULES) {
+  const p = `mod:${m.slug}:`;
+  const content = Object.fromEntries(LANGS.map(l => [l, json(l, m.slug)]));
+  if (!content[m.source]) { err(`${m.slug}: no content/${m.source}/${m.slug}.json (source language)`); continue; }
+  for (const l of LANGS) {
+    const data = content[l];
+    if (!data) continue;
+    for (const [lesson, v] of Object.entries(data.lessons ?? {})) {
+      const { strings, ...fields } = v;
+      const f = flatten(fields), s = flatten(strings);
+      for (const k of Object.keys(s)) if (k in f) err(`${l}/${m.slug}: lessons.${lesson}.strings.${k} shadows the field ${k}`);
+      define(l, `${p}${lesson}.`, f);
+      define(l, `${p}${lesson}.`, s);
+    }
+    define(l, `${p}_.`, data.strings);
+    define(l, `${p}course.`, data.course);
+  }
+
+  // per-field shape: a translated field must have the same keys as the source field
+  const tr = LANGS.find(l => l !== m.source);
+  for (const [lesson, src] of Object.entries(content[m.source].lessons ?? {})) {
+    const dst = content[tr]?.lessons?.[lesson];
+    if (!dst) continue;
+    for (const [field, v] of Object.entries(dst)) {
+      if (field === 'strings' || typeof v !== 'object') continue;
+      const a = Object.keys(flatten(src[field])).sort().join('|'), b = Object.keys(flatten(v)).sort().join('|');
+      if (a !== b) err(`${tr}/${m.slug}: lessons.${lesson}.${field} has a different shape than in ${m.source}`);
+      else if (values(src[field]) !== values(v)) err(`${tr}/${m.slug}: lessons.${lesson}.${field} changes a non-text value (e.g. quiz answer) of ${m.source}`);
+    }
+  }
+  for (const [lesson] of Object.entries(content[tr]?.lessons ?? {}))
+    if (!content[m.source].lessons?.[lesson]) err(`${tr}/${m.slug}: lesson "${lesson}" does not exist in ${m.source}`);
+
+  // slugs: code vs content
+  const code = join(SRC, 'lessons', m.slug, 'index.js');
+  if (!existsSync(code)) { err(`${m.slug}: no src/lessons/${m.slug}/index.js`); continue; }
+  const def = (await import(pathToFileURL(code))).default;
+  const slugs = m.engine === 'sim' ? def.map(x => x.slug) : def.slugs;
+  const have = Object.keys(content[m.source].lessons ?? {});
+  for (const s of slugs) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) err(`${m.slug}: slug "${s}" is not kebab-case`);
+    if (!have.includes(s)) err(`${m.slug}: lesson "${s}" has code but no ${m.source} content`);
+  }
+  if (new Set(slugs).size !== slugs.length) err(`${m.slug}: duplicate lesson slugs`);
+  for (const s of have) if (!slugs.includes(s)) err(`${m.slug}: content lesson "${s}" has no code`);
+}
+
+// ── source language per key, translation status, placeholders ───────────────
+const sourceOf = key => {
+  const mod = key.startsWith('mod:') && MODULES.find(m => key.startsWith(`mod:${m.slug}:`));
+  if (mod) return mod.source;
+  return defined.bg.has(key) ? 'bg' : 'en'; // ui.json: whichever language has it (both were written natively)
+};
+const pending = new Map(); // "lang file" → count
+for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
+  const src = sourceOf(key);
+  const tr = src === 'bg' ? 'en' : 'bg';
+  const file = key.startsWith('ui:') ? 'ui' : key.split(':')[1];
+  if (!defined[src].has(key)) { err(`${tr}/${file}: "${key}" exists only in the translation (stale key?)`); continue; }
+  if (!defined[tr].has(key)) { const k = `${tr}/${file}`; pending.set(k, (pending.get(k) ?? 0) + 1); continue; }
+  if (holes(defined.bg.get(key)) !== holes(defined.en.get(key))) err(`${key}: placeholders differ (bg {${holes(defined.bg.get(key))}} / en {${holes(defined.en.get(key))}})`);
+}
+
+// ── keys used by code ───────────────────────────────────────────────────────
+const files = dir => readdirSync(dir, { withFileTypes: true, recursive: true })
+  .filter(d => d.isFile() && d.name.endsWith('.js')).map(d => join(d.parentPath ?? d.path, d.name));
+const used = new Set();
+const scan = (file, prefix) => {
+  const src = read(file);
+  for (const [, , k] of src.matchAll(/\btx\((["'])(.+?)\1/g)) used.add(prefix + k);
+  for (const [, , k] of src.matchAll(/(["'])((?:ui|mod):[\w.:-]+)\1/g)) used.add(k); // full keys anywhere, e.g. in a ternary
+};
+for (const f of [...files(join(SRC, 'engines')), ...files(join(SRC, 'app')), join(SRC, 'main.js')]) scan(f, 'ui:');
+for (const m of MODULES) {
+  const f = join(SRC, 'lessons', m.slug, 'index.js');
+  if (existsSync(f)) scan(f, `mod:${m.slug}:`);
+}
+// keys built at run time
+for (const m of MODULES) used.add(`ui:modules.${m.slug}.title`).add(`ui:modules.${m.slug}.summary`);
+for (const l of LANGS) used.add(`ui:shell.language_${l}`);
+
+for (const key of used) if (!defined.bg.has(key) && !defined.en.has(key)) err(`"${key}" is used in code but defined in no language`);
+
+// sim lesson fields are read structurally by src/app/open.js, not through t()
+const simField = key => {
+  const m = MODULES.find(x => x.engine === 'sim' && key.startsWith(`mod:${x.slug}:`));
+  if (!m) return false;
+  const [lesson, field] = key.slice(`mod:${m.slug}:`.length).split('.');
+  return json(m.source, m.slug)?.lessons?.[lesson]?.[field] !== undefined && field !== 'strings';
+};
+const unused = [...new Set([...defined.bg.keys(), ...defined.en.keys()])]
+  .filter(k => !used.has(k) && !simField(k) && !/^mod:[\w-]+:course\.guide/.test(k));
+
+// ── report ──────────────────────────────────────────────────────────────────
+const total = l => defined[l].size;
+notes.push(`keys: bg ${total('bg')}, en ${total('en')}; used by code ${used.size}`);
+if (pending.size) {
+  notes.push('pending translation:');
+  for (const [k, n] of [...pending].sort()) notes.push(`  ${k.padEnd(18)} ${n}`);
+}
+if (unused.length) {
+  notes.push(`unused keys: ${unused.length}${strict ? '' : ' (npm run check -- --strict to fail on these)'}`);
+  for (const k of unused.slice(0, 40)) notes.push('  ' + k);
+  if (unused.length > 40) notes.push(`  … ${unused.length - 40} more`);
+  if (strict) err(`${unused.length} unused keys`);
+}
+console.log(notes.join('\n'));
+if (errors.length) {
+  console.error(`\n${errors.length} error(s):\n` + errors.map(e => '  ✗ ' + e).join('\n'));
+  process.exit(1);
+}
+console.log('\n✓ content OK');

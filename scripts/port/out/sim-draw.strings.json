@@ -1,0 +1,17 @@
+{
+ "bez_vrazka": "без връзка",
+ "provezhda": "провежда",
+ "izklyuchen": "изключен",
+ "predi": "преди",
+ "invertor_s_dva_upravlyavani": "Инвертор с два управлявани ключа. Зеленият път провежда.",
+ "naprezhenie_na_izhoda": "Напрежение на изхода",
+ "vreme_ns": "време · ns",
+ "izhodnoto_naprezhenie_se": "Изходното напрежение се променя експоненциално във времето.",
+ "and_za_vseki_vhod_i_or_za": "AND за всеки вход и OR за крайния избор.",
+ "logika_v_gotov_mux": "Логика в готов MUX",
+ "shema_ot_4_elementa": "Схема от 4 елемента",
+ "izbran_vhod": "Избран вход ",
+ "s_upravlyava_dvata_patya": "S управлява двата пътя",
+ "bit": "бит",
+ "vhoden_impuls_i_semplirane": "Входен импулс и семплиране при нарастващи фронтове"
+}

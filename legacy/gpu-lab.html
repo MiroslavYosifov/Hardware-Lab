@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU · Hardware Lab</title>
+<style>
+:root{
+ --paper:#f5f6f3;--ink:#172a2c;--body:#405354;--soft:#596b6b;--line:#dbe1de;
+ --teal:#086956;--lite:#e0f3ea;--night:#0d2127;--panel:#172f36;--edge:#345057;
+ --light:#eaf6f3;--dim:#b3cbc9;--mint:#71edbc;--gold:#ffcb78;--blue:#8bc8fc;--error:#914411;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-size:16px;color:var(--ink);background:var(--paper);font-synthesis:none;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre,dl,dd,ol,ul{margin:0}
+body{line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{color:inherit;background:transparent;border:0;padding:0;line-height:1.3}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+a{color:var(--teal);text-underline-offset:3px}
+svg{display:block;max-width:100%}
+button svg,summary svg{flex-shrink:0}
+:focus-visible{outline:3px solid #3096db;outline-offset:3px}
+.dark :focus-visible{outline-color:var(--gold)}
+h1:focus{outline:none}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.18}
+strong,b,h1,h2,h3{font-weight:650}
+p,li,dd{color:var(--body)}
+code,pre,.mono,.eyebrow,.tag,.progress-label,.nav-num,.group,.tiny,.stat b,.readout,.metric,.unit{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.92em;overflow-wrap:anywhere}
+p code,.question code,dd code{background:#edf1ee;color:#165649;border-radius:4px;padding:.1em .3em}
+#shell{max-width:1600px;margin:auto;display:grid;grid-template-columns:252px minmax(0,1fr)}
+aside{background:#fff;position:sticky;top:0;height:100dvh;overflow-y:auto;scrollbar-width:thin;padding:28px 17px 22px;display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:720;letter-spacing:-.8px;line-height:1.1;white-space:nowrap;margin:0 10px 24px}
+.logo{width:37px;height:37px;display:grid;place-items:center;background:var(--teal);color:white;border-radius:10px}
+.progress-wrap{margin:0 11px 6px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-bottom:7px;letter-spacing:-.2px}
+.progress{background:#e8edea;height:5px;border-radius:6px;overflow:hidden}
+.progress>div{height:100%;background:#12866a;transition:width .25s ease}
+.group,.eyebrow,.tag,.tiny{font-weight:600;letter-spacing:1.5px;font-size:11.5px;text-transform:uppercase}
+.group{margin:22px 10px 7px;color:var(--soft)}
+.nav-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border-radius:8px;min-height:40px;padding:8px 11px;font-size:14px;color:#405454;letter-spacing:-.15px;margin-bottom:2px;font-weight:500}
+.nav-btn:hover,.utility:hover,.back:hover{background:#ebf1ef}
+.nav-btn[aria-current]{background:var(--lite);color:#075743;font-weight:650}
+.nav-num{font-size:12px;min-width:17px;color:#657878}
+.nav-btn[aria-current] .nav-num{color:var(--teal)}
+.nav-done{margin-left:auto;color:var(--teal)}
+.aside-foot{margin:23px 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
+main{padding:30px clamp(28px,4.7vw,85px) 65px;min-width:0}
+.page{max-width:1050px;margin:auto}
+.topline,.row,.inline,.utility,.primary,.secondary,.icon,.back,.forward,.status,.btn-sm,.pill,.choice,.reset,.action,.routebtn{display:flex;align-items:center}
+.topline,.spread{justify-content:space-between}
+.row{flex-wrap:wrap;gap:10px}
+.inline,.utility,.primary,.secondary,.icon,.back,.forward,.status,.btn-sm,.pill,.reset,.action,.routebtn{justify-content:center;gap:8px}
+.topline{min-height:38px;gap:10px;margin-bottom:19px}
+.eyebrow{display:flex;gap:12px;align-items:center;color:var(--teal)}
+.eyebrow .line{height:1px;width:28px;background:#95b9ac}
+.utility,.back{font-size:14px;border:1px solid #d6dfda;min-height:38px;border-radius:9px;background:#fff;padding:6px 13px;font-weight:550}
+h1{font-size:clamp(34px,3.55vw,52px);letter-spacing:-.047em;font-weight:680;line-height:1.1}
+.lead{font-size:clamp(16px,1.34vw,19px);margin-top:12px;letter-spacing:-.01em;line-height:1.55;max-width:82ch}
+#lab{margin-top:23px}
+.labbox{background:#fff;border-radius:17px;border:1px solid #d7dfdc;box-shadow:0 3px 4px #16342a04,0 11px 25px #0e292302;overflow:hidden}
+.dark{color:var(--light);background:var(--night);--pad:clamp(16px,2.1vw,28px);padding:var(--pad);font-size:15px}
+.dark p{color:var(--dim)}
+.dark strong,.dark b{color:var(--light)}
+.dark code{color:var(--mint);background:transparent}
+.dark .tag,.dark .tiny{color:var(--dim)}
+.dark .mint,.mint{color:var(--mint)}
+.dark .gold,.gold{color:var(--gold)}
+.dark .blue,.blue{color:var(--blue)}
+.dark .faint,.faint{color:var(--dim);font-size:13px}
+.flex1{flex:1}
+.stack{display:grid;gap:16px}
+.stack.sm{gap:9px}
+.grid2,.grid3,.grid4{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.center{text-align:center}
+.plate{border-radius:11px;border:1px solid var(--edge);background:#152e35;padding:17px;min-width:0}
+.plate.active{border-color:var(--mint);background:#143f3c}
+.segments{display:inline-flex;flex-wrap:wrap;background:#07191f;border-radius:9px;padding:4px;border:1px solid #335057;gap:2px;max-width:100%}
+.segments button,.btn-sm,.reset,.icon,.secondary{padding:9px 14px;border-radius:6px;color:var(--dim);font-weight:550;font-size:14px}
+.segments button[aria-pressed=true]{background:#285048;color:#a6f5d4;box-shadow:inset 0 0 0 1px #46786a}
+.segments button:not(:disabled):hover,.btn-sm:not(:disabled):hover,.dark .secondary:not(:disabled):hover,.dark .icon:not(:disabled):hover,.dark .reset:hover{background:#325259;color:#fff}
+.btn-sm,.dark .icon,.dark .secondary,.dark .reset{border:1px solid #486369;background:#183239;color:var(--light);min-height:38px}
+.primary,.secondary,.icon,.forward,.back,.action,.reset{border-radius:9px;min-height:42px;font-size:14px;font-weight:600}
+.primary,.forward,.action{background:var(--teal);color:#fff;padding:10px 17px}
+.primary:hover:not(:disabled),.forward:hover,.action:hover{background:#034d40}
+.dark .action{background:var(--mint);color:#0a312a}
+.dark .action:hover:not(:disabled){background:#a3f6d5}
+.secondary,.icon,.reset{border:1px solid #ccd7d3;background:#fff;color:var(--ink)}
+.secondary:hover:not(:disabled),.icon:hover:not(:disabled),.reset:hover{background:#f0f5f2}
+.icon,.reset{width:42px;padding:0;flex-shrink:0}
+.unit{font-size:12px;color:var(--dim)}
+.status{font-size:12px;letter-spacing:.3px;font-family:var(--mono);color:var(--mint)}
+.status:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 9px #73e5b866}
+.readout{font-size:clamp(21px,2.32vw,32px);font-weight:600;letter-spacing:-.7px;line-height:1.25;color:var(--mint)}
+.stats{display:flex;gap:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:94px}
+.stat span{font-size:13px;color:var(--dim);display:block;line-height:1.4;margin-bottom:3px}
+.stat b{font-size:clamp(19px,2.02vw,29px);line-height:1.2;font-weight:500;letter-spacing:-.6px}
+.stat+.stat{padding-left:17px;border-left:1px solid var(--edge)}
+.hair{height:1px;background:var(--edge)}
+.slider{display:grid;gap:5px;line-height:1.3;min-width:0}
+.slider span{font-size:14px;display:flex;align-items:baseline;gap:5px;justify-content:space-between;flex-wrap:wrap;color:var(--dim)}
+.slider output{color:var(--mint);font-size:15px;font-family:var(--mono);font-weight:600}
+input[type=range]{accent-color:var(--mint);width:100%;min-width:0;height:25px;margin:0;cursor:pointer}
+.explain{padding:20px clamp(16px,2.2vw,28px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.explain .msg{flex:1 1 335px;min-width:0}
+.msg h3{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.025em}
+.msg p{margin-top:6px;font-size:15px}
+.playback{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.playback .primary{min-width:104px}
+.stepstrip{display:flex;gap:5px;flex-wrap:nowrap}
+.stepstrip button{display:flex;align-items:center;justify-content:center;min-height:28px;background:#203d43;border-radius:5px;font:13px var(--mono);color:var(--dim);flex:1;min-width:0;position:relative}
+.stepstrip button.past{background:#25554f;color:#b8e4d7}
+.stepstrip button.now,.stepstrip button:hover{background:var(--mint);color:#12382d}
+.stepstrip button.miss{box-shadow:inset 0 -3px var(--gold)}
+.stepstrip button.hit{box-shadow:inset 0 -3px var(--mint)}
+.learn{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.learn h2,.check h2,.review h2{font-size:21px;letter-spacing:-.035em;margin-bottom:9px}
+.learn p,.more p{font-size:15.5px}
+.learn p+p,.more p+p,.guide-body p+p{margin-top:10px}
+.learn strong,.more strong,.msg strong{color:var(--ink)}
+.try{border-left:3px solid #169476;padding:2px 0 2px 17px;align-self:start}
+.try .tag{color:var(--teal);display:flex;align-items:center;gap:7px;letter-spacing:1.1px;margin-bottom:6px}
+.more{margin:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;list-style:none;padding:15px 0;font-weight:600;gap:9px;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary .chev{margin-left:auto}
+details[open] .chev{transform:rotate(180deg)}
+.more .body{padding:0 0 19px}
+pre{background:#e8eeea;color:#214a41;padding:14px 17px;font-size:14px;line-height:1.6;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.check{padding:23px;background:#fff;border:1px solid var(--line);border-radius:15px;margin-top:22px}
+.check .tag,.review .tag{color:var(--teal);margin-bottom:10px}
+.question{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.options{margin-top:15px;display:grid;gap:9px}
+.choice{gap:12px;border-radius:9px;background:#fafbf9;padding:12px 14px;border:1px solid #dce5df;font-size:15px;text-align:left}
+.choice:hover{background:#f0f6f2}
+.letter{font:13px var(--mono);color:var(--soft);min-width:23px;height:23px;border:1px solid #d7e0dc;border-radius:6px;display:grid;place-items:center}
+.choice.correct{background:#e1f6eb;border-color:#76c0a3;color:#075b45}
+.choice.wrong{background:#fff3e5;border-color:#e8b17a;color:#824111}
+.choice.correct .letter,.choice.wrong .letter{background:currentColor;border-color:transparent}
+.choice.correct .letter svg,.choice.wrong .letter svg{color:white}
+.feedback{color:var(--teal);padding-top:13px;font-size:15px}
+.feedback.again{color:var(--error)}
+.text-btn{color:var(--teal);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 0}
+.bottom .forward{margin-left:auto}
+#mobile,#mask{display:none}
+dialog{padding:0;width:min(670px,94vw);max-height:88dvh;border:1px solid #b9cac3;border-radius:18px;color:var(--ink);box-shadow:0 24px 100px #001c2444}
+dialog::backdrop{background:#061a21a3;backdrop-filter:blur(3px)}
+.dialog-top{position:sticky;top:0;padding:18px 24px;background:white;border-bottom:1px solid var(--line);z-index:2}
+.dialog-top h2{font-size:22px;letter-spacing:-.04em}
+.guide-body{padding:20px 25px 28px}
+.guide-body details{border-bottom:1px solid var(--line);padding-bottom:3px}
+.guide-body details[open]{padding-bottom:14px}
+.guide-body p,.guide-body dd,.guide-body li{font-size:15px}
+.guide-body dt{font-weight:650;margin-top:9px}
+.guide-body ul{padding-left:20px}
+.guide-body li{margin-bottom:6px}
+.guide-body .text-btn{margin-top:16px}
+.review{margin-top:24px;background:white;border-radius:16px;border:1px solid var(--line);padding:24px}
+.review h2{font-size:28px}
+.review .nav-btn{min-height:45px}
+.review p{margin-bottom:15px}
+@media(min-width:1600px){#shell{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-height:810px) and (min-width:901px){
+ aside{padding-top:19px}.group{margin-top:15px}.nav-btn{min-height:34px;padding-top:6px;padding-bottom:6px}.brand{margin-bottom:19px}
+}
+@media(max-width:1100px){
+ #shell{grid-template-columns:223px minmax(0,1fr)}aside{padding-left:12px;padding-right:12px}main{padding-left:28px;padding-right:28px}
+ .nav-btn{font-size:13.5px;gap:8px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ #shell{display:block}main{padding:20px clamp(16px,4vw,36px) 45px}
+ aside{display:none;width:min(310px,88vw);position:fixed;left:0;top:0;bottom:0;padding:24px 17px}
+ #mobile{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:12px clamp(16px,4vw,36px)}
+ #mobile .brand{margin:0;font-size:18px}.logo{width:33px;height:33px}#mobile .utility{font-size:13px}
+ .menu-open aside{display:flex}.menu-open #mask{display:block;position:fixed;inset:0;background:#0a202689;z-index:4}
+ .menu-open{overflow:hidden}.nav-btn{font-size:15px}
+ .topline{margin-bottom:13px}#lab{margin-top:18px}
+}
+@media(max-width:660px){
+ .grid3,.grid2,.learn{grid-template-columns:minmax(0,1fr);gap:17px}.stats{gap:11px}
+ .stat+.stat{padding-left:11px}.stat{min-width:0}.stat span{font-size:12px}
+ .stat b{font-size:clamp(16px,4.2vw,20px);overflow-wrap:anywhere}
+ .msg h3{font-size:18px}.check{padding:18px 16px}.check .choice{padding:12px;font-size:14px}
+ .explain{gap:15px;padding:16px}.playback{width:100%}.playback .primary{flex:1}
+ .lead{font-size:16px}.eyebrow{font-size:11px;gap:8px;letter-spacing:1.1px}.eyebrow .line{width:17px}
+ .utility{padding:7px 10px;font-size:13px}
+ .plate{padding:13px}.dark .tiny{font-size:11px}
+ .segments button,.btn-sm{font-size:13px;padding:10px 11px}
+ .stepstrip{gap:3px}.stepstrip button{font-size:12px;min-height:34px}
+ .learn{margin-top:20px}.bottom .back,.bottom .forward{font-size:13px;padding:9px 12px}
+ h1{font-size:34px}.tag{letter-spacing:1px}.labbox{border-radius:14px}
+}
+@media(max-width:425px){.dark{--pad:13px}.eyebrow .topic,.eyebrow .line{display:none}.stat b{letter-spacing:-.5px}.grid4{gap:11px}.stepstrip.long{display:grid;grid-template-columns:repeat(8,1fr)}.playback{gap:6px}.reset,.icon{width:38px}.playback .primary{min-width:88px;padding:10px 11px}.segments button{padding:10px 9px}.dark .unit{font-size:11px}h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<style>.map{padding-bottom:15px}
+.board{margin:8px 0 9px}
+.pulse{animation:move 1.15s linear infinite}
+@keyframes move{to{stroke-dashoffset:-64}}
+.route{display:flex;gap:6px}
+.routebtn{flex-direction:column;flex:1;min-width:0;color:var(--dim);gap:8px;padding:4px 0;font:13px var(--mono)}
+.routebtn span{background:var(--edge);height:4px;width:100%;border-radius:8px}
+.routebtn.past span{background:#408776}
+.routebtn[aria-current],.routebtn:hover{color:var(--mint)}
+.routebtn[aria-current] span,.routebtn:hover span{background:var(--mint)}
+@media(max-width:620px){.board{max-height:390px}.routebtn{font-size:clamp(10px,2.74vw,13px)}.route{gap:4px}.map .segments button{font-size:12px;padding:8px}.map .status{font-size:11px}}
+@media(max-width:370px){.map .status{display:none}.routebtn{font-size:10px;overflow-wrap:anywhere}}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,1vw,12px)}
+.bits button,.toggle{color:var(--dim);font:15px var(--mono);display:grid;gap:7px}
+.bits button b{display:grid;place-items:center;background:var(--panel);border:1px solid #45656b;border-radius:10px;padding:13px 0;font-size:clamp(22px,3vw,36px);color:var(--dim);font-weight:500}
+.bits button:hover b,.bits button:focus-visible b{border-color:var(--mint)}
+.bits button[aria-pressed=true] b{background:var(--mint);color:#0a372f;border-color:var(--mint);box-shadow:0 0 18px #65ffc015}
+.bits button[aria-pressed=true] span{color:var(--mint)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .plate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pair .readout{font-size:20px;letter-spacing:0}.swatch{width:34px;height:26px;display:inline-block;border:1px solid #759597;border-radius:5px}
+.sum{font-size:17px}
+.gates{max-height:280px}.toggle{background:#1b363d;border:1px solid #456369;border-radius:9px;display:flex;align-items:center;gap:10px;padding:12px 17px;color:#e3efec}
+.toggle i{width:12px;height:12px;background:#627b80;border-radius:50%}
+.toggle[aria-pressed=true]{color:var(--mint);border-color:#65bd9e;background:#17413b}.toggle[aria-pressed=true] i{background:var(--mint);box-shadow:0 0 11px #74edbc66}
+.gate-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(194px,1fr);align-items:center;gap:30px}
+.truth{display:grid;grid-template-columns:1fr 1fr 1.5fr 1.3fr;font:15px var(--mono);text-align:center;padding:9px 0;width:100%;border-radius:5px}
+.truth.heading{color:var(--dim);font-size:13px}
+button.truth:hover{background:#26464d}
+.truth[aria-pressed=true]{background:#244f48;color:var(--mint)}
+@media(max-width:680px){.gate-grid{grid-template-columns:1fr;gap:12px}.bits button b{padding:10px 0;border-radius:7px}.bits button{font-size:12px}.pair .plate{flex-direction:column;justify-content:center}.pair .readout{font-size:16px;text-align:center}.sum{font-size:14px}.pair .mono{font-size:14px}}
+.cpugrid{display:grid;grid-template-columns:1fr 1.32fr;gap:18px}
+.listing,.reglist{font:15px var(--mono);display:grid;gap:4px}
+.listing div,.reglist>div{border-radius:7px;display:flex;align-items:center;padding:11px 13px;background:#10262d;gap:12px}
+.listing div{font-size:clamp(14px,1.3vw,18px)}
+.listing span,.reglist span{color:var(--dim)}
+.reglist>div{padding:7px 10px;justify-content:space-between}
+.reglist b{font-weight:500}
+.listing .lit,.reglist .lit{background:#245249;color:var(--mint)}.reglist .lit b{color:var(--mint)}
+.stages{display:flex;gap:3px}
+.stages div{flex:1;background:#233e44;color:var(--dim);padding:6px 4px;font-size:13px;border-radius:4px;text-align:center}
+.stages div.on{background:var(--mint);color:#082e24}
+.band{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#0a1f26}
+.band i{transition:width .14s ease;display:block}
+.green{background:var(--mint)}.amber{background:var(--gold)}.ocean{background:var(--blue)}.steel{background:#527580}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:13px var(--mono);color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+@media(max-width:640px){.cpugrid{grid-template-columns:1fr;gap:12px}.listing div{padding:8px 12px}.listing{gap:2px}.cpugrid .plate{padding:12px}.cpugrid .stack{gap:8px}.cpugrid .readout{font-size:20px}}
+.matrixpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(20px,5vw,70px)}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cells div,.pagecell{background:#152e36;border:1px solid #33515b;border-radius:7px;min-height:41px;display:grid;place-items:center;font:15px var(--mono);position:relative}
+.cells .resident{background:#1d4745;border-color:#427f73}
+.cells .seen:after{content:'';position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#76dcbc}
+.cells .picked{background:var(--mint);border-color:var(--mint);color:#082e24;font-weight:700}
+.cells .picked:after{background:#0d654d}
+.pagecell{display:flex;padding:13px 15px;justify-content:space-between;gap:7px;font-size:14px}
+.pagecell span:last-child{text-align:right;min-width:66px}
+.focuscell{border-color:var(--mint);background:#20473f}
+@media(max-width:640px){.matrixpair{grid-template-columns:1fr;gap:15px}.cells{gap:5px}.cells div{min-height:33px}.pagecell{padding:9px 14px;min-height:37px}.matrixpair .stack.sm{gap:5px}}
+.lanes{display:grid;gap:4px}.lanes .band{height:16px}
+.pair.workers .plate{display:grid;align-items:stretch;justify-content:stretch;gap:10px}
+.workers .row{gap:4px}.workers .mono{font-size:14px}.workers .btn-sm{color:var(--mint)}
+.race-log{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.race-log div{display:grid;gap:4px;padding:8px 0;background:#163038;border-radius:6px;font:14px var(--mono);text-align:center;color:var(--dim)}
+.race-log .used{background:#215247}.race-log .used b{color:var(--mint)}
+.race-log div span{font-size:13px}
+@media(max-width:500px){.race-log{gap:4px}.race-log div span{font-size:11px}.workers .btn-sm{padding:9px 5px;font-size:12px}.pair.workers .plate{padding:11px}.workers .mono{font-size:13px}}
+.framegrid{display:grid;grid-template-columns:1.04fr 1fr;gap:25px;align-items:center}
+.scenery{border-radius:9px}
+.timeplot{position:relative;margin:7px 0 3px}
+.marker{position:absolute;height:calc(100% + 8px);width:2px;top:-4px;background:#fff}
+.target-line{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.target-line:before{content:'';height:14px;width:2px;background:#fff}
+.actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.actions3 .btn-sm{min-height:54px}
+.actions3 .btn-sm[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#1b4841}
+@media(max-width:680px){.framegrid,.actions3{grid-template-columns:1fr;gap:14px}.framegrid .scenery{max-height:200px}.actions3 .btn-sm{min-height:40px}.actions3{gap:7px}}
+
+.map-picture{position:relative;margin:8px auto 9px}
+.map-picture .board{max-height:none;margin:0}
+.hotspot{position:absolute;border-radius:9px}
+.hotspot:hover{background:#75f4ba0e;box-shadow:0 0 0 1.5px #96e5c4aa}
+@media(max-width:620px){.map-picture{width:min(100%,350px)}.map>.row{gap:7px}.map .segments button{padding:9px 8px}.map .status{font-size:10px}}
+@media(max-width:381px){.map .status{display:none}}
+@media(max-width:360px){.playback{gap:5px}.playback .icon{width:35px}.playback .primary{padding:10px 8px}.routebtn{font-size:10px;letter-spacing:-.3px}.map .segments button{font-size:12px;padding:8px}}
+@media(min-width:901px) and (max-height:960px){.group{margin-top:16px}.nav-btn{min-height:37px}.aside-foot{margin-top:18px}}
+
+
+.topic-wrap{margin:0 10px 24px;padding-top:18px;border-top:1px solid var(--line)}
+.topic-wrap .group{margin:0 0 7px;color:var(--teal)}
+.topic-wrap h2{font-size:38px;letter-spacing:-.05em;line-height:1.04}
+.topic-wrap p{margin-top:7px;line-height:1.4;font-size:14px}
+.nav-btn{gap:9px;min-height:44px;font-size:14px}.nav-num{font-size:12px}
+#nav .nav-btn:last-child{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+#nav .nav-btn{overflow-wrap:anywhere}
+h1{font-size:clamp(31px,3.2vw,47px);letter-spacing:-.04em}
+.lead{max-width:86ch}
+.dark .tag,.dark .tiny,.tag,.tiny,.group,.eyebrow{letter-spacing:1.05px}
+.dark .readout{font-weight:550}
+.dark .stat b{font-size:clamp(18px,1.8vw,26px)}
+.dark .stat{min-width:0}
+.dark .stepstrip{gap:6px}
+.dark .stepstrip button{min-height:37px;font-size:14px}
+.dark .stepstrip .now.miss{background:var(--gold)}
+.diagram{max-height:300px;display:block;margin:auto}
+.cur{color:var(--mint)}.alert{color:var(--gold)}
+.dial{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.cue{font-size:13px;color:var(--dim);line-height:1.5}
+.numbers{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:7px}
+.numbers>*{min-width:0}
+.dark .stat b,.dark .tiny,.mono{overflow-wrap:anywhere}
+.dark .dim{color:var(--dim)}
+.bars{display:grid;gap:14px}
+.track{display:flex;gap:6px;flex-direction:column}
+.muted{color:var(--soft)}
+.hlist{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
+.node{font:15px var(--mono);display:grid;place-items:center;gap:6px;padding:13px 4px;color:#d9e8e7;background:#1a353d;border-radius:8px;min-width:0;border:1px solid #335259}
+.node span{font-size:12px;line-height:1.4}
+.node b{font-size:17px}
+.node.live,.node.live b{background:#214c44;color:var(--mint);border-color:#57b399}
+.node.stale,.node.stale b{background:#423c2c;color:var(--gold);border-color:#b19156}
+.node.dead,.node.dead b{color:#92a7a9;background:#10292e}
+.node.hot,.node.hot b{background:var(--mint);color:#082e24;border-color:var(--mint)}
+.node.sky,.node.sky b{background:#1d4058;color:#b1dbff;border-color:#6298bf}
+button.node:hover{border-color:var(--mint)}
+.figure-row{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
+.figure-row.equal{grid-template-columns:1fr 1fr}
+.grid2,.grid3,.grid4,.stack,.figure-row,.stack>*,.figure-row>*{min-width:0}
+.dark .segments button{font-size:14px;min-height:36px}
+.dark .segments{align-items:center}
+.dark .segments button[aria-pressed=true]{background:#29574e;color:#b5ffe4}
+.dark .segments button:hover{color:white}
+.scene-label{display:flex;align-items:center;justify-content:space-between;font:13px var(--mono);gap:10px;flex-wrap:wrap;color:var(--dim)}
+.scene-label b{color:var(--mint);font-size:16px}
+.route .routebtn{font-family:inherit;font-size:14px;overflow-wrap:anywhere;font-weight:500;justify-content:flex-start}
+.learn p,.more p{font-size:16px}
+.msg h3{line-height:1.28}
+.dark .unit,.dark .legend,.dark .cue,.dark .node span,.dark .tag,.dark .tiny{font-family:inherit}
+.dark .unit,.dark .legend,.dark .cue{font-size:14px}
+.dark .legend{line-height:1.35}
+.dark .legend i{flex-shrink:0}
+.dark .band{min-height:18px}
+.dark .range-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px}
+.steprow{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.steprow .status{font:13px var(--mono)}
+.dark .stat span{font-size:14px}
+.dark .state{font:16px var(--mono);line-height:1.55;border-radius:8px;background:#0a1a1f;color:var(--mint);padding:13px;overflow-wrap:anywhere}
+.dark .hlist .node{text-align:center}
+.dark .tablegrid{display:grid;gap:5px;font:14px var(--mono)}
+.trow{display:grid;gap:6px;align-items:center;text-align:center;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.trow>div{background:#193840;border-radius:5px;padding:10px 4px;overflow-wrap:anywhere}
+.trow.head>div{background:none;color:var(--dim);font-size:13px}
+.trow>.selected{background:#275349;color:var(--mint)}
+.trow>.warn{background:#493f30;color:var(--gold)}
+.dark .hero-frame{display:flex;align-items:center;justify-content:center;min-height:185px;position:relative}
+.dark .hero-frame::before{content:'';position:absolute;inset:0;background:radial-gradient(#395862 1px,transparent 1px);background-size:16px 16px;opacity:.5}
+.dark .hero-frame svg{position:relative}
+.chip-caption{fill:#e2eeed;font-family:var(--mono);font-size:15px;letter-spacing:1px;font-weight:600}
+.night{fill:#10252c}
+aside .aside-foot{line-height:1.45}
+@media(min-width:901px) and (max-width:1130px){.dark .stat b{font-size:19px}.nav-btn{font-size:13px}#shell{grid-template-columns:230px minmax(0,1fr)}}
+@media(max-width:700px){
+ .figure-row,.figure-row.equal{grid-template-columns:1fr;gap:14px}
+ .dark .hero-frame{min-height:0}
+ .dark .stat b{font-size:clamp(15px,3.85vw,21px)}
+ .dark .stat span,.dark .unit,.dark .legend,.dark .cue{font-size:13px}
+ .dark .stat+.stat{padding-left:8px}.dark .stats{gap:8px}
+ .node{padding:10px 3px;font-size:14px}.node b{font-size:14px}.node span{font-size:11px}
+ .hlist,.numbers{gap:5px}.dark .segments button{font-size:13px;padding:8px 10px}
+ .dark .stepstrip{gap:4px}.dark .stepstrip button{font-size:13px}
+ .dark .state{font-size:14px}.dark .tablegrid{font-size:13px}.trow.head>div{font-size:12px}
+ .dark .segments{max-width:100%}.route .routebtn{font-size:12px}
+ .playback .primary{min-width:80px}.dark .tiny{overflow-wrap:normal}
+ .more summary{font-size:15px}.lead{font-size:16px}.learn p,.more p{font-size:15.5px}
+ .bottom .forward{max-width:100%}
+}
+@media(max-width:425px){.dark .segments button{font-size:12px;padding:8px}.dark .routebtn{font-size:11px}.route{gap:4px}.dark .stat b{font-size:15px}.steprow .status{font-size:12px}.trow{gap:3px}.dark .stat span{font-size:12px}#mobile .utility{padding:7px 8px}#mobile .brand{gap:7px}.topic-wrap{margin-bottom:20px}.dark .state{font-size:13px}}
+@media(max-width:360px){.dark .stats{gap:6px}.dark .stat+.stat{padding-left:6px}.route .routebtn{font-size:10px}.dark .segments button{padding:8px 7px}.dark .unit{font-size:12px}.dark .tablegrid{font-size:12px}.trow.head>div{font-size:11px}.dark .stepstrip button{font-size:12px}.dark .node{font-size:12px}.dark .node b{font-size:13px}#mobile .brand{font-size:16px}}
+
+.response{background:#d2a4f7}
+.dark .route:has(button:nth-child(10)) .routebtn{min-height:44px;font:14px var(--mono)}
+.dark .route:has(button:nth-child(10)) .routebtn span{height:6px}
+@media(max-width:540px){.dark .route:has(button:nth-child(10)){display:grid;grid-template-columns:repeat(6,1fr);gap:4px 8px}}
+
+.dark.map .steprow .status,.dark.map>.stack>.row .status{display:flex;font-size:12px}
+@media(max-width:390px){.dark.map>.stack>.row .status{font-size:11px}.dark.map>.stack>.row .tag{font-size:11px;letter-spacing:.5px}}
+</style>
+</head>
+<body>
+<div id="shell">
+<div id="mobile"></div><div id="mask"></div>
+<aside aria-label="Съдържание">
+ <div class="brand" id="brand"></div>
+ <div class="topic-wrap"><div class="group">Серия · 04 / 05</div><h2>GPU</h2><p id="topic"></p></div><div class="progress-wrap"><div class="progress-label"><span>Решени въпроси</span><span id="score"></span></div><div class="progress" role="progressbar" aria-label="Решени въпроси" aria-valuemin="0" aria-valuemax="5"><div id="bar"></div></div></div>
+ <nav id="nav" aria-label="Теми"></nav>
+ <div class="aside-foot" id="saveNote"></div>
+</aside>
+<main><div class="page">
+ <div class="topline"><div id="trail" class="eyebrow"></div><button class="utility" data-act="guide" id="guideBtn"></button></div>
+ <div id="intro"></div>
+ <div id="lab"></div>
+ <div id="notes"></div>
+ <div id="check"></div>
+ <div id="bottom" class="bottom"></div>
+</div></main>
+</div>
+<dialog id="guide" aria-labelledby="guidetitle">
+ <div class="dialog-top row spread"><h2 id="guidetitle">Справочник</h2><button class="icon" data-act="close" id="close" aria-label="Затвори справочника"></button></div>
+ <div class="guide-body" id="guideBody"></div>
+</dialog>
+<noscript>Отвори файла в браузър с включен JavaScript.</noscript>
+<script>
+'use strict';
+(()=>{
+const $=q=>document.querySelector(q);
+const icons={
+ chip:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx=".8"/>',
+ arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ book:'<path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>',
+ tick:'<path d="m5 12 4 4L19 6"/>',cross:'<path d="m6 6 12 12M6 18 18 6"/>',menu:'<path d="M3 6h18M3 12h13M3 18h18"/>',
+ reset:'<path d="M3 10a9 9 0 1 1 2.4 8.6M3 4v6h6"/>',
+ play:'<path d="m7 4 12 8-12 8Z" fill="currentColor"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+ end:'<path d="m5 5 10 7-10 7Z" fill="currentColor"/><path d="M19 5v14"/>',
+ code:'<path d="m7 7-5 5 5 5M17 7l5 5-5 5m-4-13-3 16"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.1"/>',
+ bolt:'<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+};
+const ico=(k,n=18)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
+const num=n=>String(n).padStart(2,'0'),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),hex=(n,len=2)=>'0x'+n.toString(16).toUpperCase().padStart(len,'0'),fmt=(n,d=2)=>Number(n.toFixed(d)).toString().replace('.',',');
+const brand=`<span class="logo">${ico('chip',25)}</span>Hardware Lab`;
+const lessons=[];
+let id=0,s,states=[],timer=0,answers={},done=[],storageOK=false;
+const key='hardware-lab.bg.GPU.v1';
+const narrow=matchMedia('(max-width:620px)');
+const segment=(key,values,label)=>`<div class="segments" role="group" aria-label="${label}">${values.map(([v,t])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${s[key]===v}">${t}</button>`).join('')}</div>`;
+const range=(key,title,min,max,step=1,unit='',fmtFn=x=>fmt(x,3))=>`<label class="slider"><span>${title}<output>${fmtFn(s[key])}${unit}</output></span><input aria-label="${title}" data-range="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}" aria-valuetext="${fmtFn(s[key])}${unit}"></label>`;
+const stats=(...data)=>`<div class="stats">${data.map(([label,value,cls=''])=>`<div class="stat"><span>${label}</span><b class="${cls}">${value}</b></div>`).join('')}</div>`;
+const ib=(a,i,label,off=false)=>`<button class="icon" data-act="${a}" title="${label}" aria-label="${label}" ${off?'disabled':''}>${ico(i,17)}</button>`;
+const reset=()=>ib('reset','reset','Начални настройки');
+const tools=(max,options={})=>`<div class="playback">${ib('rewind','reset','Върни в началото',!s.step&&!timer)}${ib('prev','back','Предишна стъпка',!s.step)}${ib('play',timer?'pause':'play',timer?'Пауза':s.step>=max?'Пусни отначало':'Автоматично изпълнение')}${options.fast?ib('end','end','Към резултата',s.step>=max):''}<button class="primary" data-act="${s.step>=max?'rewind':'next'}">${s.step>=max?'Отначало':options.label||'Напред'} ${ico(s.step>=max?'reset':'arrow',16)}</button></div>`;
+const strip=(seq,kinds=[])=>`<div class="stepstrip ${seq.length>=15?'long':''}" role="group" aria-label="Избери стъпка">${seq.map((l,i)=>`<button data-step="${i+1}" class="${i+1===s.step?'now':i<s.step?'past':''} ${kinds[i]||''}" aria-label="Стъпка ${i+1}, ${l} ${kinds[i]||''}" ${s.step===i+1?'aria-current="step"':''}>${l}</button>`).join('')}</div>`;
+const box=(inner,title,desc,buttons='',cls='')=>`<section class="labbox" aria-label="Интерактивен модел"><div class="dark ${cls}">${inner}</div><div class="explain"><div class="msg" aria-live="${timer?'off':'polite'}" aria-atomic="true"><h3>${title}</h3><p>${desc}</p></div>${buttons}</div></section>`;
+function panel(title,content){return `<div class="plate stack sm"><div class="tiny">${title}</div>${content}</div>`}
+const more=(title,body)=>`<details class="more"><summary>${ico('code',19)}${title}<span class="chev">${ico('down')}</span></summary><div class="body">${body}</div></details>`;
+const svg=(w,h,desc,body,cls='')=>`<svg class="${cls}" role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const band=(parts,total,desc)=>`<div class="band" role="img" aria-label="${desc}">${parts.map(([v,cls])=>`<i class="${cls}" style="width:${100*v/Math.max(.00001,total)}%"></i>`).join('')}</div>`;
+const legend=(...items)=>`<div class="legend">${items.map(([t,c])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`;
+function landscape(w,h,draw=true){
+ return `<svg x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" viewBox="0 0 120 68" preserveAspectRatio="none" shape-rendering="crispEdges">
+ <rect width="120" height="68" fill="${draw?'url(#sky)':'#122e38'}"/>
+ ${draw?`<circle cx="85" cy="24" r="11" fill="#ffe59e"/><path d="M0 41 25 19 51 41 66 27 89 47 108 33 120 39V68H0" fill="#567f95"/>
+ <path d="M13 30 25 19 36 29 28 26 23 29 21 26Z" fill="#d2e7dd"/><path d="M0 49 25 39 36 45 67 22 101 49 120 41V68H0" fill="#295368"/>
+ <path d="M53 33 67 22 83 34 71 30 65 34 62 30Z" fill="#d3eddf"/>
+ <path d="M0 46 36 51 57 45 78 51 120 43V68H0" fill="#1e736b"/>
+ <path d="M0 53H120V68H0Z" fill="#64c8b3"/><path d="M0 51 43 57 28 60 15 62 38 68H0M120 45 77 57 96 62 84 68H120" fill="#0c4247"/>
+ ${[3,12,17,28,95,101,110,117].map((x,i)=>`<path d="M${x} ${i%2?34:44}l-5 14h2l-5 8h16l-5-8h2Z" fill="#103740"/>`).join('')}<path d="M49 57h22m-10 4h16m-35 3h13" stroke="#d7f0cc" stroke-width="1.5"/>`:`<path stroke="#406171" d="M8 58h104M8 10h104M8 34h104M60 10v48M34 10v48M86 10v48"/><path d="M34 44 55 23 69 37 78 28 89 40" fill="none" stroke="#60828c" stroke-width="2"/>`}</svg>`;
+}
+const M='#71edbc',G='#ffcb78',B='#8bc8fc',W='#edf7f6',D='#adc5c7',F='#24424b',N='#0b1c22';
+const rect=(x,y,w,h,fill=F,stroke='none',r=6,sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const dot=(x,y,r=3,fill=M)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+const line=(path,c='#557982',sw=2,pulse=false)=>`<path d="${path}" stroke="${c}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${pulse?`<path class="pulse" d="${path}" stroke="#fff9cd" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 29" fill="none"/>`:''}`;
+const txt=(x,y,t,c=W,f=17,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-family="ui-monospace,Consolas,monospace" font-size="${f}" font-weight="550">${t}</text>`;
+const defs=`<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#f6f7e9"/><stop offset=".46" stop-color="#97b1b8"/><stop offset=".56" stop-color="#d2dfd7"/><stop offset="1" stop-color="#70868f"/></linearGradient><linearGradient id="pcb" x2="0.8" y2="1"><stop stop-color="#287061"/><stop offset="1" stop-color="#133936"/></linearGradient><linearGradient id="chip" x2=".6" y2="1"><stop stop-color="#324b58"/><stop offset="1" stop-color="#0b151d"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5086ba"/><stop offset=".64" stop-color="#f8c892"/></linearGradient><linearGradient id="gold" x2="0.7" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#b68b49"/></linearGradient></defs>`;
+const pins=(x,y,n,pitch,width,h,fill='url(#gold)')=>arr(n,k=>rect(x+k*pitch,y,width,h,fill,'none',1));
+const screw=(x,y)=>dot(x,y,7,'#8eacaa')+dot(x,y,5,'#132c30')+line(`M${x-3} ${y}h6M${x} ${y-3}v6`,'#9baca5',1.5);
+const pad=(on,x,y,w,h)=>on?rect(x,y,w,h,'#77f1bd13',M,8,2.6):'';
+const stack=(...rows)=>`<div class="stack">${rows.join('')}</div>`;
+const row=(...rows)=>`<div class="row spread">${rows.join('')}</div>`;
+const label=t=>`<span class="unit">${t}</span>`;
+const cue=t=>`<div class="cue">${t}</div>`;
+const status=t=>`<span class="status">${t}</span>`;
+const sbar=(left,right)=>`<div class="scene-label"><span>${left}</span><b>${right}</b></div>`;
+const controls=(...rows)=>`<div class="range-list">${rows.join('')}</div>`;
+const stage=(x,cls='')=>`<div class="plate stack sm ${cls}">${x}</div>`;
+const code=t=>`<div class="state">${t}</div>`;
+const p=(...ps)=>ps.map(v=>v.startsWith('<pre>')?v:`<p>${v}</p>`).join('');
+const sel=(k,opts,name)=>segment(k,opts.map((t,i)=>Array.isArray(t)?t:[i,t]),name);
+const nodes=(list,cols=list.length)=>`<div class="hlist" style="--n:${cols}">${list.map(([val,cls='',subtitle=''])=>`<div class="node ${cls}"><b>${val}</b>${subtitle!==''?`<span>${subtitle}</span>`:''}</div>`).join('')}</div>`;
+const duo=(a,b,equal=true)=>`<div class="figure-row ${equal?'equal':''}">${a}${b}</div>`;
+const track=(name,value,parts,max)=>`<div class="track">${sbar(name,value)}${band(parts,max,name+' '+value)}</div>`;
+const route=(labels,step)=>`<div class="route">${labels.map((n,i)=>`<button class="routebtn ${i<step?'past':''}" data-step="${i}" ${step===i?'aria-current="step"':''}><span></span>${n}</button>`).join('')}</div>`;
+function table(head,rows){
+ const r=(vals,cls='')=>`<div class="trow ${cls}" style="--n:${head.length}">${vals.map(v=>Array.isArray(v)?`<div class="${v[1]}">${v[0]}</div>`:`<div>${v}</div>`).join('')}</div>`;
+ return `<div class="tablegrid">${r(head,'head')}${rows.map(x=>r(x)).join('')}</div>`;
+}
+const stepHead=(name,n)=>row(`<div class="tag">${name}</div>`,status(`Стъпка ${s.step+1} / ${n}`));
+const ticks=n=>Array.from({length:n},(_,i)=>i+1);
+const defaultQ=(q,ch,ans,a,b,c)=>[q,ch,ans,[a,b,c]];
+function lesson(name,title,lead,init,render,why,task,extra,q,props={}){
+ const group=['Устройство','Механизми','Механизми','Приложение','Приложение'][lessons.length];
+ lessons.push({name,title,lead,init,render,why,try:task,extra,q,group,...props});
+}
+function welcome(name,title,lead,diagram,phases,why,task,extra,q,custom={}){
+ lesson(name,title,lead,{step:0,...custom.init},()=>{
+ const step=s.step,phase=phases[step];
+ return box(stack(custom.header?custom.header():stepHead('GPU · устройство',phases.length),`<div class="hero-frame">${diagram(step)}</div>`,route(phases.map(x=>x[0]),step)),
+ phase[1],typeof phase[2]==='function'?phase[2]():phase[2],tools(phases.length-1),'map');
+ },why,task,extra,q,{max:()=>phases.length-1,delay:5100,...(custom.opts||{})});
+}
+
+const course={
+ topic:'Графичен конвейер и шейдъри',
+ terms:[['GPU · VRAM','Графичният процесор изпълнява много операции паралелно. Видеопаметта съхранява текстури, буфери с върхове и цели за рисуване. Вградената графика често използва системна RAM.'],['Draw call','Команда за рисуване на геометрия с определени настройки. Една команда може да съдържа много спрайтове.'],['Vertex · fragment','Връх с атрибути и кандидат за запис в буфер, породен при растеризацията. Няколко фрагмента могат да се паднат на един пиксел.'],['Texel · UV','Текселът е елемент от текстурата. U и V са координатите, по които вземаме проба от нея.'],['Shader · SIMT','Шейдърът е програма за етап от рисуването. При SIMT група нишки изпълнява общ поток от инструкции с различни данни.']],
+ refs:[['MDN · WebGL tutorial','https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial'],['WebGL2 Fundamentals · Шейдъри','https://webgl2fundamentals.org/webgl/lessons/webgl-shaders-and-glsl.html'],['WebGL2 Fundamentals · Текстури','https://webgl2fundamentals.org/webgl/lessons/webgl-3d-textures.html'],['NVIDIA · SIMT и разклонения','https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html'],['MDN · WebGL и групиране','https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices']],
+ final:['Оптимизация без видим ефект','Намаляваш заявките за рисуване от 300 на 12. Времето за кадър почти не се променя. След намаляване на ширината и височината на буфера наполовина обаче сцената става плавна. Какво би проверил?','Събирането на заявки е намалило работата по подаването, но резултатът насочва към разход, зависещ от броя пиксели. Провери GPU времето, сложността на фрагментния шейдър, прозрачните слоеве и трафика към паметта. Тествай по една промяна при постоянна сцена.']
+};
+function card(t){
+ const sm=narrow.matches;
+ const vertices=[[407,171],[492,59],[567,171]];
+ const pic=t===4?`<g transform="translate(487 116)">${landscape(179,108)}</g>`:
+ (t===0?txt(485,123,'DRAW',M,sm?24:20):arr(10,x=>arr(7,y=>{
+ const ok=y>=Math.abs(4.5-x)*1.3;
+ return rect(401+x*17,62+y*16,15,14,t>1&&ok?(t===2?'#4c8f82':`hsl(${165+7*x} 61% ${38+3*y}%)`):'#173338','none',1);
+ }))+line('M407 171L492 59L567 171Z',G,2.4)+vertices.map(([x,y])=>dot(x,y,5,G)).join(''));
+ return svg(615,245,'Графичен процесор, памет и резултат от текущия етап',defs+
+ rect(15,31,323,168,'url(#pcb)','#54968a',9,2)+rect(8,17,11,201,'url(#steel)','none',2)+rect(25,57,20,45,'url(#steel)')+rect(25,116,20,45,'url(#steel)')+pins(64,194,10,5,4,18)+pins(131,194,31,5,4,18)+
+ arr(6,i=>line(`M${153+i*5} 195v-31L${249+i*5} 74V37`,'#62a18f',1.2))+
+ arr(2,i=>arr(3,j=>rect(58+i*212,49+j*45,46,36,'url(#chip)','#102026',3)+pins(64+i*212,57+j*45,5,6,3,4,'#586e72')))+
+ rect(124,48,127,131,'url(#steel)','#bdced1',7)+rect(135,59,105,109,'#0b1821','#39595e',4)+
+ arr(4,x=>arr(4,y=>rect(141+x*24,65+y*25,20,21,t===1?B:t===2?G:t===3?M:'#3a5f69','#2c4951',2)))+
+ pad(t===0,58,187,234,32)+pad(t>0&&t<4,116,41,143,145)+pad(t===4,263,42,60,142)+
+ txt(187,24,'GPU',W,sm?22:17)+txt(285,24,'VRAM',W,sm?20:16)+txt(172,237,'PCIe',D,sm?20:16)+
+ line('M339 116H384',M,2.5,true)+rect(387,40,204,147,N,'#526e71',10,2)+pic+txt(487,219,['COMMAND','VERTEX','RASTER','FRAGMENT','FRAME'][t],M,sm?22:18),'diagram');
+}
+welcome('От команда до кадър','Как GPU рисува спрайт?','В WebGL правоъгълният спрайт често е съставен от два триъгълника. Проследи един от тях от командата за рисуване до готовата сцена в паметта.',card,[
+ ['Команда','1 · CPU подава работа','Приложението подготвя геометрия, текстури и програма за шейдърите. Браузърът и драйверът предават командите. Вече качените текстури могат да се използват отново.'],
+ ['Върхове','2 · Vertex shader','За всеки обработен връх програмата изчислява позиция. Преобразуванията определят къде ще попадне геометрията. Върховете могат да носят цвят и текстурни координати.'],
+ ['Мрежа','3 · Растеризация','След преобразуване към екрана растеризаторът определя кои проби са покрити от триъгълника. Той интерполира атрибутите на върховете на съответните позиции.'],
+ ['Цвят','4 · Fragment shader','Много изпълнения на програмата могат паралелно да изчислят цветове на фрагменти. Програмата може например да вземе проба от текстура и да я умножи по цвят.'],
+ ['Кадър','5 · Кадрови буфер','Тестове за дълбочина и други условия определят кои резултати участват. Смесването може да комбинира нов цвят с наличния. След всички триъгълници имаме изображение, което може да се подаде за показване.']
+ ],['Защо GPU се справя добре?','Много фрагменти изпълняват една и съща програма с различни входове. Ядрото на графичния процесор съдържа множество изпълнителни блокове, а видеопаметта подава данни към тях.'],
+ 'Сравни „Върхове“ с „Мрежа“. При увеличение на спрайта кое нараства по-бързо — броят върхове или броят покрити пиксели?',
+ ['Какво подава библиотека като PixiJS?',p('Един спрайт обикновено има трансформация, текстура и UV координати. Рендерерът може да обедини съвместими спрайтове в общи буфери и да ги подаде заедно.','Схемата показва логически етапи, а цветът в чипа обозначава текущата работа. Конкретният хардуер може да застъпва етапи и да отхвърля скрити фрагменти преди изпълнение на шейдъра.')],
+ defaultQ('Удвояваш ширината и височината на спрайт, който остава изцяло в кадъра. Какво очакваш при същите два триъгълника?',['Четири пъти повече върхове','Около четири пъти повече покрити пиксели','Нов файл с текстура за всеки кадър'],1,'Броят на върховете може да остане същият.','Площта на правоъгълника нараства 2 × 2 пъти.','Една и съща текстура може да се използва при различни мащаби.'));
+function triangle(){
+ const {x,y,top,density:n}=s,ax=1.1,ay=7.8,bx=top,by=.7,cx=11.2,cy=7.8,weights=(u,v)=>{
+ const b=(ay-v)/(ay-by),c=(u-ax-(bx-ax)*b)/(cx-ax),a=1-b-c;return [a,b,c];
+ };
+ const accepted=w=>w.every(i=>i>=-1e-10);
+ const rgb=ws=>`rgb(${[0,1,2].map(j=>Math.round(ws.reduce((sum,w,k)=>sum+w*[[255,154,88],[91,231,173],[84,152,255]][k][j],0))).join(',')})`;
+ const cell=30/n;let count=0;
+ const squares=arr(12*n,i=>arr(9*n,j=>{
+ const ws=weights((i+.5)/n,(j+.5)/n),yes=accepted(ws);if(yes)count++;
+ return rect(i*cell,j*cell,cell-1,cell-1,yes?rgb(ws):'#19353c','none',1)+dot((i+.5)*cell,(j+.5)*cell,n===1?1.7:1,yes?N:'#40606a');
+ }));
+ const probe=weights((x+.5)/n,(y+.5)/n),yes=accepted(probe);
+ const fig=svg(360,270,'Триъгълник и пикселна мрежа с избрана проба',squares+line(`M${ax*30} ${ay*30}L${bx*30} ${by*30}L${cx*30} ${cy*30}Z`,W,1.5)+[[ax,ay,'A',G],[bx,by,'B',M],[cx,cy,'C',B]].map(([u,v,k,c])=>dot(u*30,v*30,10,N)+txt(u*30,v*30+5,k,c,15)).join('')+rect(x*cell+1,y*cell+1,cell-3,cell-3,'none',G,1,3),'diagram');
+ return box(stack(row(sel('density',[[1,'12 × 9'],[2,'24 × 18']],'Мрежа'),reset()),duo(fig,stack(range('top','Хоризонтална позиция на B',2,10,.5),range('x','Проба X',0,12*n-1),range('y','Проба Y',0,9*n-1),code(probe.map((w,i)=>'ABC'[i]+' = '+fmt(w,3)).join('<br>')))),stats(['Покрити',count,'mint'],['Всички',108*n*n],['Дял',fmt(100*count/(108*n*n),1)+'%'])),
+ yes?'Пробата е вътре':'Пробата е отвън',yes?'И трите тегла са неотрицателни и сборът им е 1. Цветът е смес от цветовете на A, B и C с тези тегла.':'Поне едно тегло е отрицателно. Центърът на тази клетка е извън триъгълника, дори част от пиксела да го пресича.');
+}
+lesson('Растеризация','Кой пиксел е вътре?','Премести връх B и следи очертанието на триъгълника. Жълтият квадрат е избраната проба. Малките точки са центровете на пикселите.',
+ {top:5.5,density:1,x:5,y:4},triangle,
+ ['Барицентрични координати','Трите тегла измерват приноса на върховете към позицията на пробата. В тази двумерна сцена използваме същите тегла за плавно преливане между три цвята.'],
+ 'Премести пробата извън триъгълника и провери знаците на теглата. Върни я вътре и удвои разделителната способност. Колко нови върха бяха нужни?',
+ ['Гранични случаи и изглаждане',p('В модела има една проба в центъра и включваме точките върху ръба. Истинските растеризатори имат правила за споделени ръбове, така че съседни триъгълници да не покриват една и съща проба два пъти.','MSAA използва повече проби за покритие на пиксел. При перспектива интерполацията на UV координатите обикновено отчита и дълбочината.')],
+ defaultQ('Теглата на проба са 0,7, 0,4 и −0,1. Какво следва?',['Вътре е, защото сборът е 1','Извън триъгълника е','Точно върху ръба е'],1,'Сборът 1 е необходим, но едно от теглата е отрицателно.','Отрицателното тегло означава, че сме преминали срещуположния ръб.','На ръба едно тегло би било нула, а останалите две биха били неотрицателни.'),{change(k){if(k==='density'){s.x=Math.min(12*s.density-1,Math.floor((s.x+.5)*(s.density===2?2:.5)));s.y=Math.min(9*s.density-1,Math.floor((s.y+.5)*(s.density===2?2:.5)))}}});
+
+lesson('Текстури и UV','Какво има между текселите?','Вземи проба от текстура 2 × 2. Сравни най-близкия тексел с билинейна интерполация при една и съща позиция. Координатата V в тази схема расте надолу.',
+ {u:40,v:60,filter:1},()=>{
+ const a=[[248,148,94],[97,216,169],[74,127,231],[242,217,137]],f=(x)=>Math.min(1,Math.max(0,2*x/100-.5)),u=f(s.u),v=f(s.v);
+ const weights=(x,y)=>s.filter?[(1-x)*(1-y),x*(1-y),(1-x)*y,x*y]:[0,1,2,3].map(i=>Number(i===Number(x>=.5)+2*Number(y>=.5)));
+ const mix=w=>[0,1,2].map(j=>Math.round(w.reduce((acc,k,i)=>acc+k*a[i][j],0)));
+ const w=weights(u,v),rgb=mix(w);
+ const source=svg(218,218,'Четири тексела и точка на вземане на проба',arr(4,i=>rect(9+i%2*100,9+(i>>1)*100,100,100,`rgb(${a[i]})`,'none',1)+txt(59+i%2*100,65+(i>>1)*100,fmt(w[i]*100,1)+'%',N,17))+dot(9+s.u*2,9+s.v*2,8,N)+dot(9+s.u*2,9+s.v*2,4,W),'diagram');
+ const field=svg(218,218,'Увеличена текстура след филтриране',arr(32,i=>arr(32,j=>rect(9+i*6.25,9+j*6.25,6.65,6.65,`rgb(${mix(weights(f((i+.5)*100/32),f((j+.5)*100/32)))})`,'none',0)))+dot(9+s.u*2,9+s.v*2,8,N)+dot(9+s.u*2,9+s.v*2,4,W),'diagram');
+ return box(stack(row(sel('filter',['Nearest','Linear'],'Филтър'),reset()),`<div class="pair"><div class="center">${label('Тегла')+source}</div><div class="center">${label('Резултат')+field}</div></div>`,controls(range('u','U',0,100,1,'',x=>fmt(x/100)),range('v','V',0,100,1,'',x=>fmt(x/100))),row(code(`RGB (${rgb.join(', ')})`),`<span style="display:block;width:24%;height:46px;border-radius:8px;background:rgb(${rgb})"></span>`)),
+ s.filter?'До четири съседни тексела':'Един най-близък тексел',s.filter?'Първо смесваме ляв и десен цвят във всеки ред. След това смесваме двата резултата по вертикала.':'На границата между текселите цветът се сменя рязко. При равни разстояния тук избираме десния или долния съсед.');
+ },['Текстура и екран','Текселът е записан елемент от текстурата. Пикселът е елемент от изходното изображение. При увеличение много пиксели могат да използват различни проби от малка текстура.'],
+ 'Постави U и V на 0,5 и включи Linear. Провери четирите тегла. После избери Nearest и промени U от 0,49 до 0,51.',
+ ['WebGL и mipmap нива',p('<pre>gl.texParameteri(gl.TEXTURE_2D,\n  gl.TEXTURE_MAG_FILTER, gl.LINEAR)</pre>','Моделът смесва числено RGB каналите, без корекция за sRGB, и ограничава координатите до крайните тексели. Центровете при размер 2 са на 0,25 и 0,75.','При силно намаляване един пиксел може да покрива много тексели. Mipmap нивата са предварително умалени версии, които помагат срещу трептене и нежелани шарки.')],
+ defaultQ('В центъра на тази текстура при Linear какъв е приносът на всеки тексел?',['25%','50%','100%'],0,'Половина по хоризонтала и половина по вертикала дават 0,5 × 0,5 = 0,25.','Това е теглото в едно измерение. Има второ смесване.','Един единствен тексел би имал 100% при Nearest.'));
+lesson('Паралелни нишки','Колко нишки работят активно?','Сравни две групи по осем нишки. Общо осем нишки поемат път A, а останалите осем път B. Променя се само разпределението между групите.',
+ {mode:0,heavy:6},()=>{
+ const {mode,heavy:h}=s,seq=mode?'AAAAAAAABBBBBBBB':'ABABABABABABABAB';
+ let cost=0;
+ const groups=[0,1].map(g=>{
+ const a=seq.slice(8*g,8*g+8),c=Number(a.includes('A'))*h+Number(a.includes('B'))*2;cost+=c;
+ return stage(sbar('Група '+(g+1),c+' стъпки')+['A','B'].map(k=>a.includes(k)?`<div class="cue">Път ${k} × ${k==='A'?h:2}</div>`+nodes([...a].map(v=>[v===k?k:'·',v===k?k==='A'?'live':'sky':'dead'])):'').join(''));
+ });
+ const occ=(h+2)/cost;
+ return box(stack(row(sel('mode',['Смесени','Групирани'],'Разпределение'),reset()),range('heavy','Операции по път A',1,12),...groups,stats(['Полезни операции',8*(h+2)],['Групови стъпки',cost],['Активни позиции',fmt(100*occ,1)+'%','mint'])),mode?'Всяка група взема един път':'Двата пътя се изпълняват с маски','Точката е неактивна позиция. В модела групата изпълнява последователно всички нужни пътища, като всяка нишка участва само в своя клон.');
+ },['Разминаване на нишки','При SIMT обща инструкция управлява няколко нишки. Когато те вземат различни клонове, някои остават неактивни през част от изпълнението. Това явление се нарича branch divergence.'],
+ 'Избери 8 операции по A. Сравни груповите стъпки за двете разпределения. Защо броят полезни операции остава същият?',
+ ['От учебната група до реалния GPU',p('Осем позиции са избрани за нагледност. В NVIDIA CUDA групата warp съдържа 32 нишки. Ширината и механизмите зависят от архитектурата.','Използването на позициите тук е отношението полезни операции / (групови стъпки × 8). Не е измерване на GPU натоварването или времето. Подреждането на данните също струва работа и може да промени достъпа до паметта.')],
+ defaultQ('В една смесена група A изисква 6 стъпки, а B изисква 2. Колко групови стъпки отчита моделът?',['6','4','8'],2,'Освен A трябва да се изпълни и B с друга маска.','Средната работа на нишка не е броят групови стъпки.','Изпълняват се 6 стъпки за A и 2 за B.'));
+lesson('Спрайтове и кадри','Може ли сцената да стигне 60 FPS?','Рисуваш спрайтове с три редуващи се текстури. Тук една команда допуска само една текстура. Обедини изображенията в атлас и проследи как прозрачните слоеве влияят на GPU.',
+ {atlas:0,n:600,layers:2},()=>{
+ const {atlas:a,n,layers:l}=s,calls=a?Math.ceil(n/100):n,cpu=2+.028*calls+.002*n,gpu=2+l*(2+.003*n),time=Math.max(cpu,gpu),budget=1000/60,mx=Math.max(time,budget),
+ tags=['A','B','C'];
+ return box(stack(row(sel('atlas',['Три текстури','Общ атлас'],'Текстури'),reset()),controls(range('n','Спрайтове',100,1200,100),range('layers','Покриващи слоеве',1,6)),
+ stage(label('Първи 9 спрайта · ред на рисуване')+nodes(Array.from({length:9},(_,i)=>[tags[i%3],['live','sky','stale'][i%3]]))+cue(a?'Един атлас, различни UV координати. До 100 спрайта на команда.':'Всяка смяна на текстура започва нова команда в този модел.')),
+ stage(track('CPU · подготовка',fmt(cpu)+' ms',[[cpu,'ocean']],mx)+track('GPU · рисуване',fmt(gpu)+' ms',[[gpu,'green']],mx)+track('Бюджет',fmt(budget)+' ms',[[budget,'steel']],mx)),
+ stats(['Команди',calls],['Ограничение',cpu>=gpu?'CPU':'GPU'],['Капацитет',fmt(1000/time,1)+' FPS',time>budget?'gold':'mint'])),
+ time>budget?'Над бюджета за 60 FPS':'В рамките на 16,67 ms',cpu>gpu?'Подаването на команди отнема повече време. Обединяването на съвместими спрайтове може да помогне.':'GPU е по-бавният етап. Припокритите прозрачни слоеве изискват многократно изчисляване и смесване на цветове за едни и същи пиксели.');
+ },['Batching и overdraw','Групирането намалява броя команди. Overdraw описва повторната работа върху една и съща зона. При прозрачност редът на рисуване има значение, затова свободното сортиране по текстура може да промени изображението.'],
+ 'При 600 спрайта и два слоя активирай атласа. Увеличи слоевете на четири. Кой етап е над бюджета сега? Намери най-много слоеве, при които сцената остава в бюджета.',
+ ['Как са получени времената?',p('<pre>CPU = 2 + 0.028 × draws + 0.002 × sprites\nGPU = 2 + layers × (2 + 0.003 × sprites)</pre>','Времената са в ms. Слоевете тук променят само цената на обработените пиксели при фиксирана геометрия. При идеално застъпване на съседни кадри интервалът е max(CPU, GPU). Прогнозата е преди ограничението на дисплея.','Реалните рендерери могат да използват повече текстури наведнъж. Смяна на шейдър, маска или режим на смесване може да раздели група дори при общ атлас.')],
+ defaultQ('CPU подава за 5 ms, GPU рисува за 20 ms. При идеално застъпване кое е достатъчно за 60 FPS?',['Намали CPU на 2 ms','Намали GPU на 15 ms','Удвои честотата на дисплея'],1,'Остават 20 ms на GPU.','По-бавният етап вече е 15 ms при бюджет 16,67 ms.','Дисплеят не ускорява графичните операции.'));
+
+const count=lessons.length;
+const guideHTML=`<p>Пет теми за ${course.topic.toLowerCase()}. Избирай стъпките или използвай бутона за автоматично изпълнение. Под всеки експеримент ще намериш задача, допълнително обяснение и въпрос. След пет верни отговора отвори „Резултати“ за финалния казус.</p>
+<details open><summary>Основни понятия ${ico('down')}</summary><dl>${course.terms.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
+<details><summary>Мерни единици и допускания ${ico('down')}</summary><p>1 байт (B) съдържа 8 бита (b). 1 kB = 1000 B, а 1 KiB = 1024 B. 1 MB = 10⁶ B, 1 MiB = 2²⁰ B. 1 s = 1000 ms = 10⁶ µs = 10⁹ ns.</p><p>Стойностите в примерите са учебни. Тези модели не измерват и не променят устройството ти. При насищане, паралелизъм и различни хардуерни реализации реалното време може да е друго.</p></details>
+<details><summary>Материали за задълбочаване ${ico('down')}</summary><ul>${course.refs.map(([a,b])=>`<li><a href="${b}" rel="noopener noreferrer" target="_blank">${a}</a></li>`).join('')}</ul><p>За външните материали е нужна интернет връзка. Всички симулации работят офлайн.</p></details>
+<details><summary>Напредък ${ico('down')}</summary><p id="storageText"></p><button class="text-btn" data-act="clearAsk">Изчисти напредъка за GPU</button>
+<div id="clearConfirm" hidden><p>Да изчистя ли запазените отговори за този урок?</p><div class="row"><button class="secondary" data-act="clearCancel">Отказ</button><button class="primary" data-act="clear">Изчисти</button></div></div></details>`;
+
+const fresh=i=>JSON.parse(JSON.stringify(lessons[i].init));
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({done,id}));storageOK=true}catch{storageOK=false}
+ $('#saveNote').textContent=storageOK?'Напредъкът се запазва в този браузър.':'Напредъкът се пази до затваряне на страницата.';
+ $('#storageText').textContent=storageOK?'Браузърът пази последната тема и решените въпроси за този урок. При презареждане симулациите започват отначало. Ако смениш браузъра или преместиш файла, напредъкът може да не се пренесе.':'Можеш да използваш всички симулации, но тук браузърът не позволява да запазим напредъка след затваряне на страницата.';
+}
+function restore(){
+ try{const data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.done)){
+ done=[...new Set(data.done.filter(n=>Number.isInteger(n)&&n>=0&&n<count))];
+ if(Number.isInteger(data.id)&&data.id>=0&&data.id<=count)id=data.id;
+ }}catch{}
+ states=lessons.map((_,i)=>fresh(i));
+}
+function updateNav(){
+ const mark=i=>done.includes(i)?`<span class="nav-done" aria-label="Решено">${ico('check',16)}</span>`:'';
+ let prev='';
+ $('#nav').innerHTML=lessons.map(({group,name},i)=>{
+ const title=prev===group?'':`<div class="group">${group}</div>`;prev=group;
+ return title+`<button class="nav-btn" data-go="${i}" ${i===id?'aria-current="page"':''}><span class="nav-num">${num(i+1)}</span>${name}${mark(i)}</button>`;
+ }).join('')+`<button data-go="${count}" class="nav-btn" ${id===count?'aria-current="page"':''}><span class="nav-num">${ico('check',16)}</span>Резултати</button>`;
+ $('#score').textContent=done.length+' / '+count;
+ $('#bar').style.width=(done.length/count*100)+'%';
+ $('.progress').setAttribute('aria-valuenow',done.length);
+ $('#mobile').innerHTML=`<div class="brand">${brand}</div><button class="utility" data-act="menu" aria-haspopup="true">${ico('menu')} Меню · ${done.length}/${count}</button>`;
+}
+function buildCheck(){
+ const [question,choices,answer,reasons]=lessons[id].q,chosen=answers[id],correct=chosen===answer,passed=done.includes(id);
+ $('#check').innerHTML=`<section class="check" aria-label="Провери разбирането си">
+ <div class="row spread"><div class="tag">${passed?'✓ Решено':'Провери разбирането си'}</div>${chosen!==undefined?'<button class="text-btn" data-act="again">Нов опит</button>':''}</div>
+ <div class="question">${question}</div>
+ <div class="options">${choices.map((x,i)=>`<button data-answer="${i}" aria-pressed="${i===chosen}" class="choice ${chosen===i?(correct?'correct':'wrong'):''}"><span class="letter">${chosen===i?ico(correct?'tick':'cross',15):'ABC'[i]}</span><span>${x}</span></button>`).join('')}</div>
+ <div aria-live="polite">${chosen===undefined?'':`<div class="feedback ${correct?'':'again'}"><strong>${correct?'Точно така.':'Помисли пак.'}</strong> ${reasons[chosen]}</div>`}</div>
+ </section>`;
+}
+function choose(n){
+ answers[id]=n;if(n===lessons[id].q[2]&&!done.includes(id)){done.push(id);save();updateNav()}
+ buildCheck();$('#check [data-answer="'+n+'"]')?.focus({preventScroll:true});
+}
+function focusPath(el){
+ if(!el||!el.dataset)return '';
+ return Object.keys(el.dataset).map(k=>'[data-'+k+'="'+el.dataset[k]+'"]').join('');
+}
+function draw(){
+ if(id===count)return;
+ const root=$('#lab'),focus=root.contains(document.activeElement)?focusPath(document.activeElement):'';
+ const old=Array.from(root.querySelectorAll('input[type="range"]'));
+ const area=document.createElement('div');area.innerHTML=lessons[id].render();
+ // Keep the live range input mounted during pointer drags.
+ if(old.length&&old.length===area.querySelectorAll('input[type="range"]').length&&old.every(el=>area.querySelector(focusPath(el)))){
+ 
+ const sync=(a,b)=>{
+ if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ if(a.nodeType!==1)return;
+ if(a.tagName==='INPUT'){a.min=b.min;a.max=b.max;a.step=b.step;a.value=b.value;a.setAttribute('aria-valuetext',b.getAttribute('aria-valuetext'));return}
+ if(!a.querySelector('input[type=range]')){if(!a.isEqualNode(b))a.replaceWith(b.cloneNode(true));return}
+ for(let i=0;i<b.childNodes.length;i++){
+ const c=a.childNodes[i],d=b.childNodes[i];
+ if(!c)a.appendChild(d.cloneNode(true));else if(c.nodeName!==d.nodeName)c.replaceWith(d.cloneNode(true));else sync(c,d);
+ }
+ while(a.childNodes.length>b.childNodes.length)a.lastChild.remove();
+ };
+ sync(root.firstElementChild,area.firstElementChild);
+ }else root.replaceChildren(...area.childNodes);
+ if(focus){
+ const next=root.querySelector(focus);
+ if(next&&next!==document.activeElement&&!next.disabled)next.focus({preventScroll:true});
+ }
+}
+function stop(){if(timer){clearInterval(timer);timer=0}}
+function jump(t){
+ const l=lessons[id];if(!l?.max)return;
+ t=Math.max(0,Math.min(l.max(),t));
+ if(l.jump)l.jump(t);else s.step=t;
+}
+function play(){
+ if(timer){stop();draw();return}
+ const l=lessons[id];if(!l.max)return;
+ if(s.step===l.max())jump(0);
+ timer=setInterval(()=>{jump(s.step+1);if(s.step===l.max())stop();draw()},l.delay||1400);
+ draw();
+}
+function menu(show){
+ document.body.classList.toggle('menu-open',show);
+ $('main').inert=show;$('#mobile').inert=show;
+ if(show)($('#nav [aria-current]')||$('#nav button')).focus();else if(innerWidth<=900)$('#mobile .utility')?.focus({preventScroll:true});
+}
+function review(){
+ const left=lessons.map((_,i)=>i).filter(i=>!done.includes(i)),all=!left.length;
+ $('#trail').textContent='GPU · Резултати';
+ $('#intro').innerHTML=`<h1 tabindex="-1">${done.length} от ${count} верни отговора</h1><p class="lead">${all?'Опитай да обясниш следващия случай на колега, преди да видиш решението.':'Избери някоя от темите, за да довършиш въпросите. Можеш да преговаряш всяка симулация.'}</p>`;
+ $('#notes').innerHTML=`<div class="review"><div class="tag">${all?'Финален казус':'Остават'}</div>
+ ${all?`<h2>${course.final[0]}</h2><p>${course.final[1]}</p><details class="more"><summary>Виж обяснението ${ico('down')}</summary><p>${course.final[2]}</p></details>`:left.map(i=>`<button class="nav-btn" data-go="${i}"><span class="nav-num">${num(i+1)}</span>${lessons[i].name}<span class="nav-done">${ico('arrow',16)}</span></button>`).join('')}</div>`;
+ $('#bottom').innerHTML=`<button class="back" data-go="4">${ico('back')} Тема 5</button><button class="forward" data-go="${all?0:left[0]}">${all?'Преговор':'Продължи'} ${ico('arrow')}</button>`;
+}
+
+function go(n,first=false){
+ stop();if(document.body.classList.contains('menu-open'))menu(false);
+ id=Math.max(0,Math.min(n,count));s=states[id];
+ save();updateNav();
+ for(const x of ['#intro','#notes','#check','#lab','#bottom'])$(x).innerHTML='';
+ if(id===count)review();
+ else{
+ const l=lessons[id];
+ $('#trail').innerHTML=`<span>GPU · ${num(id+1)} / ${count}</span><span class="line"></span><span class="topic">${l.group}</span>`;
+ $('#intro').innerHTML=`<h1 tabindex="-1">${l.title}</h1><p class="lead">${l.lead}</p>`;
+ draw();
+ $('#notes').innerHTML=`<section class="learn"><div><h2>${l.why[0]}</h2><p>${l.why[1]}</p></div><div class="try"><div class="tag">${ico('target',17)} Изпробвай</div><p>${l.try}</p></div></section>${more(...l.extra)}`;
+ buildCheck();
+ $('#bottom').innerHTML=(id>0?`<button class="back" data-go="${id-1}">${ico('back',16)} Назад</button>`:'')+`<button class="forward" data-go="${id+1}">${id===count-1?'Резултати':'Напред · '+lessons[id+1].name} ${ico('arrow',17)}</button>`;
+ }
+ if(!first){window.scrollTo(0,0);$('#intro h1').focus({preventScroll:true})}
+}
+function setValue(k,v){
+ const l=lessons[id];
+ if(s[k]===v)return;
+ s[k]=v;
+ if(l.change)l.change(k);
+ if(l.max&&!l.keepStep?.includes(k))jump(0);
+}
+document.addEventListener('input',e=>{
+ const k=e.target.dataset.range;if(!k)return;
+ stop();setValue(k,+e.target.value);draw();
+});
+document.addEventListener('click',e=>{
+ if(e.target===$('#mask')){menu(false);return}
+ const bt=e.target.closest('button');
+ if(!bt||bt.disabled)return;
+ const {go:target,act:a,k,v,answer,step}=bt.dataset;
+ if(target!==undefined){go(+target);return}
+ if(a==='play'){play();return}
+ const running=timer;stop();
+ if(running&&!bt.closest('#lab'))draw();
+ if(answer!==undefined){choose(+answer);return}
+ if(a==='again'){delete answers[id];buildCheck();$('#check .choice').focus({preventScroll:true});return}
+ if(a==='guide'){$('#guide').showModal();$('#guide').scrollTop=0;return}
+ if(a==='menu'){menu(true);return}
+ if(a==='close'){$('#guide').close();return}
+ if(a==='clearAsk'||a==='clearCancel'){$('#clearConfirm').hidden=a==='clearCancel';return}
+ if(a==='clear'){
+ done=[];answers={};states=lessons.map((_,i)=>fresh(i));$('#clearConfirm').hidden=true;$('#guide').close();go(0);return;
+ }
+ if(id>=count)return;
+ if(k)setValue(k,+v);
+ else if(step!==undefined)jump(+step);
+ else if(a==='next')jump(s.step+1);
+ else if(a==='prev')jump(s.step-1);
+ else if(a==='rewind')jump(0);
+ else if(a==='end')jump(lessons[id].max());
+ else if(a==='reset'){states[id]=s=fresh(id)}
+ else lessons[id].action?.(a);
+ draw();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))menu(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();draw()}});
+narrow.addEventListener('change',()=>{draw()});
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches&&document.body.classList.contains('menu-open'))menu(false)});
+$('#brand').innerHTML=brand;$('#topic').innerHTML=course.topic;
+$('#guideBtn').innerHTML=ico('book',17)+'Справочник';
+$('#close').innerHTML=ico('cross');
+$('#guideBody').innerHTML=guideHTML;
+restore();go(id,true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+lessons.push({id:'asm',group:5,inputs:[],name:tx("program-the-cpu.programiray_cpu"),title:tx("program-the-cpu.12_izpalni_svoyata_programa"),theory:tx("program-the-cpu.kompyutarat_ima_chetiri_8"),terms:opts(tx("program-the-cpu.ir_registar_na_tekushtata")),target:tx("program-the-cpu.pri_izpravna_shema_napishi"),hint:tx("program-the-cpu.zaredi_dvete_konstanti_v_r1")});

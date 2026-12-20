@@ -1,0 +1,55 @@
+function inverter(a,t,cap,res,p=true,n=true,build=false){
+ let u=build?t===2?1:0:t?a:1-a;
+ let top=p&&!u&&(!build||t),bottom=n&&u&&(!build||t);
+ const pc=top?M:'#637d82',nc=bottom?M:'#637d82',qc=top||bottom?M:D;
+ const lead=(y,up,connected,col)=>{
+ return line(`M72 120V${y}H${up?118:128}`,B,2)+(up?dot(123,y,5,N)+`<circle cx="123" cy="${y}" r="5" stroke="${col}" fill="none" stroke-width="2"/>`:'')+
+ line(`M128 ${y-18}v36`,col,3)+line(`M137 ${y-19}v38`,col,4)+
+ (connected?line(`M138 ${y-14}H166V${up?33:120} M138 ${y+14}H166V${up?120:207}`,col,2.7):'')+
+ txt(185,y-4,up?'pMOS':'nMOS',connected?W:D,16,'start')+
+ txt(185,y+15,!connected?tx("draw.bez_vrazka"):col===M?tx("draw.provezhda"):tx("draw.izklyuchen"),col===M?M:D,13,'start')
+ };
+ let s=txt(166,20,'VDD · 1 V',W,15)+line('M138 32H194',pc,3)+
+ txt(33,104,build||t?'IN':tx("draw.predi"),B,14)+rect(8,110,48,30,N,B,7)+txt(32,131,build&&!t?'—':u+' V',B,16)+line('M56 120H72',B,2)+dot(72,120,4,B)+
+ lead(74,true,p,pc)+lead(165,false,n,nc)+
+ line('M166 120H261',qc,2.6)+dot(166,120,4,qc)+
+ rect(255,103,63,34,N,qc,8,2)+txt(286,96,'OUT',D,13)+txt(286,125,build?!t?'—':top?'1':bottom?'0':'Z':t===2?'0,5 V':(t===3?1-a:a)+' V',qc,15)+
+ line('M146 207H186 M153 213H179 M160 219H172',nc,2.4)+txt(206,216,'0 V',D,14);
+ return svg(330,234,tx("draw.invertor_s_dva_upravlyavani"),s)
+}
+function voltage(a,b,c,t){
+ const rc=(b?40:10)*(c?5:10)/1000,max=rc*5,span=Math.min([0,0,.693,5][t]*rc,max);
+ const X=v=>49+249*v/max,Y=v=>178-126*v;
+ let s=txt(17,24,tx("draw.naprezhenie_na_izhoda"),W,15,'start')+txt(312,24,'V',D,15,'end')+arr(3,i=>line(`M49 ${Y(i/2)}H300`,F,1.5)+txt(37,Y(i/2)+4,out(i/2),D,13,'end'))+
+ line('M49 42V178H300',D,1.6)+arr(6,i=>txt(X(i*rc),198,out(i*rc),D,13))+txt(300,220,tx("draw.vreme_ns"),D,13,'end')+
+ txt(49,220,`RC = ${out(rc)} ns`,B,13,'start');
+ const value=x=>a?Math.exp(-x/rc):1-Math.exp(-x/rc);
+ const path=end=>arr(65,i=>(i?'L':'M')+X(i*end/64)+' '+Y(value(i*end/64)));
+ if(t>=2)s+=line(`M${X(rc*.693)} 178V115H49`,G,1.8)+txt(292,108,'½ VDD',G,13,'end');
+ if(t)s+=line(path(span),M,3.8);
+ return svg(330,234,tx("draw.izhodnoto_naprezhenie_se"),s+dot(X(span),Y(value(span)),5,M));
+}
+function mux(a,b,k,t,fast){
+ const left=!k?a:0,right=k?b:0,sel=t?M:D,c1=(!k?sel:D),c2=(k?sel:D);
+ let s=txt(28,53,'A '+a,B,18)+txt(28,163,'B '+b,B,18)+
+ line('M54 48H165',c1,2.6)+line('M54 158H165',c2,2.6)+
+ rect(165,21,118,62,N,c1,12,2)+rect(165,131,118,62,N,c2,12,2)+
+ txt(224,49,'A ∧ ¬S',c1,18)+txt(224,72,t>=2?left:'?',W,19)+
+ txt(224,159,'B ∧ S',c2,18)+txt(224,182,t>=2?right:'?',W,19)+
+ txt(27,107,'S '+k,G,17)+line('M52 101H89V70H102 M89 101V138H165',G)+dot(89,101,3,G)+line('M102 57L126 70L102 83Z',G,2)+dot(131,70,4,G)+line('M135 70H165',G)+
+ line('M283 50H327V94H361',c1,3,!!(t===2&&!k))+line('M283 161H327V124H361',c2,3,!!(t===2&&k))+
+ rect(361,75,78,66,N,t>=3?M:D,13,2)+txt(400,114,'OR',W,20)+line('M439 108H481',t===3?M:D,3)+
+ rect(481,82,84,53,F,t>=3?M:D,10,2)+txt(523,115,'Y '+(t>=3?(left|right):'?'),W,20);
+ return svg(585,214,tx("draw.and_za_vseki_vhod_i_or_za"),s)+txtrow(fast?tx("draw.logika_v_gotov_mux"):tx("draw.shema_ot_4_elementa"),t?tx("draw.izbran_vhod")+(k?'B':'A'):tx("draw.s_upravlyava_dvata_patya"))
+}
+const matrix=cells=>`<div class="matrix">${cells.map(([v,c])=>`<b class="${c||''}">${v}</b>`).join('')}</div>`;
+const bitsGrid=(items,hit=-1)=>`<div class="bitgrid">${[[tx("draw.bit"),'76543210'],...items].map(([label,s],j)=>`<b>${label}</b>`+[...String(s)].map((v,i)=>`<i class="${j&&v==='1'?'bit1':''} ${7-i===hit?'hit':''}">${v}</i>`).join('')).join('')}</div>`;
+const flow=(a,k)=>`<div class="flow">${a.map((v,i)=>(i?'<i>→</i>':'')+`<strong class="${i===k?'hot':''}">${v}</strong>`).join('')}</div>`;
+const chart=(tracks,max)=>`<div class="tline">${tracks.map(([name,...segments])=>`<div><span>${name}</span><div class="axis" style="--unit:${100/max}%">${segments.map(([s,d,c='green'])=>`<i class="${c}" style="left:${100*s/max}%;width:${100*d/max}%"></i>`).join('')}</div></div>`).join('')}</div>`;
+const scope=(a,b,c,t)=>{
+ const x=k=>73+k*16,begin=a?7:2,end=begin+(b?12:2),coord=i=>161-i*51;
+ const wave=(name,i,j,k,col,visible)=>txt(58,coord(i)-9,name,D,15,'end')+line(`M73 ${coord(i)}H${x(25)}`,F,2)+(visible?line(`M73 ${coord(i)}H${x(j)}v-26H${x(k)}v26H${x(25)}`,col,3):'');
+ return svg(502,203,tx("draw.vhoden_impuls_i_semplirane"),arr(4,i=>line(`M${x(i*8)} 18V172`,F,2)+txt(x(i*8),192,8*i+' ns',D,14))+wave('IN',2,begin,end,B,true)+
+ txt(58,101,'CLK',D,15,'end')+line('M73 109h128v-26h64v26h64v-26h64v26h64v-26h16',G,2.5)+
+ wave('OUT',0,c?16:8,Math.min(25,(end>16?24:16)+8*c),M,t>1&&end>8));
+};

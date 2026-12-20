@@ -1,0 +1,787 @@
+{
+  "strings": {
+    "read_the_sprite_file": "Read the sprite file",
+    "the_file_starts_on_a_solid": "The file starts on a solid-state drive (SSD). The operating system (OS) asks the drive controller for the compressed PNG bytes. The drive keeps them when power is off.",
+    "bring_the_bytes_into_ram": "Bring the bytes into RAM",
+    "the_drive_controller": "The drive controller transfers those bytes into main memory (RAM), typically using direct memory access (DMA). The CPU sets up the read without copying every byte itself.",
+    "decode_the_image": "Decode the image",
+    "the_central_processing_unit": "The central processing unit (CPU) runs the decoder. It reads compressed bytes through its caches and computes red, green, blue and alpha values for each pixel.",
+    "keep_the_decoded_pixels": "Keep the decoded pixels",
+    "the_decoder_writes_a_pixel": "The decoder writes a pixel buffer in random-access memory (RAM). A 256 × 256 image with four 8-bit channels now occupies 256 KiB before padding, regardless of its compressed file size.",
+    "upload_and_draw": "Upload and draw",
+    "the_image_is_uploaded_to_a": "The image is uploaded to a discrete graphics processing unit (GPU) as a texture in video memory (VRAM). It samples that texture as it draws the sprite into a frame buffer.",
+    "scan_out_the_frame": "Scan out the frame",
+    "at_presentation_time_the": "At presentation time, the display engine reads the finished frame and sends a signal to the monitor. The panel updates pixels as it refreshes.",
+    "submit_another_draw": "Submit another draw",
+    "the_existing_texture_is": "The existing texture is still in video memory. The CPU can update the sprite’s position and submit a draw command without opening the PNG again.",
+    "reuse_the_texture": "Reuse the texture",
+    "the_gpu_samples_the_resident": "The GPU samples the resident texture and draws a new frame. Reusing an asset avoids another decode and upload, but drawing it still takes work.",
+    "present_the_new_frame": "Present the new frame",
+    "the_display_engine_scans_out": "The display engine scans out the new frame. Reusing the texture saved preparation work. The monitor still has its own refresh schedule.",
+    "ssd_persistent_storage": "SSD · persistent storage",
+    "a_solid_state_drive_stores": "A solid-state drive stores data in flash cells that retain charge without external power. Capacity in GB or TB tells you how much fits. Sequential MB/s describes large transfers. Small random reads also depend on latency.",
+    "ram_working_memory": "RAM · working memory",
+    "dynamic_ram_holds_bits_as": "Dynamic RAM holds bits as electrical charge that must be refreshed. Capacity in GiB determines how much active data can fit. Transfer rate and channel count affect bandwidth. RAM contents are lost when power goes away.",
+    "cpu_general_purpose": "CPU · general-purpose processing",
+    "a_processor_core_runs": "A processor core runs instructions using registers, control logic and arithmetic circuits. Core count indicates potential parallelism. Clock speed measures cycles per second. How much work each cycle delivers depends on both the core design and your code.",
+    "gpu_parallel_computation": "GPU · parallel computation",
+    "a_gpu_runs_many_operations": "A GPU runs many operations on vertices, pixels or other data in parallel. Dedicated video memory holds textures and buffers. VRAM capacity tells you what fits. Bandwidth and shader work can limit speed even when it all fits.",
+    "display_visible_output": "Display · visible output",
+    "resolution_counts_pixels": "Resolution counts pixels. Refresh rate counts how often the screen can update. A 120 Hz screen has a refresh interval of about 8.33 ms. The computer must produce frames quickly enough to show a new one at every refresh.",
+    "inspect": "Inspect {k}",
+    "desktop_computer_highlighted": "Desktop computer. Highlighted component is ",
+    "a_plus_b_produces_sum_bit": "A {a} plus B {b} produces sum bit {sum} and carry bit {carry}",
+    "atomic_add": "Atomic add",
+    "worker_reads_and_writes_as": "Worker {name} reads {old} and writes {mem} as one indivisible operation. The return value is {old}.",
+    "load": "Load",
+    "worker_copies_the_shared": "Worker {name} copies the shared value {mem} into its own register.",
+    "add": "Add",
+    "worker_adds_1_to_its_private": "Worker {name} adds 1 to its private copy. Shared memory still holds {mem}.",
+    "store": "Store",
+    "worker_writes_to_shared": "Worker {name} writes {mem} to shared memory, replacing {old}.",
+    "target": "{name}, {p0} {unit}, target {p1} {unit}",
+    "target_2": "Target · {p0} {unit}",
+    "a_mountain_scene_with_snow": "A mountain scene with {n} snow sprites, model resolution {p0} by {p1} pixels",
+    "cold_start": "Cold start",
+    "16_sequential_file_reads_4": "16 sequential file reads · 4 MB total · 20 ms startup per read · 200 MB/s",
+    "double_bandwidth": "Double bandwidth",
+    "only_the_20_ms_transfer_time": "Only the 20 ms transfer time halves. Each of the 16 requests still pays its 20 ms start delay.",
+    "bundle_into_one_read": "Bundle into one read",
+    "pay_startup_once_the_bytes": "Pay startup once. The bytes still take 20 ms, so the complete read takes 20 + 20 = 40 ms.",
+    "halve_the_file_sizes": "Halve the file sizes",
+    "moving_2_mb_takes_10_ms_the": "Moving 2 MB takes 10 ms. The repeated starts still use 320 ms.",
+    "each_request_pays_a_delay": "Each request pays a delay before it transfers any data.",
+    "texture_scan": "Texture scan",
+    "16_values_column_order_2": "16 values · column order · 2 cache lines · 4 values per line · 1 cycle per hit, 20 per miss",
+    "add_one_cache_line": "Add one cache line",
+    "the_loop_visits_four": "The loop visits four different lines before returning to the first. Three slots still evict it before reuse.",
+    "halve_the_miss_cost": "Halve the miss cost",
+    "sixteen_misses_at_10_cycles": "Sixteen misses at 10 cycles each still cost 160 cycles. The access pattern has not changed.",
+    "switch_to_row_order": "Switch to row order",
+    "each_group_of_four_adjacent": "Each group of four adjacent indices needs one miss and three hits. Four groups cost 4 × 20 + 12 = 92 cycles.",
+    "assume_the_same_fully": "Assume the same fully associative LRU cache as in the locality lab. The calculation permits either traversal order.",
+    "slow_frames": "Slow frames",
+    "600_sprites_12_batched_draws": "600 sprites · 12 batched draws · 2× resolution · CPU 4.16 ms · GPU 19.3 ms",
+    "render_at_1_5": "Render at 1.5×",
+    "the_pixel_term_falls_from_4": "The pixel term falls from 4 × 2² to 4 × 1.5². GPU time drops to 12.3 ms. This trades resolution for speed.",
+    "halve_cpu_work": "Halve CPU work",
+    "the_cpu_now_finishes_in_2_08": "The CPU now finishes in 2.08 ms. The 19.3 ms GPU stage still determines the frame interval.",
+    "double_the_batch_size": "Double the batch size",
+    "the_cpu_submits_fewer_calls": "The CPU submits fewer calls. The GPU still shades the same pixels, so the interval remains 19.3 ms.",
+    "use_the_frame_model_and": "Use the frame model and ideal overlap from the previous lab. You need to stay within the 60 FPS budget.",
+    "work_through_the_labs_in": "Work through the labs in order or jump to any topic. The dark panels are interactive. In a step-by-step lab, use play, step backward, or select a numbered position to inspect the state.",
+    "units_and_quick_calculations": "Units and quick calculations",
+    "bits_and_bytes": "Bits and bytes",
+    "8_bits_b_1_byte_b_a_group_of": "8 bits (b) = 1 byte (B). A group of n bits has 2ⁿ patterns. One hexadecimal digit represents four bits.",
+    "capacity": "Capacity",
+    "1_kb_1_000_b_1_kib_1_024_b_1": "1 kB = 1,000 B. 1 KiB = 1,024 B. 1 MB = 1,000,000 B. 1 MiB = 1,048,576 B. A 1,024 × 1,024 texture with four 8-bit channels takes 4 MiB before padding or extra levels.",
+    "rate_and_time": "Rate and time",
+    "1_gb_s_125_mb_s_before": "1 Gb/s = 125 MB/s before overhead. 1 second = 1,000 milliseconds (ms) = 1,000,000 microseconds (µs) = 1,000,000,000 nanoseconds (ns).",
+    "1_ghz_10_cycles_per_second": "1 GHz = 10⁹ cycles per second. At 2 GHz a cycle lasts 0.5 ns. Instructions per second ≈ clock rate × average instructions per cycle for a given core.",
+    "rendering": "Rendering",
+    "budget_in_ms_1_000_frames": "Budget in ms = 1,000 ÷ frames per second. 30 FPS allows 33.33 ms, 60 FPS allows 16.67 ms and 120 FPS allows 8.33 ms.",
+    "parts_of_a_computer": "Parts of a computer",
+    "motherboard_interconnects": "Motherboard, interconnects and firmware",
+    "the_board_physically": "The board physically connects components and carries signals. PCIe links devices such as graphics cards and SSDs. Firmware initializes hardware during boot. A system on a chip (SoC) integrates many of these functions into one chip.",
+    "cpu_registers_and_caches": "CPU, registers and caches",
+    "guide_the_central_processing_unit": "The central processing unit executes instructions. A core has very small storage locations called registers and uses caches to keep recently accessed blocks close to its execution units.",
+    "ram_and_storage": "RAM and storage",
+    "main_memory_typically_uses": "Main memory typically uses volatile dynamic RAM, which needs refresh and loses state without power. An SSD stores data in nonvolatile flash. More RAM can help when the active data does not fit.",
+    "gpu_and_vram": "GPU and VRAM",
+    "a_graphics_processor_runs": "A graphics processor runs many operations in parallel. Dedicated video memory holds textures, geometry and frame buffers. Integrated graphics commonly use system RAM.",
+    "network_and_peripherals": "Network and peripherals",
+    "a_network_interface": "A network interface controller (NIC) sends and receives packets. Other controllers connect devices such as keyboards, screens and USB storage. Drivers let the OS communicate with this hardware.",
+    "power_and_cooling": "Power and cooling",
+    "a_power_supply_delivers": "A power supply delivers electrical power. Regulators provide appropriate voltages. Heat sinks, fans or liquid cooling carry heat away. Sustained power and temperature limits can affect performance.",
+    "how_to_read_hardware": "How to read hardware specifications",
+    "processor_8_cores_16_threads": "Processor · 8 cores / 16 threads",
+    "a_processor_with_this": "A processor with this configuration can expose 16 logical processors to the OS using simultaneous multithreading. Two hardware threads on a core share some resources. Sixteen busy software threads may not get 16 cores’ worth of throughput.",
+    "memory_32_gib_dual_channel_5": "Memory · 32 GiB, dual channel, 5,600 MT/s",
+    "capacity_tells_you_what_fits": "Capacity tells you what fits. MT/s means millions of transfers per second. Two 64-bit-wide channels at 5,600 MT/s have an ideal combined bandwidth of 2 × 8 bytes × 5.6 billion transfers per second = 89.6 GB/s. Sustained throughput is lower. The transfer rate alone does not give access latency.",
+    "storage_1_tb_m_2_pcie_nvme": "Storage · 1 TB, M.2, PCIe, NVMe",
+    "m_2_describes_the_physical": "M.2 describes the physical module format, PCIe the link, and NVMe the storage protocol. Solid-state drives use flash. A hard disk drive (HDD) moves a head across rotating media, so scattered reads incur mechanical delays. Compare random access with sequential reads for your workload.",
+    "graphics_8_gib_vram": "Graphics · 8 GiB VRAM",
+    "a_single_3_840_2_160_frame": "A single 3,840 × 2,160 frame using four bytes per pixel occupies about 31.6 MiB. Multiple frame buffers, textures, depth buffers and other resources add up. VRAM capacity alone cannot tell you the frame rate.",
+    "software_and_the_operating": "Software and the operating system",
+    "process_and_thread": "Process and thread",
+    "a_process_has_resources_and": "A process has resources and its own virtual address space. Threads in the same process typically share that address space while maintaining their own execution state and stacks.",
+    "stack_and_heap": "Stack and heap",
+    "these_describe_how_software": "These describe how software manages memory. Stack frames support nested calls. A heap supports dynamically allocated objects. Their contents can both occupy RAM and CPU caches.",
+    "system_calls_and_drivers": "System calls and drivers",
+    "programs_use_os_interfaces": "Programs use OS interfaces to request operations such as reading a file. The kernel manages access to resources. A device driver translates requests into commands the hardware understands.",
+    "memory_protection": "Memory protection",
+    "page_permissions_help_the": "Page permissions help the operating system restrict which memory a process can read, write or execute. Translation and data caching are distinct mechanisms.",
+    "models_and_further_reading": "Models and further reading",
+    "the_labs_run_offline_they": "The labs run offline. They are deterministic teaching examples. They do not measure, configure or benchmark your hardware. Timing constants and example machine sizes were chosen to make the effects easy to compare.",
+    "mit_computation_structures": "MIT Computation Structures",
+    "covers_circuits_processors": "covers circuits, processors and complete systems.",
+    "cornell_cs_3410_on_caches": "Cornell CS 3410 on caches",
+    "explains_lines_misses_and": "explains lines, misses and locality.",
+    "operating_systems_in_three": "Operating Systems in Three Easy Pieces, chapter 22",
+    "explores_page_replacement": "explores page replacement.",
+    "cornell_cs_5220_on_single": "Cornell CS 5220 on single-core architecture",
+    "connects_timing_and_memory": "connects timing and memory access.",
+    "mdn_on_typed_arrays": "MDN on typed arrays",
+    "atomics_add": "Atomics.add",
+    "connect_low_level_concepts": "connect low-level concepts with JavaScript.",
+    "mdn_webgl_best_practices": "MDN WebGL best practices",
+    "discusses_batching_and": "discusses batching and rendering resolution.",
+    "your_progress": "Your progress",
+    "reset_course_progress": "Reset course progress",
+    "clear_all_checks_and_return": "Clear all checks and return to the beginning?",
+    "keep_progress": "Keep progress",
+    "clear_progress": "Clear progress",
+    "hardware_lab_review": "Hardware Lab / Review",
+    "you_ve_passed_of_checks": "You’ve passed {p0} of {count} checks. {p1}",
+    "try_explaining_the_entire": "Try explaining the entire trip from an image file to a displayed frame without opening the diagram.",
+    "each_correct_answer_records": "Each correct answer records a passed check. You can revisit any experiment at any time.",
+    "all_checks_passed": "All checks passed",
+    "still_to_explore": "Still to explore",
+    "explain_it_to_another": "Explain it to another engineer",
+    "why_might_a_sprite_load": "Why might a sprite load slowly only on its first appearance? Which data can stay resident? If frame time still doubles on a high-density screen, what would you vary first and how would you verify it?",
+    "compare_your_reasoning": "Compare your reasoning",
+    "a_cold_asset_may_require": "A cold asset may require reading, decoding and uploading. Keeping a texture resident avoids repeating that preparation. Higher resolution increases pixel work, so compare GPU time at two render scales while keeping sprite count and draw calls fixed. Check CPU submission cost separately before deciding which optimization to make.",
+    "final_challenge": "Final challenge",
+    "revisit_the_course": "Revisit the course",
+    "continue_learning": "Continue learning",
+    "and": "and"
+  },
+  "lessons": {
+    "inside-a-computer": {
+      "name": "Inside a computer",
+      "title": "From file to frame",
+      "group": "The machine",
+      "lead": "When you draw a sprite in a game, where do its pixels come from? Follow one image through a desktop computer, then draw it a second time.",
+      "why": {
+        "title": "The parts have different jobs",
+        "body": "<strong>Storage</strong> keeps the file. <strong>RAM</strong> holds the active data. The <strong>CPU</strong> runs the program and the <strong>GPU</strong> does much of the drawing. The motherboard carries power and signals between components."
+      },
+      "try": "Compare <b>First load</b> with <b>Texture cached</b>. Which work still happens every frame? Select a component in the diagram to learn how it works and what its specifications tell you.",
+      "extra": {
+        "title": "Where the browser and operating system fit"
+      },
+      "quiz": {
+        "question": "The PNG is in the operating system’s file cache, but it has never been decoded. Which step can the program skip in this example?",
+        "options": [
+          "Reading the PNG from the SSD",
+          "Decoding the PNG into pixels",
+          "Drawing the sprite on the GPU"
+        ],
+        "feedback": [
+          "The compressed bytes are already in RAM. The decoder and drawing work are still needed.",
+          "A file cache holds the compressed file. Decoded pixels are a separate representation.",
+          "A cached file supplies input data. The program still has to draw a new frame."
+        ]
+      },
+      "strings": {
+        "read": "Read",
+        "transfer": "Transfer",
+        "decode": "Decode",
+        "buffer": "Buffer",
+        "draw": "Draw",
+        "present": "Present",
+        "submit": "Submit",
+        "first_load": "First load",
+        "texture_cached": "Texture cached",
+        "parts": "Parts",
+        "walkthrough_mode": "Walkthrough mode",
+        "part": "Part",
+        "step": "Step",
+        "step_2": "Step {p0}, {title}",
+        "next_part": "Next part",
+        "next_step": "Next step",
+        "javascript_asks_a_browser_or": "JavaScript asks a browser or rendering library to draw. The browser, operating system and graphics driver arrange the work. On this logical map, the bright line follows the data or command. Real electrical routes go through controllers and interconnects.",
+        "this_example_assumes_a_local": "This example assumes a local PNG, software decoding and a discrete GPU. An integrated GPU may share system memory. A browser can cache a file, decoded pixels or a GPU texture separately. A file cache hit alone does not guarantee a ready-to-draw texture.",
+        "the_motherboard_connects": "The motherboard connects components through links such as PCI Express (PCIe). Each link has a finite bandwidth. A device rarely runs faster than its slowest required link. The power supply converts incoming power, voltage regulators feed chips, and cooling moves heat away. At startup, firmware initializes the hardware and starts the boot process that loads the operating system."
+      }
+    },
+    "bits-bytes": {
+      "name": "Bits & bytes",
+      "group": "The machine",
+      "title": "One byte, many meanings",
+      "lead": "A bit has two possible values, 0 and 1. Eight bits make a byte, giving you 256 possible patterns. Flip the switches to see how the same pattern can represent a number, a character or a color.",
+      "why": {
+        "title": "A pattern needs an interpretation",
+        "body": "Each position in an unsigned integer is worth twice as much as its neighbor to the right. Hexadecimal groups four bits per digit, using A through F for 10 through 15. <strong>0x41</strong> is 4 × 16 + 1, which is 65 or the ASCII letter A."
+      },
+      "try": "Choose <b>0</b> and build <b>42</b> with three switches. Next, choose <b>127</b> and add one. Predict both numeric readings before you click.",
+      "extra": {
+        "title": "JavaScript, typed arrays and byte order"
+      },
+      "quiz": {
+        "question": "What is stored by new Uint8Array([260])[0]?",
+        "feedback": [
+          "Eight bits can only store unsigned values from 0 to 255.",
+          "Uint8ClampedArray would clamp the value to 255. Uint8Array wraps.",
+          "260 = 256 + 4. The low eight bits encode 4."
+        ]
+      },
+      "strings": {
+        "space": "Space",
+        "control": "Control",
+        "outside_ascii": "Outside ASCII",
+        "bit_weight": "Bit {p0}, weight {p1}",
+        "unsigned": "Unsigned",
+        "signed": "Signed",
+        "hexadecimal": "Hexadecimal",
+        "gray_level": "Gray level",
+        "presets": "Presets",
+        "byte_presets": "Byte presets",
+        "you_built_42": "You built 42",
+        "the_byte_wrapped_to_zero": "The byte wrapped to zero",
+        "the_high_bit_is_set": "The high bit is set",
+        "add_the_weights_of_the_1s": "Add the weights of the 1s",
+        "255_1_needs_a_ninth_bit_an": "255 + 1 needs a ninth bit. An unsigned eight-bit store keeps only the low eight bits, so it stores 0.",
+        "unsigned_this_byte_is_in_two": "Unsigned, this byte is {b}. In two’s complement the leftmost bit has weight −128, so the signed value is {b} − 256 = {signed}.",
+        "the_leftmost_bit_is_zero_so": "The leftmost bit is zero, so both signed and unsigned readings give {b}. The other interpretations use the very same bits.",
+        "javascript_s": "JavaScript’s",
+        "number": "Number",
+        "uses_binary64_semantics": "uses binary64 semantics. Assigning a finite integer to a",
+        "keeps_it_modulo_256_two": "keeps it modulo 256. Two views can interpret the same buffer differently.",
+        "const_u_new_uint8array_255": "const u = new Uint8Array([255])\nconst i = new Int8Array(u.buffer)\nconsole.log(u[0], i[0])  // 255, -1\nu[0]++\nconsole.log(u[0], i[0])  // 0, 0",
+        "a_larger_integer_spans": "A larger integer spans multiple bytes. In little-endian order, 0x1234 is stored as 0x34 followed by 0x12. Big-endian order stores 0x12 first. Use",
+        "when_a_file_or_network": "when a file or network protocol specifies an order."
+      }
+    },
+    "logic-gates": {
+      "name": "Logic gates",
+      "group": "The machine",
+      "title": "How switches add",
+      "lead": "A transistor can act like a voltage-controlled switch. Arrangements of switches form logic gates. Combine two gates and you can add two one-bit numbers.",
+      "why": {
+        "title": "This circuit is a half adder",
+        "body": "<strong>XOR</strong> gives the sum bit. <strong>AND</strong> gives the carry bit. To add larger numbers, a full adder also accepts a carry from the previous column. Real processors can calculate several carries in parallel."
+      },
+      "try": "Turn both inputs on. Read <b>carry</b> first, then <b>sum</b>. Click each row of the truth table and see whether changing A and B in opposite directions changes the result.",
+      "extra": {
+        "title": "Voltage, logic and state"
+      },
+      "quiz": {
+        "question": "A full adder receives A = 1, B = 0 and carry-in = 1. What are carry-out and sum, in that order?",
+        "options": [
+          "0 and 1",
+          "1 and 0",
+          "1 and 1"
+        ],
+        "feedback": [
+          "That would give 1. Include the incoming carry in the addition.",
+          "1 + 0 + 1 = 2, written 10 in binary. The high bit is the carry.",
+          "11 in binary means 3. Only two of the three inputs are high."
+        ]
+      },
+      "strings": {
+        "truth_table": "Truth table",
+        "carry": "Carry",
+        "sum": "Sum",
+        "a_equals_b_equals": "A equals {p0}, B equals {p1}",
+        "inputs": "Inputs",
+        "binary_result": "Binary result",
+        "decimal": "Decimal",
+        "one_column_overflows": "One column overflows",
+        "exactly_one_input_is_high": "Exactly one input is high",
+        "both_inputs_are_low": "Both inputs are low",
+        "1_1_is_10_in_binary_xor": "1 + 1 is 10 in binary. XOR produces 0 in the ones column. AND sends a carry of 1 to the twos column.",
+        "xor_outputs_1_when_the": "XOR outputs 1 when the inputs differ. AND stays at 0 because it needs both inputs to be 1.",
+        "neither_gate_has_an_active": "Neither gate has an active output. The result is 00, with no carry.",
+        "voltage_measures_electrical": "Voltage measures electrical potential difference. Current measures the flow of charge. A digital input treats low and high voltage ranges as 0 and 1, leaving a gap for uncertainty. The precise thresholds depend on the circuit.",
+        "a_cmos_inverter_uses": "A CMOS inverter uses complementary transistors. A low input enables a path to the high supply and a high input enables a path to ground. That creates a NOT gate. OR outputs 1 when at least one input is 1. XOR requires exactly one high input for this two-input gate.",
+        "const_sum_a_b_carryin_const": "const sum   = a ^ b ^ carryIn\nconst carry = (a &amp; b) | ((a ^ b) &amp; carryIn)",
+        "these_are_combinational": "These are combinational circuits. Once signals settle, their outputs depend on the current inputs. A flip-flop can hold one bit across time. Put several together and you have a register."
+      }
+    },
+    "cpu-instructions": {
+      "name": "CPU instructions",
+      "group": "The processor",
+      "title": "Step inside the CPU",
+      "lead": "What happens when you run <code>bytes[0]++</code>? Step through an 8-bit CPU model with one working register. Watch when the value changes inside the processor and when it changes in memory.",
+      "why": {
+        "title": "Instructions change state",
+        "body": "The <strong>instruction set architecture</strong> (ISA) defines what instructions do. A register holds bits close to the processing logic. At a clock edge, a register can capture a computed result for the next operation."
+      },
+      "try": "Stop at <b>step 6</b> and compare R0 with memory. Continue to step 9. Repeat with <b>Start at 255</b>. Why is the final value zero?",
+      "extra": {
+        "title": "From JavaScript to machine instructions"
+      },
+      "quiz": {
+        "question": "You stop immediately after executing ADD. Which state has changed since the LOAD completed?",
+        "options": [
+          "The working register holds the incremented value. The data byte is unchanged.",
+          "The data byte holds the incremented value. The working register is unchanged.",
+          "Both the register and the data byte have been incremented."
+        ],
+        "feedback": [
+          "The ALU writes its result into R0. STORE is a separate instruction in this CPU.",
+          "The ADD here targets R0. Only STORE writes to the data address.",
+          "A register is separate storage. Changing its contents does not update the byte that was loaded."
+        ]
+      },
+      "strings": {
+        "load_0x10": "LOAD [0x10]",
+        "store_0x10": "STORE [0x10]",
+        "ready_to_fetch": "Ready to fetch",
+        "the_program_counter_pc_holds": "The program counter (PC) holds the address of the next instruction. Our program starts at instruction 0. The byte at data address 0x10 holds ",
+        "fetch_load": "Fetch LOAD",
+        "copy_instruction_0_into_the": "Copy instruction 0 into the instruction register (IR). Advance the PC to 1, the instruction to fetch next.",
+        "decode_load": "Decode LOAD",
+        "the_control_circuit": "The control circuit interprets LOAD as a memory read. Its operand, 0x10, tells the CPU which byte to read.",
+        "execute_load": "Execute LOAD",
+        "copy_from_memory_into": "Copy {v} from memory into register R0. Reading the byte leaves memory unchanged.",
+        "fetch_add": "Fetch ADD",
+        "read_instruction_1_into_the": "Read instruction 1 into the IR. The program counter advances to 2. R0 still holds the byte we loaded.",
+        "decode_add": "Decode ADD",
+        "the_control_circuit_selects": "The control circuit selects addition in the arithmetic logic unit (ALU). The 1 is an immediate value encoded in this instruction.",
+        "execute_add": "Execute ADD",
+        "after_the_ninth_bit_is": " after the ninth bit is discarded",
+        "the_alu_computes_1_r0": "The ALU computes {v} + 1. R0 receives {n}{p0}. The memory byte still contains {v}.",
+        "fetch_store": "Fetch STORE",
+        "instruction_2_enters_the_ir": "Instruction 2 enters the IR. The PC advances to 3, just past this three-instruction program.",
+        "decode_store": "Decode STORE",
+        "the_control_circuit_selects_2": "The control circuit selects R0 as the source and address 0x10 as the destination. The write has not happened yet.",
+        "execute_store": "Execute STORE",
+        "the_memory_byte_becomes_the": "The memory byte becomes {n}. The program has finished. A real CPU can satisfy the store using a cache and a store buffer before DRAM is updated.",
+        "start_at_41": "Start at 41",
+        "start_at_255": "Start at 255",
+        "initial_byte": "Initial byte",
+        "step_9": "Step {t} / 9",
+        "program": "Program",
+        "memory_0x10": "Memory [0x10]",
+        "cpu_core": "CPU core",
+        "fetch": "Fetch",
+        "decode": "Decode",
+        "execute": "Execute",
+        "add_selected": "ADD selected",
+        "a_javascript_engine_can": "A JavaScript engine can interpret bytecode or generate optimized machine code for an ISA such as x86-64 or Arm. The sequence here illustrates the semantics of updating a byte. A particular engine may check bounds, use different instructions or eliminate the update if no result is observable.",
+        "const_bytes_new_uint8array": "const bytes = new Uint8Array([41])\nbytes[0]++   // read, add, write back",
+        "we_use_separate_instruction": "We use separate instruction and data addresses. One step is a conceptual phase. Real processors can overlap instructions in a pipeline, execute independent operations out of order and retire several instructions per clock cycle. A branch can redirect the PC, which is how machine code implements loops and decisions."
+      }
+    },
+    "clocks-power": {
+      "name": "Clocks & power",
+      "group": "The processor",
+      "title": "What does a GHz buy you?",
+      "lead": "One gigahertz means a billion clock cycles per second. How fast a job finishes also depends on the work done per cycle, time spent waiting and how much heat the system can remove.",
+      "why": {
+        "title": "Frequency and throughput",
+        "body": "At 2 GHz with an average of two instructions per active cycle, a core completes four billion instructions per second of active work. Cache misses, dependencies and branch prediction can all change the observed IPC."
+      },
+      "try": "Set the fixed wait to zero and compare <b>2 GHz</b> with <b>4 GHz</b>. Now add 16 ms of waiting. Finally request 5 GHz with the power limit at 30 W. Which change still helps?",
+      "extra": {
+        "title": "Timing, heat and the limits of this model"
+      },
+      "quiz": {
+        "question": "A task spends 5 ms computing and 15 ms waiting. If computing becomes twice as fast and the wait stays fixed, what is the new time?",
+        "feedback": [
+          "Only the 5 ms of compute time can be divided by two.",
+          "The new time is 2.5 ms of work plus 15 ms of waiting.",
+          "The wait still dominates, but the faster compute phase saves 2.5 ms."
+        ]
+      },
+      "strings": {
+        "24_million_instructions": "24 million instructions",
+        "requested_clock": "Requested clock",
+        "ghz": " GHz",
+        "active_instructions_cycle": "Active instructions / cycle",
+        "fixed_wait": "Fixed wait",
+        "dynamic_power_limit": "Dynamic power limit",
+        "computing": "Computing",
+        "waiting": "Waiting",
+        "reference_2_ghz": "Reference · 2 GHz",
+        "reference_time_in": "Reference time in milliseconds, ",
+        "computing_2": " computing, ",
+        "current_ghz": "Current · {p0} GHz",
+        "current_time_in_milliseconds": "Current time in milliseconds, ",
+        "effective_clock": "Effective clock",
+        "dynamic_power": "Dynamic power",
+        "vs_2_ghz": "vs. 2 GHz",
+        "the_power_limit_caps_the": "The power limit caps the clock",
+        "waiting_takes_longer_than": "Waiting takes longer than computing",
+        "count_cycles_and_work_per": "Count cycles and work per cycle",
+        "the_model_caps_the_clock_at": "The model caps the clock at ",
+        "ghz_to_stay_within": " GHz to stay within ",
+        "the_fixed_wait_is": "The fixed wait is independent of CPU speed.",
+        "computing_takes_ms_at_ghz": "Computing takes {p0} ms at {p1} GHz and {ipc} active instructions per cycle (IPC). Add {wait} ms of waiting to get {p2} ms. {p3}",
+        "compute_time": "Compute time",
+        "instruction_count_active_ipc": "= instruction count ÷ (active IPC × cycles per second). We hold the instruction count and active IPC fixed for each clock comparison. The wait is separate and cannot overlap the work. If you measured IPC across all cycles, adding the same stalls again would double-count them.",
+        "power": "Power",
+        "is_energy_per_second_one": "is energy per second. One watt is one joule per second. Switching power approximately scales with switching activity × capacitance × voltage² × frequency. Here we use an illustrative 10 W per GHz at fixed voltage and cap the effective frequency. There is no leakage or thermal history in the calculation.",
+        "higher_frequencies_can": "Higher frequencies can require higher voltage. Real chips adjust voltage and clock rates based on load, temperature and power limits. A short boost and sustained operation can look very different. No control here changes your device.",
+        "waiting_suffix": " waiting"
+      }
+    },
+    "cache-locality": {
+      "name": "Cache locality",
+      "group": "Memory & I/O",
+      "title": "Same data, different speed",
+      "lead": "Two loops read exactly the same 16 numbers. One reads neighbors. The other jumps between rows. See how a tiny CPU cache changes the cost of each loop.",
+      "why": {
+        "title": "Locality makes caches useful",
+        "body": "<strong>Spatial locality</strong> means nearby data will be useful soon. <strong>Temporal locality</strong> means the same data will be useful again. A cache holds copies of recently accessed blocks so a core can avoid slower memory reads."
+      },
+      "try": "Finish all reads with <b>two cache lines</b>, then switch the access order. Leave column order selected and change the capacity to <b>four lines</b>. Why does the gap disappear?",
+      "extra": {
+        "title": "The memory hierarchy and a JavaScript loop"
+      },
+      "quiz": {
+        "question": "A fresh cache holds one four-value line. You read indices 0, 1, 4, then 0. How many misses occur?",
+        "options": [
+          "One",
+          "Two",
+          "Three"
+        ],
+        "feedback": [
+          "The first read loads indices 0–3. Index 4 needs a different line.",
+          "Index 4 evicts the only resident line, so the last read must load the first line again.",
+          "Miss at 0, hit at 1, miss at 4 and miss again at 0. Capacity matters as much as reuse."
+        ]
+      },
+      "strings": {
+        "by_row": "By row",
+        "by_column": "By column",
+        "access_order": "Access order",
+        "cache_lines": "Cache lines",
+        "ram_array_indices": "RAM · array indices",
+        "cpu_cache_lines": "CPU cache · {cap} lines",
+        "each_line_holds_four": "Each line holds four adjacent values.",
+        "access_16": "Access {t} / 16",
+        "hit": "Hit",
+        "miss": "Miss",
+        "hits_misses": "Hits / misses",
+        "cost": "Cost",
+        "start_with_an_empty_cache": "Start with an empty cache",
+        "loop_complete": " · loop complete",
+        "one_read_costs_1_cycle_on_a": "One read costs 1 cycle on a hit or 20 cycles on a miss in this model. Use the skip button to finish all 16 reads.",
+        "index_is_already_cached_so": "Index {index} is already cached, so the read costs 1 cycle.",
+        "evict_indices": " Evict indices ",
+        "load_indices_for_20_cycles": "Load indices {p0}–{p1} for 20 cycles.{p2}",
+        "both_orders_now_cost_the": "Both orders now cost the same.",
+        "column_order_keeps_replacing": "Column order keeps replacing lines before it can reuse them.",
+        "row_order_uses_all_four": "Row order uses all four values before moving on.",
+        "read": "Read",
+        "registers_hold_immediate": "Registers hold immediate operands. A small cache is usually built from fast static RAM (SRAM), which holds its state while powered without the periodic refresh required by dynamic RAM. A core can look for data in L1 cache, then larger caches such as L2 and a shared last-level cache, before reaching main memory. Hardware designs differ. A miss in L1 may still hit in L2.",
+        "const_a_new_uint32array_16": "const a = new Uint32Array(16)\nlet sum = 0\nfor (let row = 0; row &lt; 4; row++) {\n  for (let col = 0; col &lt; 4; col++) {\n    sum += a[4 * row + col]\n  }\n}\n// Swap the loops to visit by column.",
+        "we_assume_a_16_byte_aligned": "We assume a 16-byte-aligned array and four 4-byte values per line. A new line can use any slot, replacing the least recently used (LRU) line when full. All reads are serialized. The displayed costs include the entire read. Real caches have different line sizes, placement rules, prefetching and overlapping misses. These cycle counts illustrate locality. They cannot predict JavaScript performance on a specific machine.",
+        "cycles_suffix": " cycles",
+        "at_index": "{what} at index {index}"
+      }
+    },
+    "virtual-memory": {
+      "name": "Virtual memory",
+      "group": "Memory & I/O",
+      "title": "When RAM runs short",
+      "lead": "A program uses virtual addresses. Hardware translates them into physical addresses with help from the operating system. Follow a file that spans three pages through a small pool of RAM.",
+      "why": {
+        "title": "A page is a unit of mapping",
+        "body": "The memory management unit (MMU) uses page tables to translate addresses and enforce permissions. A <strong>frame</strong> is a page-sized region of physical memory. The translation lookaside buffer (TLB) caches recent mappings."
+      },
+      "try": "Run all nine reads using <b>two frames</b>, then switch to <b>three</b>. The same addresses now cause fewer faults. Watch how the low three hexadecimal digits stay unchanged across each translation.",
+      "extra": {
+        "title": "Page faults, swapping and isolation"
+      },
+      "quiz": {
+        "question": "A translation is missing from the TLB, but the page table shows the page is resident and readable. What is required?",
+        "options": [
+          "Read the whole page from storage",
+          "Look up the existing mapping",
+          "Evict a different RAM frame"
+        ],
+        "feedback": [
+          "The bytes are already in RAM. It is the shortcut to their location that is missing.",
+          "A page-table lookup can provide the mapping. A TLB miss alone does not imply a storage read.",
+          "No new physical frame is required to use an existing resident mapping."
+        ]
+      },
+      "strings": {
+        "ram_frames": "RAM frames",
+        "physical_frames": "Physical frames",
+        "4_kib_pages": "4 KiB pages",
+        "page_table": "Page table",
+        "frame": "Frame ",
+        "absent": "Absent",
+        "physical_ram": "Physical RAM",
+        "free": "Free",
+        "page": "Page ",
+        "read_9": "Read {t} / 9",
+        "resident": "Resident",
+        "page_fault": "Page fault",
+        "virtual_address": "Virtual address",
+        "physical_address": "Physical address",
+        "page_faults": "Page faults",
+        "is_already_present": " is already present",
+        "page_fault_on": "Page fault on ",
+        "three_pages": "Three pages, {n} frames",
+        "use_the_existing_mapping": "Use the existing mapping.",
+        "drop_clean_page": "Drop clean page ",
+        "the_os_loads": "The OS loads {page} into frame {frame} and retries the read.",
+        "with_two_frames_every_read": " With two frames, every read faults.",
+        "after_the_first_three_reads": " After the first three reads the whole working set fits.",
+        "the_page_offset_stays_the": "{p0} The page offset {p1} stays the same.{p2}",
+        "a_b_and_c_are_read_only": "A, B and C are read-only pages backed by a file. Start reading to see the operating system make a page resident and update the page table.",
+        "read": "Read",
+        "in_this_model_a_page_holds_4": "In this model a page holds 4,096 bytes. The bottom 12 bits of an address give the byte offset. The other bits identify the page. A different process can use the same virtual address with a different physical mapping.",
+        "a_tlb_miss_can_require_a": "A TLB miss can require a page-table lookup without any page fault. If a valid page is absent, the OS may allocate a zero-filled page, find a copy in RAM or fetch data from storage. An illegal access can instead trigger a program error.",
+        "our_clean_file_pages_can_be": "Our clean file pages can be discarded and loaded again. Modified data may need to be written back first. An OS can move some anonymous memory to swap. Continual eviction and reloading is called thrashing. Real operating systems use more complex policies than this LRU example."
+      }
+    },
+    "storage-io": {
+      "name": "Storage & I/O",
+      "group": "Memory & I/O",
+      "title": "Waiting versus moving bytes",
+      "lead": "An SSD read and a network request both take time to start. After that, bandwidth determines how quickly bytes arrive. Compare one large transfer with the same data split across sequential requests.",
+      "why": {
+        "title": "Different bottlenecks need different fixes",
+        "body": "<strong>Latency</strong> is the wait for a result to begin arriving. <strong>Bandwidth</strong> is the data rate once the transfer is underway. Batching saves repeated startup costs. Larger payloads benefit more from bandwidth."
+      },
+      "try": "Choose the <b>network example</b> with 16 requests. Double the bandwidth from 25 to 50 MB/s. Now change to one request. Which change saves more time for 4 MB?",
+      "extra": {
+        "title": "From an async read to hardware"
+      },
+      "quiz": {
+        "question": "Four sequential reads each wait 2 ms and then transfer 1 MB at 500 MB/s. How long do they take altogether?",
+        "feedback": [
+          "Each read takes 2 ms of startup and 2 ms of data movement. Four reads take 16 ms.",
+          "10 ms assumes one startup for a single combined 4 MB read.",
+          "8 ms accounts for only one of the two costs. The four delays and the four transfers each take 8 ms."
+        ]
+      },
+      "strings": {
+        "requests_milliseconds": "{k} requests, {p0} milliseconds waiting and {p1} transferring",
+        "ssd_example": "SSD example",
+        "network_example": "Network example",
+        "total_data": "Total data",
+        "bandwidth": "Bandwidth",
+        "mb_s": " MB/s",
+        "start_delay_per_request": "Start delay per request",
+        "sequential_requests": "Sequential requests",
+        "requests": "Requests",
+        "start_delay": "Start delay",
+        "transfer": "Transfer",
+        "one_request": "One request",
+        "kb": "{n} × {p0} kB",
+        "total_waiting": "Total waiting",
+        "moving_bytes": "Moving bytes",
+        "effective_rate": "Effective rate",
+        "one_request_pays_the_delay": "One request pays the delay once",
+        "start_delays_dominate": "Start delays dominate",
+        "moving_the_data_dominates": "Moving the data dominates",
+        "combining_the_requests_would": "Combining the requests would save ",
+        "ms_in_this_model": " ms in this model.",
+        "there_is_no_extra_startup": "There is no extra startup cost to remove.",
+        "ms_of_startup_plus_ms_of": "{n} × {lat} ms of startup plus {p0} ms of transfer gives {p1} ms. {p2}",
+        "for_a_local_read_the_os": "For a local read, the OS first checks cached pages. On a miss, the storage driver can submit a request to an SSD controller. NVMe is a command protocol commonly used over PCI Express. The drive reads nonvolatile flash memory. DMA lets a controller transfer data into RAM. Completion may be signaled by an interrupt or discovered by polling.",
+        "a_network_interface": "A network interface controller moves packets between the machine and a network. An asynchronous API lets other work proceed while a transfer is pending. A sequence of dependent",
+        "calls_can_still_pay_each": "calls can still pay each delay in turn.",
+        "for_const_part_of_parts": "for (const part of parts) {\n  await readPart(part)  // one outstanding request\n}",
+        "the_model_assumes_identical": "The model assumes identical per-request delays, no overlap and an otherwise idle link. Real systems can overlap work and share a bandwidth limit. Combining requests can increase time to the first useful result. Here 1 MB = 1,000,000 bytes and 1 MB/s = 8 Mb/s."
+      }
+    },
+    "cores-speedup": {
+      "name": "Cores & speedup",
+      "group": "Parallel work",
+      "title": "How much do more cores help?",
+      "lead": "Imagine a 100 ms image-processing job. Some work must happen in order. The rest can be shared evenly across CPU cores. Change the split and see where extra cores stop paying off.",
+      "why": {
+        "title": "Amdahl’s law",
+        "body": "For a fixed workload, the ideal time fraction is <strong>s + (1 − s) / N</strong>, where s is the serial fraction and N is the number of cores. Speedup is the reciprocal. The ceiling assumes no coordination cost."
+      },
+      "try": "Set the serial fraction to <b>20%</b>. Compare four and eight cores. Add <b>3 ms</b> of setup per extra core and compare them again. Which arrangement finishes sooner?",
+      "extra": {
+        "title": "Cores, threads and JavaScript workers"
+      },
+      "quiz": {
+        "question": "One quarter of a fixed job is serial. With four cores and zero overhead, what is the ideal speedup?",
+        "options": [
+          null,
+          "About 2.29×"
+        ],
+        "feedback": [
+          "Fourfold speedup would require the entire job to be parallel. Here a quarter stays serial.",
+          "The time fraction is 0.25 + 0.75 / 4 = 0.4375. Its reciprocal is approximately 2.29.",
+          "Compute the remaining time first. The parallel 75% takes 18.75% of the original time. Add the serial 25%, then take the reciprocal."
+        ]
+      },
+      "strings": {
+        "cores": "Cores",
+        "cpu_cores": "CPU cores",
+        "serial_fraction": "Serial fraction",
+        "setup_per_extra_core": "Setup per extra core",
+        "serial": "Serial",
+        "setup": "Setup",
+        "parallel": "Parallel",
+        "one_core": "One core",
+        "one_core_100_milliseconds": "One core, 100 milliseconds",
+        "cores_each_has_milliseconds": "{n} cores, each has {p0} milliseconds of parallel work after {p1} milliseconds of serial work and overhead.",
+        "time": "Time",
+        "speedup": "Speedup",
+        "ideal_ceiling": "Ideal ceiling",
+        "setup_costs_more_than_you": "Setup costs more than you save",
+        "the_whole_job_is_serial": "The whole job is serial",
+        "the_serial_part_sets_a_limit": "The serial part sets a limit",
+        "even_unlimited_cores_cannot": "Even unlimited cores cannot remove the ",
+        "ms_serial_section": " ms serial section.",
+        "with_no_serial_work_the": "With no serial work, the ideal speedup has no finite ceiling.",
+        "ms_in_order_ms_of_setup_ms": "{a} ms in order + {p0} ms of setup + {p1} ms of work per core = {p2} ms. {p3}",
+        "a_cpu_core_has_execution": "A CPU core has execution resources. A software thread is a sequence of instructions the operating system can schedule. One core can alternate between threads, giving concurrency. Separate cores can run simultaneously, giving parallelism. Simultaneous multithreading (SMT) allows hardware threads to share a core’s resources.",
+        "javascript_work_on_one": "JavaScript work on one browser main thread does not spread across cores simply because you use promises. Web Workers can run CPU work in parallel. Communication, task setup, memory bandwidth and uneven partitions reduce speedup. SIMD is another kind of parallelism where one instruction operates on several data elements.",
+        "the_chart_assigns_one_worker": "The chart assigns one worker per core and a fixed setup cost per additional worker. In real systems a reusable worker pool can amortize setup across many jobs."
+      }
+    },
+    "race-conditions": {
+      "name": "Race conditions",
+      "group": "Parallel work",
+      "title": "Where did the second +1 go?",
+      "lead": "Two workers each increment one shared counter. You control which worker runs next. Make an update disappear, then see what changes when the increment is atomic.",
+      "why": {
+        "title": "Coherence and atomicity",
+        "body": "<strong>Cache coherence</strong> keeps copies of the same memory location consistent across cores. Even when cores agree on the order of writes, another worker can interleave its actions with a multi-step update. An <strong>atomic read-modify-write</strong> makes this increment indivisible to other workers accessing the same counter."
+      },
+      "try": "Click <b>A · Load</b>, then <b>B · Load</b>. Finish both workers. Replay with a serial schedule, then select <b>Atomic add</b>. Which change makes every possible order work?",
+      "extra": {
+        "title": "How to express this in JavaScript"
+      },
+      "quiz": {
+        "question": "Two workers use separate atomic loads and atomic stores to implement an increment. Can they still lose an update?",
+        "options": [
+          "No, because every individual memory access is atomic.",
+          "Only if they execute on different physical cores.",
+          "Yes, both loads can run before either store."
+        ],
+        "feedback": [
+          "The complete read-modify-write sequence is still split into independent operations.",
+          "A scheduler can switch threads between operations on one core. Parallel execution is unnecessary for this race.",
+          "Both can read 0 and later store 1. Use a single atomic read-modify-write or protect the whole sequence."
+        ]
+      },
+      "strings": {
+        "atomic_add": "Atomic add",
+        "load": "Load",
+        "add": "Add",
+        "store": "Store",
+        "read_add_write": "Read / add / write",
+        "increment_method": "Increment method",
+        "shared_counter": "Shared counter",
+        "expected_after_both_2": "Expected after both · 2",
+        "worker": "Worker {p0}",
+        "old": "Old",
+        "local": "Local",
+        "done": "Done",
+        "custom_schedule": "Custom schedule",
+        "schedule": "Schedule",
+        "interleaved": "Interleaved",
+        "serial": "Serial",
+        "playback_schedule": "Playback schedule",
+        "lost_update_final_value_1": "Lost update · final value 1",
+        "both_increments_survived": "Both increments survived",
+        "worker_2": "Worker {p0} · {p1}",
+        "pick_a_worker_or_play_the": "Pick a worker or play the schedule",
+        "both_workers_loaded_0": "Both workers loaded 0, computed 1 and stored 1. The last write replaced an equally new value. The counter should be 2.",
+        "each_atomic_add_observes_the": "Each atomic add observes the previous completed update. The two increments take effect in a single order.",
+        "the_second_worker_loaded_1": "The second worker loaded 1 after the first store. This schedule worked, but the code still admits a lost update.",
+        "use_the_buttons_inside_each": "Use the buttons inside each worker to choose its next operation. Play follows the selected schedule from a fresh start, or continues your partial trace.",
+        "imagine_two_workers_sharing": "Imagine two workers sharing the same",
+        "each_has_an_int32array_view": ". Each has an Int32Array view named",
+        "these_are_alternative": ". These are alternative operations, performed once per worker.",
+        "multiple_operations": "// Multiple operations, vulnerable to lost updates\ncounter[0]++\n\n// One atomic read-modify-write\nconst oldValue = Atomics.add(counter, 0, 1)",
+        "this_is_a_simulation_of_a": "This is a simulation of a possible interleaving. There are no live threads in the workbook. Browser use of shared memory normally requires a secure, cross-origin-isolated context. Separate workers with private copies of a regular array would have a different problem.",
+        "an_atomic_increment_covers": "An atomic increment covers one location. To maintain an invariant across multiple fields, consider a lock or single-owner message passing. Even correct atomic operations can slow down when many cores contend for one cache line."
+      }
+    },
+    "gpu-frames": {
+      "name": "GPU & frames",
+      "group": "Parallel work",
+      "title": "Can you sustain 60 FPS?",
+      "lead": "Render a mountain scene with hundreds of snow sprites. The CPU prepares drawing commands while the GPU shades pixels. Find out which stage limits how often a new frame can be ready.",
+      "why": {
+        "title": "Throughput differs from latency",
+        "body": "The CPU can prepare frame N + 1 while the GPU renders frame N. With ideal overlap, the interval approaches <strong>max(CPU, GPU)</strong>. One particular frame must still pass through both stages, and presentation can add more delay."
+      },
+      "try": "At 600 sprites, turn on <b>Batch 50</b> to get under 16.67 ms. Then set resolution to <b>2×</b>. Why does doubling both dimensions increase the pixel work fourfold? Find a scale that restores 60 FPS.",
+      "extra": {
+        "title": "Follow a draw call through the pipeline"
+      },
+      "quiz": {
+        "question": "For an ideal pipeline, the CPU needs 9 ms per frame and the GPU needs 19 ms. At 60 FPS, which change alone meets the time budget?",
+        "options": [
+          "Reduce CPU time to 4 ms.",
+          "Reduce GPU time to 15 ms.",
+          "Double the monitor refresh rate."
+        ],
+        "feedback": [
+          "The GPU still takes 19 ms, which exceeds the 16.67 ms budget.",
+          "The slower stage would take 15 ms. That is within the 16.67 ms budget under the overlap assumption.",
+          "A display cannot make the GPU finish its work sooner. A 120 FPS target would also halve the time budget."
+        ]
+      },
+      "strings": {
+        "one_draw_per_sprite": "One draw per sprite",
+        "batch_50": "Batch 50",
+        "draw_submission": "Draw submission",
+        "pixels": "{p0} × {p1} pixels",
+        "snow_sprites": "Snow sprites",
+        "resolution_scale": "Resolution scale",
+        "target_fps": "Target FPS",
+        "target_frames_per_second": "Target frames per second",
+        "cpu_simulation_submission": "CPU · simulation & submission",
+        "gpu_render": "GPU · render",
+        "frame_interval": "Frame interval",
+        "throughput": "Throughput",
+        "slower_stage": "Slower stage",
+        "within": "Within",
+        "over": "Over",
+        "the_fps_budget": "{p0} the {hz} FPS budget",
+        "the_cpu_still_has_more_work": "The CPU still has more work per frame. Reduce simulation or submission costs.",
+        "submitting": "Submitting {calls} calls costs {ms} ms on the CPU. Try batching compatible sprites.",
+        "the_gpu_takes_longer": "The GPU takes longer. Reducing the resolution scale lowers the pixel count in both dimensions.",
+        "with_overlapping_frames_the": "With overlapping frames, the slower stage sets the ideal interval. {p0}",
+        "the_cpu_prepares_commands": "The CPU prepares commands. The GPU transforms vertices, rasterizes triangles into fragments and runs shader code. A fragment shader may read a texture. Blending can combine its output with an existing pixel in a frame buffer. Batching compatible sprites reduces CPU submission work.",
+        "the_illustrated_scene_is_a": "The illustrated scene is a preview. The timings are synthetic. At scale 1, our base resolution is 800 × 450. Each batch holds up to 50 sprites.",
+        "cpu_ms_2_0_003_sprites_0_03": "CPU ms = 2 + 0.003 × sprites + 0.03 × draws\nGPU ms = 1.5 + 0.003 × sprites + 4 × scale²\nBudget in ms = 1000 / target FPS",
+        "a_high_device_pixel_ratio": "A high device pixel ratio can multiply canvas pixel count. Shader complexity, transparent overdraw and memory traffic can also matter. The FPS readout is steady-state capacity before display limits. Real frame times vary with synchronization, compositing, garbage collection and refresh timing. Profile the actual workload."
+      }
+    },
+    "find-the-bottleneck": {
+      "name": "Find the bottleneck",
+      "group": "Final challenge",
+      "title": "Find the bottleneck",
+      "lead": "You have three performance problems and a budget for one change in each. Read the evidence, choose an intervention and compare the result with the target.",
+      "why": {
+        "title": "Change one variable at a time",
+        "body": "Start from a measurable symptom. Separate compute, waiting, memory traffic and rendering. Change the factor you suspect and repeat the same workload. If the result contradicts your prediction, revise the explanation."
+      },
+      "try": "Solve all three cases. For each one, explain why a plausible alternative fails. A change can speed up one component and leave the end-to-end result almost unchanged.",
+      "extra": {
+        "title": "A practical profiling checklist"
+      },
+      "quiz": {
+        "question": "A 100 ms action spends 80 ms waiting on a dependent read and 20 ms computing. Which change can bring it below 60 ms without overlap?",
+        "options": [
+          "Run the CPU four times faster.",
+          "Cut the read wait to 35 ms.",
+          "Eliminate all computation."
+        ],
+        "feedback": [
+          "The compute part falls to 5 ms, leaving 85 ms overall.",
+          "35 ms of waiting plus 20 ms of work is 55 ms. Improving the dominant cost meets the target.",
+          "Even free computation leaves the 80 ms wait on the critical path."
+        ]
+      },
+      "strings": {
+        "before": "Before",
+        "after": "After",
+        "case": "Case",
+        "of_3_solved": "{number} of 3 solved",
+        "observed_workload": "Observed workload",
+        "choose_one_change": "Choose one change",
+        "make_your_prediction": "Make your prediction",
+        "target_reached": "Target reached",
+        "still_over_budget": "Still over budget",
+        "the_measured_quantity_must": "The measured quantity must fall to ",
+        "or_less_each_choice_starts": " or less. Each choice starts from the same baseline.",
+        "next_case": "Next case",
+        "review_lab": "Review lab {p0}",
+        "reproduce_the_slow_action": "Reproduce the slow action and define your measurement. Track cold starts separately from warm ones. Use the same input and compare several runs. Look at slow frames and tail latency as well as averages.",
+        "for_a_browser_workload": "For a browser workload, inspect main-thread tasks and network timing first. Compare a lower rendering resolution with fewer draw calls. For a memory-heavy loop, compare layouts with identical outputs. For parallel work, chart speedup against worker count. Watch for heat, background activity and warm-up effects.",
+        "make_one_change_retest_and": "Make one change, retest and check the resulting trade-off. A faster scene may use more memory or look less sharp. A bundled asset may take longer to update independently."
+      }
+    }
+  }
+}

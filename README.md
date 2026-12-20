@@ -1,0 +1,160 @@
+# Hardware Lab
+
+**English** · [Български](README.bg.md)
+
+Interactive tutorials on how a computer works, from a single transistor up to the browser, the operating system and a working 8-bit CPU. Each lesson is a small simulation. You change its inputs, predict the result, step through what the hardware does, and then solve a challenge.
+
+The site is static. It has no backend and no account, and your progress and notes stay in your browser. The site is in **Bulgarian and English**.
+
+## What's inside
+
+**The learning path.** It is best taken in order.
+
+| # | Module | Lessons | What you learn |
+|---|---|---|---|
+| 01 | Foundations | 12 | Bits and bytes, logic gates, and the journey of one image through a computer |
+| 02 | Electronics | 13 | Transistors, digital logic, the ALU, registers, caches, RAM, SSD and GPU |
+| 03 | Architecture | 6 | Motherboard, PCIe, DMA and interrupts, clocks, thermals and booting |
+| 04 | Operating systems | 10 | Virtual memory, processes and threads, scheduling, files and synchronisation |
+| 05 | From code to hardware | 10 | JavaScript, V8, the event loop, browser rendering, networking and databases |
+| 06 | Performance | 7 | Cache locality, data layout, parallelism, frame budgets and queues |
+| 07 | Build an 8-bit computer | 12 | Assemble a processor from transistors up to an assembler, then program it |
+
+**Deep dives.** These are optional and focus on one component each. Related lessons on the path link to them.
+
+| Deep dive | Lessons | Topics |
+|---|---|---|
+| SSD | 5 | NAND cells, writing and erasing, IOPS, queues and sustained writes |
+| RAM | 5 | DRAM cells, rows and banks, DDR timings and memory in JavaScript |
+| CPU | 5 | Core, pipeline, branch prediction, cache and two cores |
+| GPU | 5 | From draw command to frame: rasterisation, textures and parallel threads |
+| Display | 5 | Panel, pixel density, FPS and Hz, VSync and input latency |
+
+A lesson combines:
+
+- a question that frames it, and the core idea;
+- an interactive model you can step through;
+- a challenge or a short quiz to check yourself;
+- glossary terms and links to related lessons;
+- your own notes, which you can export.
+
+Module 04 already uses the complete lesson template. That template adds a "how the model simplifies" note, takeaways and "where you meet this", and the other modules are being moved to it (see [Roadmap](#roadmap)).
+
+### Translation status
+
+| | Bulgarian | English |
+|---|---|---|
+| Interface | ✓ | ✓ |
+| 01 Foundations | ✓ | ✓ (original) |
+| 04 Operating systems | ✓ (original) | ✓ |
+| Other modules | ✓ (original) | in progress |
+
+An untranslated lesson is shown in its original language, with a short notice.
+
+## Running it locally
+
+It needs Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev        # dev server with hot reload
+npm run build      # production build into dist/
+npm run preview    # serve dist/ the way GitHub Pages will
+```
+
+URLs use the hash: `#/<lang>/<module>/<lesson>`, for example `#/en/systems/virtual-memory`. Every lesson can be linked to directly, and switching language keeps you on the same lesson.
+
+## Project structure
+
+```
+index.html                  entry page
+src/
+  main.js                   boot, routing, language switch, translation notice
+  app/                      landing page, router, module loader, cross-links
+  core/                     i18n (t(), number formatting), content loader, storage
+  engines/sim/              simulation engine (modules 02–07) + SVG/drawing kit
+  engines/lab/              lab engine (foundations + deep dives)
+  lessons/registry.js       module order, engine and source language
+  lessons/links.js          "see also" links between lessons
+  lessons/<module>/index.js lesson logic: models, diagrams, challenge answers
+  content/<lang>/ui.json    interface text, module titles
+  content/<lang>/<module>.json   all lesson text for one module
+  styles/                   shell, sim, lab and foundations styles
+scripts/
+  check-content.mjs         content and translation validator
+  content/reorder.mjs       reorder the lessons of a module
+  port/, golden-legacy.mjs  one-off migration from the original HTML files
+tests/                      Vitest: app shell, UI regression, model regression
+docs/ANALYSIS.md            analysis of the original tutorials and the roadmap
+legacy/                     the original generated HTML files (kept for reference)
+```
+
+### Text is separate from logic
+
+Lesson code never contains sentences. It refers to text by key, and the text lives in `src/content/<lang>/<module>.json`:
+
+```js
+// src/lessons/systems/index.js
+tx("virtual-memory.tlb_dava_ramkata")
+tx("virtual-memory.izvazhdame_i_anulirame", { ev })   // "{ev}" placeholder
+```
+
+The same JSON shape exists for each language, and `registry.js` records which language a module was written in. When a key is missing in one language, the other language is shown instead.
+
+A lesson in the simulation modules has these text fields:
+
+| Field | Purpose |
+|---|---|
+| `title` | the question the lesson answers |
+| `core`, `assume` | the core idea; how the model simplifies reality |
+| `terms[]` | glossary entries: `name` ("Term (English term)"), `def`, `example` |
+| `inputs`, `fields`, `strings` | control labels, trace columns, trace sentences |
+| `target`, `hint`, `trade` | the challenge, a hint, and the trade-off |
+| `takeaways[]`, `where` | what to remember; where you meet this in real life |
+| `quiz` | `question`, `options[]`, `answer` (index), `feedback[]` per option |
+
+Module 04 uses the full template. The other simulation modules still have the older single `theory` paragraph and will be moved over one by one.
+
+## Translating a module
+
+1. Copy `src/content/bg/<module>.json` to `src/content/en/<module>.json`. You can also translate part of it: missing keys fall back to the original language.
+2. Translate the text values. Keep the keys, the `{placeholders}`, the numbers and the quiz `answer` index unchanged.
+3. Run `npm run check`. It reports keys that are untranslated, stale or missing, mismatched placeholders, and values that should not change.
+4. Run `npm test`. The first run records a UI baseline for the new translation.
+
+Terminology rule: use the Bulgarian term followed by the English one, "Виртуална памет (virtual memory)". Write acronyms as "TLB (Translation Lookaside Buffer)".
+
+## Tests and checks
+
+```bash
+npm run check      # content: keys, slugs, placeholders, translation status (--strict also fails on unused keys)
+npm test           # app shell tests + UI and model regression
+```
+
+The regression tests click through every state of every lesson (about 6,000 states) and compare the result with the baselines in `tests/golden/`. The model baseline runs in *key mode*, so text edits don't affect it; it only changes when a model's behaviour changes.
+
+When a test fails because of a change you made on purpose:
+
+```bash
+UI_DIFF=1 npx vitest run tests/ui.test.js   # show which lessons and states changed
+npm run golden:update                       # accept the new baseline
+```
+
+## Deployment
+
+`.github/workflows/deploy.yml` runs the checks and the tests, builds the site, and publishes it to GitHub Pages on every push to `main`. You only need to set it up once: in the repository go to **Settings → Pages → Source** and choose **GitHub Actions**.
+
+The build uses relative paths and hash routing, so it works from any Pages URL without configuration.
+
+## Roadmap
+
+- **Content:**
+  - move the remaining simulation modules to the full lesson template;
+  - give each lesson its own sources;
+  - name the unit of every abstract "cost".
+- **Translation:** finish the English versions of modules 02, 03, 05, 06, 07 and the deep dives.
+- **Phase 2, server and database:**
+  - store lesson text, the glossary, quizzes and sources in a database;
+  - store user progress and notes per account.
+
+  The JSON content already has the shape of the future tables, and progress goes through one storage adapter (`src/core/storage.js`), which is the only part that would switch from `localStorage` to API calls. Interactive models stay in front-end code. See [docs/ANALYSIS.md](docs/ANALYSIS.md#5-phase-2-server--database) for the proposed schema.

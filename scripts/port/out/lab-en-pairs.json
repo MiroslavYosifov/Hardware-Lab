@@ -1,0 +1,21 @@
+{
+ "nachalni_nastroyki": "Reset this experiment",
+ "varni_v_nachaloto": "Return to the beginning",
+ "predishna_stapka": "Previous step",
+ "pauza": "Pause",
+ "pusni_otnachalo": "Play again",
+ "avtomatichno_izpalnenie": "Play steps",
+ "kam_rezultata": "Jump to the result",
+ "otnachalo": "Replay",
+ "napred": "Next step",
+ "izberi_stapka": "Jump to a step",
+ "stapka": "Step {p0}, {l} {p1}",
+ "interaktiven_model": "Interactive experiment",
+ "napredakat_se_zapazva_v_tozi": "Progress saved in this browser.",
+ "napredakat_se_pazi_do": "Progress kept for this session.",
+ "brauzarat_pazi_poslednata": "This browser stores your last lesson and passed checks when local storage is available. Experiments start fresh after reloading. Opening the workbook in another browser or at a different location may start a new record.",
+ "mozhesh_da_izpolzvash": "Local storage is unavailable here. You can still use every lesson, but progress will end when you close or reload this page.",
+ "resheno": "My progress",
+ "rezultati": ".progress",
+ "menyu": "Lessons · {p0}/{count}"
+}

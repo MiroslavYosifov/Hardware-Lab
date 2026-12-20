@@ -1,0 +1,985 @@
+{
+  "sources": [
+    {
+      "label": "OSTEP · Operating Systems: Three Easy Pieces",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+    },
+    {
+      "label": "Linux · Page tables",
+      "url": "https://docs.kernel.org/mm/page_tables.html"
+    },
+    {
+      "label": "Linux · Locking",
+      "url": "https://docs.kernel.org/locking/spinlocks.html"
+    }
+  ],
+  "lessons": {
+    "virtual-memory": {
+      "name": "Virtual memory",
+      "title": "How does the MMU translate a virtual address?",
+      "core": "Programs work with virtual addresses. An address is split into a page number and an offset inside the page, and physical RAM is divided into frames of the same size. The MMU translates the page number into a frame number, and the TLB keeps recent translations so the page table does not have to be read on every access.",
+      "assume": "A page is 4096 B and the offset is always 12 B. On a TLB miss the MMU checks the page table. Only when the page is not in RAM does the OS handle a page fault. There are no dirty pages, so evicting a page needs no write to disk.",
+      "terms": [
+        {
+          "name": "MMU (memory management unit)",
+          "def": "The unit that translates addresses and checks permissions.",
+          "example": "Page 3 in frame 1 gives the physical address 4096 + 12."
+        },
+        {
+          "name": "TLB (translation lookaside buffer)",
+          "def": "A small cache of finished translations.",
+          "example": "A TLB miss for a page that is in RAM leads to a page table lookup."
+        },
+        {
+          "name": "Frame",
+          "def": "A piece of physical RAM the same size as a page. Every loaded page occupies one frame.",
+          "example": "With 2 frames, only two pages can be in RAM at the same time."
+        },
+        {
+          "name": "Page fault",
+          "def": "An exception raised for a missing page or a forbidden access.",
+          "example": "Here every missing page is read from a file."
+        },
+        {
+          "name": "Dirty page",
+          "def": "A page changed after it was loaded. Before it can leave RAM, it must be written back to disk.",
+          "example": "If P1 was changed and is chosen for eviction, the OS writes it first and then frees the frame."
+        },
+        {
+          "name": "LRU (least recently used)",
+          "def": "When space is needed, the entry used longest ago is replaced.",
+          "example": "With 0,1,0,2 and two frames, LRU evicts 1."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Accesses",
+          "options": [
+            "0 1 0 2 0 1",
+            "0 1 2 0 1 2",
+            "0 0 1 1 0 0"
+          ]
+        },
+        {
+          "label": "Frames",
+          "options": [
+            "2",
+            "3"
+          ]
+        },
+        {
+          "label": "TLB entries",
+          "options": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "label": "RAM replacement",
+          "options": [
+            "FIFO",
+            "LRU"
+          ]
+        }
+      ],
+      "fields": [
+        "Frames from 0",
+        "TLB misses",
+        "Page faults"
+      ],
+      "target": "For the first sequence keep only two frames. Reach 4 page faults and 4 TLB misses.",
+      "hint": "P0 is used again before P2. To keep it, choose LRU and at least two TLB entries.",
+      "trade": {
+        "a": "Cost · cycles",
+        "b": "Reserved RAM · KiB",
+        "text": "Each access costs 1, a page table lookup adds 4, and loading a page adds another 80. A bigger TLB does not replace missing RAM."
+      },
+      "takeaways": [
+        "A TLB miss is cheap: the translation is found in the page table. A page fault is expensive: the data has to come from disk.",
+        "When there are more pages than frames, the replacement policy matters: LRU keeps the page that will soon be needed again.",
+        "A bigger TLB does not help if the pages you need do not fit in RAM."
+      ],
+      "where": "When your open applications no longer fit in RAM, the OS moves pages out to disk (swap), and every return to them is a page fault. That is why a machine can suddenly become slow while the processor is barely busy.",
+      "quiz": {
+        "question": "On an access the TLB misses, but the page is in RAM. What happens?",
+        "options": [
+          "The OS loads the page from disk",
+          "The MMU finds the translation in the page table and adds it to the TLB",
+          "The program gets an invalid address error"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. Loading from disk happens only on a page fault, and here the page is already in RAM.",
+          "Yes. A TLB miss costs only a page table lookup. The new translation goes into the TLB for the next accesses.",
+          "No. The address is valid. Only the cached translation is missing."
+        ]
+      },
+      "strings": {
+        "virtualni_stranitsi": "Virtual pages",
+        "otmestvane_12_b": "Offset +12 B",
+        "prazen": "empty",
+        "ramka": "Frame ",
+        "nachalo": "Start",
+        "ram_i_tlb_sa_prazni_tuk": "RAM and the TLB are empty. There are no dirty pages to write back here.",
+        "tlb_dava_ramkata": "The TLB gives the frame. ",
+        "tlb_propuska_no_tablitsata": "The TLB misses, but the page table finds the page in RAM. ",
+        "tlb_propuska_stranitsata": "The TLB misses. The page is not in RAM, so the OS loads it. ",
+        "izvazhdame_i_anulirame": "We evict {ev} and drop its old translation.",
+        "fizicheski_adres_tlb_ot_star": "Physical address {p0}. TLB from oldest to newest [{tlb}]."
+      }
+    },
+    "processes-threads": {
+      "name": "Processes and threads",
+      "title": "Why can the same address point to different data?",
+      "core": "Every process has its own virtual address space, that is, its own page table. That is why the same virtual address in two processes usually leads to different physical frames. Threads of one process share the page table, the code and the heap, but each has its own stack and registers.",
+      "assume": "A writes 9 to virtual address 0x1000, then B reads the same address. The order is guaranteed by a signal, so simultaneous access is not considered here.",
+      "terms": [
+        {
+          "name": "Process",
+          "def": "A container for an address space and resources.",
+          "example": "Two separate processes can both have a variable at address 0x1000."
+        },
+        {
+          "name": "Thread",
+          "def": "A sequence of instructions with its own context.",
+          "example": "Two threads of one process read the same buffer."
+        },
+        {
+          "name": "Shared memory",
+          "def": "The same physical pages are reachable from several contexts.",
+          "example": "Two processes can share video frames."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Workers",
+          "options": [
+            "2 processes",
+            "2 threads",
+            "2 processes with a shared page"
+          ]
+        },
+        {
+          "label": "Initial value",
+          "options": [
+            "3",
+            "5"
+          ]
+        }
+      ],
+      "fields": [
+        "Page of A",
+        "Page of B",
+        "B reads"
+      ],
+      "target": "Show 9 in B and keep two separate address spaces.",
+      "hint": "Two processes can explicitly map one page.",
+      "trade": {
+        "a": "Physical memory · KiB",
+        "b": "Address spaces",
+        "text": "The count covers only the pages in this experiment. Sharing limits copies but needs coordination on writes."
+      },
+      "takeaways": [
+        "A virtual address alone does not tell where the data is. The process's page table does.",
+        "Threads see each other's changes because they use one memory map.",
+        "Two processes share data only if they explicitly map the same page (shared memory)."
+      ],
+      "where": "Chrome runs tabs in separate processes, so a crash in one tab cannot corrupt another tab's memory. A Web Worker in JavaScript runs in a separate thread but with a separate object heap. Shared data exists only through a SharedArrayBuffer.",
+      "quiz": {
+        "question": "Two threads of one process use address 0x1000. Thread A has written 9 there and sent a signal. What will B read?",
+        "options": [
+          "9, because the threads use one page table",
+          "The old value, because each thread has its own copy of memory",
+          "An error, because the address belongs to A"
+        ],
+        "answer": 0,
+        "feedback": [
+          "Yes. One page table means one and the same physical frame.",
+          "No. Separate copies exist for separate processes, not for threads.",
+          "No. Threads of one process can access its whole address space."
+        ]
+      },
+      "strings": {
+        "virtualen_adres_0x1000": "Virtual address · 0x1000",
+        "obshta_karta": "one map",
+        "dve_karti": "two maps",
+        "a_fizicheska_ramka": "A → physical frame",
+        "b_fizicheska_ramka": "B → physical frame",
+        "a_pishe": "A writes",
+        "b_chete": "B reads",
+        "adres": "Address",
+        "a_i_b_zapochvat_s_ednakvo": "A and B start with the same number. Look at which physical frames they map to.",
+        "karta": "Map",
+        "nishkite_izpolzvat_sashtata": "The threads use the same page table.",
+        "dvete_otdelni_karti_vodyat": "The two separate maps lead to one physical frame.",
+        "vseki_protses_polzva": "Each process uses its own copy.",
+        "zapis": "Write",
+        "a_promenya_samo_ramka_f2_i": "A changes only frame F2 and signals that it is done.",
+        "chetene": "Read",
+        "b_stiga_do_promenenata_ramka": "B reaches the changed frame F2.",
+        "b_stiga_do_nepromenenata_f8": "B reaches the unchanged F8. The address alone does not identify physical memory."
+      }
+    },
+    "scheduling": {
+      "name": "Scheduling",
+      "title": "When does the short task get the processor?",
+      "core": "The scheduler decides which ready task gets the core. FCFS (first come, first served) runs tasks to completion in order of arrival. Round robin (RR) takes turns in time slices, and a priority lets a more important task overtake an earlier one.",
+      "assume": "A has 6 units of work and B has 2. Both are ready at time 0 and wait for one core. A switch between tasks costs 0 or 1 unit of time.",
+      "terms": [
+        {
+          "name": "FCFS (first come, first served)",
+          "def": "Tasks get the processor in order of arrival and run until they finish.",
+          "example": "A arrives first with 6 units of work, so B waits until A finishes."
+        },
+        {
+          "name": "Round robin (RR)",
+          "def": "Ready tasks take turns, and each runs for at most one time slice before giving way to the next.",
+          "example": "With RR · 2, A runs two units, then B two, then A again."
+        },
+        {
+          "name": "Time slice",
+          "def": "How long a task runs before the scheduler decides again.",
+          "example": "With a slice of 2, A runs two units and gives way to B."
+        },
+        {
+          "name": "Starvation",
+          "def": "A ready task does not get a resource for a long time.",
+          "example": "A constant stream of high-priority work can keep A waiting indefinitely."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Policy",
+          "options": [
+            "FCFS",
+            "RR · 1",
+            "RR · 2",
+            "B has priority"
+          ]
+        },
+        {
+          "label": "Switch cost",
+          "options": [
+            "0",
+            "1"
+          ]
+        }
+      ],
+      "fields": [
+        "A remaining",
+        "B remaining",
+        "B finishes at t"
+      ],
+      "target": "With a switch cost of 1, choose round robin (RR) so that B finishes by t = 5.",
+      "hint": "With a slice that is too small, three switches delay B.",
+      "trade": {
+        "a": "Total time",
+        "b": "Switches",
+        "text": "A shorter time slice gives an earlier first response, but with expensive switches it can delay completion."
+      },
+      "takeaways": [
+        "FCFS keeps the order, but a short task can wait a long time behind a long one.",
+        "A smaller time slice gives a faster first response, but every switch costs time. With expensive switches, a slice that is too small slows everyone down.",
+        "A priority helps the important task, but without protection it can starve the others."
+      ],
+      "where": "When a game starts to stutter while a project compiles or an update downloads, the OS is sharing the same cores between all of them. The time slice and the priorities decide which task feels slow to you.",
+      "quiz": {
+        "question": "A switch costs 1. Why can B finish later with RR · 1 than with RR · 2?",
+        "options": [
+          "Because with a slice of 1, B gets less total work time",
+          "Because a slice of 1 means more switches, and each one adds waiting",
+          "Because RR always favours the longer task"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. B gets the same 2 units of work. The difference is in the switches between them.",
+          "Yes. With a slice of 1, B stops after every unit, and every switch costs time.",
+          "No. RR gives tasks equal turns and favours none of them."
+        ]
+      },
+      "strings": {
+        "smyana": "Switch",
+        "razpredelenie_po_taktove": "Time by cycle",
+        "ostava_rabota": "Work left",
+        "opashka": "Queue",
+        "dvete_zadachi_chakat_edno": "Both tasks wait for one core. We track the total time, including switches.",
+        "smyanata_otnema_1": "The switch takes 1. ",
+        "kvantat_izteche_i_drugata": "The time slice is over and the other task is waiting.",
+        "nyama_drug_kandidat_zatova": "There is no other candidate, so it continues.",
+        "zadachata_priklyuchva": "The task finishes.",
+        "raboti_edinitsi_do_t": "{p0}{name} runs {n} units until t = {t}. {p1}"
+      }
+    },
+    "context-switch": {
+      "name": "Context switch",
+      "title": "How does an interrupted function resume?",
+      "core": "On a context switch the core saves the state of the current task: the program counter (PC), the stack pointer (SP) and the registers. Then it loads the state of the next task. When switching to another process, the memory map changes too, and the cache is often full of someone else's data.",
+      "assume": "A is interrupted at PC = 12, SP = 800 and R0 = 7. The bookkeeping time of the switch and the misses from a cold cache count as lost cycles.",
+      "terms": [
+        {
+          "name": "PC (program counter)",
+          "def": "The register holding the address of the next instruction.",
+          "example": "When A stops before instruction 12, we save 12."
+        },
+        {
+          "name": "SP (stack pointer)",
+          "def": "A pointer to the top of the stack.",
+          "example": "B uses its own stack even if it shares memory with A."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Switch to",
+          "options": [
+            "Another thread",
+            "Another process"
+          ]
+        },
+        {
+          "label": "Cache on return",
+          "options": [
+            "Warm",
+            "Cold"
+          ]
+        },
+        {
+          "label": "Work between switches",
+          "options": [
+            "20 cycles",
+            "200 cycles"
+          ]
+        }
+      ],
+      "fields": [
+        "PC",
+        "R0",
+        "Lost cycles"
+      ],
+      "target": "Switch processes twice and keep the share of lost time below 4%.",
+      "hint": "Increase the useful work between switches and keep the cache warm.",
+      "trade": {
+        "a": "Overhead · cycles",
+        "b": "Share of time · %",
+        "text": "Longer intervals reduce the relative overhead. A waiting interactive task may react later."
+      },
+      "takeaways": [
+        "An interrupted function never notices that it stopped: its PC, SP and registers come back exactly as they were.",
+        "Switching to another process costs more than switching between threads: the memory map changes and the cache goes cold.",
+        "The relative loss depends on how much useful work happens between two switches."
+      ],
+      "where": "If a profiler shows many context switches, the processor spends time saving and loading state instead of doing useful work. That is why servers limit the number of threads in a pool.",
+      "quiz": {
+        "question": "Which of these is NOT saved in a thread's context on a switch?",
+        "options": [
+          "The program counter (PC)",
+          "The stack pointer (SP)",
+          "The contents of the heap"
+        ],
+        "answer": 2,
+        "feedback": [
+          "It is saved. Without the PC the task would not know where to continue.",
+          "It is saved. Every thread has its own stack and its own SP.",
+          "Exactly. The heap stays in memory. The context holds only the small state of the core."
+        ]
+      },
+      "strings": {
+        "sastoyanie_na_yadroto": "Core state",
+        "nishka_b": "Thread B",
+        "nishka_a": "Thread A",
+        "kontekst": "Context",
+        "sluzhebno_vreme": "Overhead",
+        "takta": " cycles",
+        "a_e_gotova_za_sledvashtata": "A is ready for the next instruction. Its stack starts at 800.",
+        "zapazi": "Save",
+        "zapisvame_pc_12_sp_800_i_r0": "We store PC = 12, SP = 800 and R0 = 7 in A's context.",
+        "zaredi_b": "Load B",
+        "zarezhdame_konteksta_na_b_i": "We load B's context and a different memory map.",
+        "nishkite_polzvat_edna_karta": "The threads use one map. We change SP to 400 and load the registers.",
+        "izpalni_b": "Run B",
+        "za_polezni_takta_b": "For {n} useful cycles B increments its R0. These cycles are not lost.",
+        "varni_a": "Resume A",
+        "a_prodalzhava_sas_7_no": "A continues with 7, but we add 12 cycles for the cold cache.",
+        "vazstanoveniyat_r0_na_a_e_7": "A's restored R0 is 7. The data is already in the cache."
+      }
+    },
+    "stack-heap": {
+      "name": "Stack and heap",
+      "title": "Why are 8 free blocks not enough for 6?",
+      "core": "The stack grows and shrinks in strict order: returning from a function removes the last frame. Objects on the heap are freed in any order, so the free space breaks up. This is external fragmentation: there is enough space in total, but no large enough contiguous region.",
+      "assume": "The heap has 12 blocks, and A, B and C take 4 each. Function g frees A and C, and B stays in the middle. The allocator looks for the first large enough region from left to right and moves objects only when compacting.",
+      "terms": [
+        {
+          "name": "Stack frame",
+          "def": "The data of one function call.",
+          "example": "Returning from g removes only g's frame."
+        },
+        {
+          "name": "Heap",
+          "def": "An area for dynamic allocations with different lifetimes.",
+          "example": "A buffer can stay alive after the function returns."
+        },
+        {
+          "name": "Compaction",
+          "def": "Moving live objects and updating the references to them.",
+          "example": "We move B to the start to merge two holes."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Request",
+          "options": [
+            "6 blocks",
+            "4 blocks",
+            "9 blocks"
+          ]
+        },
+        {
+          "label": "Strategy",
+          "options": [
+            "No moving",
+            "Compaction"
+          ]
+        }
+      ],
+      "fields": [
+        "Stack",
+        "Largest hole",
+        "Allocation"
+      ],
+      "target": "Allocate 6 blocks and leave 2 contiguous free blocks.",
+      "hint": "Allow B to be moved.",
+      "trade": {
+        "a": "Blocks moved",
+        "b": "Largest hole",
+        "text": "Compaction restores contiguous space at the cost of copying and updating references. Here the allocator is allowed to move objects."
+      },
+      "takeaways": [
+        "Free memory is not a single number. The size of the largest contiguous region matters too.",
+        "Compaction moves live objects and updates the references to them. It restores space at the cost of copying.",
+        "The stack does not fragment, because it is always freed in reverse order."
+      ],
+      "where": "JavaScript engines compact the heap during garbage collection. Games often allocate objects up front in pools to avoid fragmentation and pauses during play.",
+      "quiz": {
+        "question": "8 blocks are free, in two holes of 4. Why does a request for 6 blocks fail without compaction?",
+        "options": [
+          "Because 8 blocks are not enough for 6",
+          "Because neither hole holds 6 contiguous blocks",
+          "Because the stack has taken the free blocks"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. There is enough space in total.",
+          "Yes. An allocation needs a contiguous region, and B splits the free space in two.",
+          "No. The stack is a separate area and does not use the heap's blocks."
+        ]
+      },
+      "strings": {
+        "uspeshno": "success",
+        "kupchina_12_bloka": "Heap · 12 blocks",
+        "stek": "Stack · ",
+        "zaeti": "Used",
+        "nova_zayavka": "New request",
+        "svobodni": "Free",
+        "a_b_i_c_zaemat_po_4_bloka": "A, B and C take 4 blocks each, 12 in total.",
+        "g_osvobozhdava_a_i_c_b": "g frees A and C. B stays between the two holes.",
+        "vrashtane": "Return",
+        "premestvame_b_i_obnovyavame": "We move B and update the references. There are 8 contiguous blocks.",
+        "ramkata_na_g_izchezva": "g's frame disappears. B stays where it was on the heap.",
+        "zayavka": "Request",
+        "zadelyame_sasedni_bloka_v": "We allocate {n} adjacent blocks in the first large enough region.",
+        "obshtiyat_kapatsitet_ne": "The total capacity is not enough.",
+        "svobodni_sa_8_no_nito_edin": "8 blocks are free, but no region holds 6.",
+        "otkaz": "refused"
+      }
+    },
+    "memory-management": {
+      "name": "Memory management",
+      "title": "When do two unneeded objects stay alive?",
+      "core": "Automatic memory management decides when an object is no longer needed. Reference counting frees an object as soon as its count reaches zero, but it does not detect cycles. A tracing garbage collector starts from the roots and keeps only reachable objects, so it also frees an isolated cycle.",
+      "assume": "A local variable and a cache point to A, and A points to B. With a cycle, B points back to A. The function returns and the local reference disappears.",
+      "terms": [
+        {
+          "name": "Root",
+          "def": "A starting live reference known to the runtime.",
+          "example": "A global cache can keep A alive."
+        },
+        {
+          "name": "Reference cycle",
+          "def": "A path from an object back to itself.",
+          "example": "A points to B, and B points to A."
+        },
+        {
+          "name": "Memory leak",
+          "def": "Unneeded data stays allocated.",
+          "example": "A forgotten entry in a global Map keeps a whole graph alive."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Method",
+          "options": [
+            "Counting",
+            "Tracing"
+          ]
+        },
+        {
+          "label": "Links",
+          "options": [
+            "A ⇄ B",
+            "A → B"
+          ]
+        },
+        {
+          "label": "Cache → A",
+          "options": [
+            "Delete",
+            "Keep"
+          ]
+        }
+      ],
+      "fields": [
+        "References to A",
+        "References to B",
+        "Objects left"
+      ],
+      "target": "Free both objects without breaking the A ⇄ B cycle by hand.",
+      "hint": "Remove the outside root and check reachability.",
+      "trade": {
+        "a": "Checks in the model",
+        "b": "Objects kept",
+        "text": "For counting we count the checks when freeing; for the GC, the checks during tracing and sweeping. Keeping the counts up to date during normal work also has a cost."
+      },
+      "takeaways": [
+        "With reference counting, an A ⇄ B cycle stays in memory even if nobody uses it.",
+        "For a tracing GC what matters is reachability from a root, not the number of references.",
+        "A cache, a global variable or an event listener is a root. While it points to an object, the object stays alive with either method."
+      ],
+      "where": "The classic memory leak in a web app is a forgotten event listener or an entry in a Map used as a cache. The objects stay reachable, so the GC cannot free them.",
+      "quiz": {
+        "question": "A and B point to each other and nothing else points to them. What will a tracing GC do?",
+        "options": [
+          "Keep them, because each has an incoming reference",
+          "Free them, because they are not reachable from a root",
+          "Free only A"
+        ],
+        "answer": 1,
+        "feedback": [
+          "That is what reference counting does. A tracing GC looks at reachability from the roots.",
+          "Yes. The cycle is isolated, and tracing from the roots never reaches it.",
+          "No. Neither A nor B is reachable, so there is no reason to keep B."
+        ]
+      },
+      "strings": {
+        "graf_ot_obekti": "Object graph",
+        "prosledyavane": "Tracing",
+        "broyachi": "Counting",
+        "kesh": "Cache",
+        "kesh_lokalna": "Cache + local",
+        "vhodove_kam_a": "References to A",
+        "vhodove_kam_b": "References to B",
+        "zhivi_obekti": "Live objects",
+        "sazday": "Create",
+        "lokalna_promenliva_i_kesh": "A local variable and a cache point to A. A points to B.",
+        "b_sashto_sochi_kam_a": " B also points to A.",
+        "izlez": "Return",
+        "lokalnata_prepratka_otpada": "The local reference goes away. ",
+        "keshat_ostava_koren": "The cache stays a root.",
+        "premahvame_i_zapisa_v_kesha": "We also remove the cache entry.",
+        "obhod": "Trace",
+        "markirame_a_ot_kesha_i_b_ot": "We mark A from the cache and B from A.",
+        "nyama_koren_koyto_da_vodi_do": "No root leads to A or B.",
+        "broyachat_na_a_ne_e_nula": "A's count is not zero. There is no starting point for freeing.",
+        "a_dostiga_nula_iztrivaneto": "A reaches zero. Deleting it also removes the reference to B.",
+        "osvobodi": "Free",
+        "keshat_darzhi_grafa": "The cache keeps the graph reachable. Delete the entry if it is not needed.",
+        "prostoto_broene_ne_otkriva": "Simple counting does not detect the isolated cycle.",
+        "i_dvata_obekta_sa_osvobodeni": "Both objects are freed."
+      }
+    },
+    "file-system": {
+      "name": "File system",
+      "title": "What is left of a write after a crash?",
+      "core": "A file name leads to an inode: a record with metadata and the addresses of the data blocks. To survive a crash, the file system does not overwrite the old block. It writes a new copy and records the change in a journal. The change is durable only once the journal record is committed.",
+      "assume": "We replace block 10 with a new block 11 and journal only the metadata. The device keeps the order of writes and confirms data only once it is durable.",
+      "terms": [
+        {
+          "name": "Inode",
+          "def": "A file's metadata and links to its contents.",
+          "example": "The name logo leads to inode 7, which points to block 10."
+        },
+        {
+          "name": "Page cache",
+          "def": "Copies of file pages in RAM.",
+          "example": "A repeated read can be served without the SSD."
+        },
+        {
+          "name": "Journal",
+          "def": "A record of changes used for recovery after a crash.",
+          "example": "A committed change to block 11 can be applied again."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Crash",
+          "options": [
+            "After write",
+            "After the data",
+            "After commit",
+            "After applying"
+          ]
+        },
+        {
+          "label": "Read before the change",
+          "options": [
+            "Cold",
+            "From RAM"
+          ]
+        }
+      ],
+      "fields": [
+        "In the cache",
+        "Inode 7",
+        "After restart"
+      ],
+      "target": "Start with a warm cache and choose the earliest crash after which the file recovers with v2.",
+      "hint": "Look for the moment when the journal is enough for recovery.",
+      "trade": {
+        "a": "I/O phases before the crash",
+        "b": "Durable new versions",
+        "text": "Returning from write early leaves time to batch writes, but data can be lost. Different file systems give different guarantees."
+      },
+      "takeaways": [
+        "A successful write() means the data is in the cache in RAM, not necessarily on disk.",
+        "After a commit, recovery can finish the change even if the inode has not been updated yet.",
+        "Replaying the journal is safe to repeat: applying the same change twice gives the same result."
+      ],
+      "where": "Databases and editors call fsync, because without it a “saved” file can vanish in a power cut. In Node.js this is fs.fsync or filehandle.sync().",
+      "quiz": {
+        "question": "A crash happens after the journal commit but before the inode is updated. What is in the file after a restart?",
+        "options": [
+          "The old version, because the inode points to the old block",
+          "The new version, because recovery replays the committed change",
+          "A corrupted file"
+        ],
+        "answer": 1,
+        "feedback": [
+          "Not quite. The inode still points to the old block, but the journal holds the committed change, and it is applied on restart.",
+          "Yes. The committed journal record is enough to finish the change.",
+          "No. The old block was not overwritten and the new one is committed, so there is no half-finished state."
+        ]
+      },
+      "strings": {
+        "blok": "Block ",
+        "blok_11": "Block 11",
+        "nameri": "Find",
+        "stranitsata_veche_e_v_ram": "The page is already in RAM.",
+        "imeto_vodi_kam_inode_7": "The name leads to inode 7. We read the old block 10 from the SSD.",
+        "programata_vizhda_v2_v_kesha": "The program sees v2 in the cache. A power cut can still erase it.",
+        "zapisvame_v2_trayno_v_noviya": "We write v2 durably to the new block. On its own it is not linked to the file yet.",
+        "promyanata_10_11_e_trayno": "The change 10 → 11 is durably committed in the journal.",
+        "prilozhi": "Apply",
+        "promenyame_i_osnovniya_inode": "We update the main inode too. Applying it again leads to the same result.",
+        "restart": "Restart",
+        "vazstanovyavaneto_preigrava": "Recovery replays the committed change.",
+        "osnovniyat_inode_veche_e": "The main inode is already up to date.",
+        "nyama_potvardena_promyana": "There is no committed change. We stay with the old block."
+      }
+    },
+    "system-calls": {
+      "name": "System calls",
+      "title": "How does read get into the kernel?",
+      "core": "A program does not read a file by itself; it asks the kernel through a system call. A wrapper in the standard library puts the operation number and the arguments into registers, and a special instruction switches the processor from user mode to kernel mode. The kernel checks permissions, performs the operation and returns the result.",
+      "assume": "We read 4 KiB in total from the file cache, so the data is already in RAM. Every successful read fills the whole buffer, and every call means two transitions: entering the kernel and leaving it.",
+      "terms": [
+        {
+          "name": "User mode",
+          "def": "A mode with limited privileges.",
+          "example": "The code asks for a read through read."
+        },
+        {
+          "name": "Kernel mode",
+          "def": "A mode with the privileges to manage resources.",
+          "example": "The kernel checks the descriptor and copies the data."
+        },
+        {
+          "name": "File descriptor",
+          "def": "A small number that identifies an open resource for the process.",
+          "example": "fd 3 refers to an open file."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Buffer",
+          "options": [
+            "1 KiB",
+            "2 KiB",
+            "4 KiB"
+          ]
+        },
+        {
+          "label": "Descriptor",
+          "options": [
+            "Valid",
+            "Closed"
+          ]
+        }
+      ],
+      "fields": [
+        "Mode",
+        "Transitions",
+        "Bytes returned"
+      ],
+      "target": "Read 4096 B with at most four transitions and a buffer of at most 2 KiB.",
+      "hint": "Every read needs two transitions.",
+      "trade": {
+        "a": "Mode transitions",
+        "b": "Buffer · KiB",
+        "text": "A bigger buffer means fewer calls but reserves more memory. For simplicity, every successful read fills the whole buffer."
+      },
+      "takeaways": [
+        "A system call changes the mode, not the process: the same process continues in the kernel.",
+        "Every transition has a cost, so a bigger buffer means fewer calls.",
+        "The kernel checks the descriptor and the buffer on every call. A closed descriptor returns an error (EBADF) without reading anything."
+      ],
+      "where": "fs.readFile reads in large chunks, and Node.js streams have a highWaterMark, so that they make fewer calls into the kernel and therefore fewer transitions.",
+      "quiz": {
+        "question": "You need to read 4096 B with a 1 KiB buffer. How many mode transitions will there be?",
+        "options": [
+          "2",
+          "4",
+          "8"
+        ],
+        "answer": 2,
+        "feedback": [
+          "No. Two transitions are for one read, and a 1 KiB buffer needs four reads.",
+          "No. Four transitions are enough with a 2 KiB buffer, that is, with two reads.",
+          "Yes. Four reads of 1 KiB, each entering and leaving the kernel."
+        ]
+      },
+      "sample": "read(fd, buffer, 2048)\nread(fd, buffer, 2048)",
+      "strings": {
+        "prehodi": "Transitions · ",
+        "bufer": "Buffer ",
+        "obshto_procheteno": "Total read",
+        "podgotvi": "Prepare",
+        "sazdavame_bufer_i_zadavame": "We create a buffer and set the size of the request.",
+        "vhod": "Enter ",
+        "sistemnoto_izvikvane_smenya": "The system call changes the mode. It does not require a process switch.",
+        "proverka": "Check",
+        "nevaliden_deskriptor": "Invalid descriptor. We return the error EBADF.",
+        "proveryavame_prava_i": "We check permissions and copy {size} B from the cache into the accessible buffer.",
+        "izhod": "Exit",
+        "programata_vizhda_greshka_i": "The program sees an error and stops reading.",
+        "vrashtame_broya_procheteni": "We return the number of bytes read and add it to the previous reads."
+      }
+    },
+    "synchronization": {
+      "name": "Synchronization",
+      "title": "Where did the second increment go?",
+      "core": "Incrementing a counter is not one step: the value is read, changed and written. If two threads interleave between the read and the write, one overwrites the other's result. A mutex lets only one participant into the critical section, and an atomic operation makes the read and the write indivisible.",
+      "assume": "Two threads increment a shared counter from 0. The semaphore has two permits, so it lets both threads in at once. With “Two mutexes” the threads take two locks in a different order.",
+      "terms": [
+        {
+          "name": "Mutex",
+          "def": "A lock with a single owner.",
+          "example": "B waits for A to release the lock."
+        },
+        {
+          "name": "Semaphore",
+          "def": "A counter of free permits.",
+          "example": "Two permits limit access to two participants."
+        },
+        {
+          "name": "Deadlock",
+          "def": "A circular wait in which nobody makes progress.",
+          "example": "A holds X and wants Y; B holds Y and wants X."
+        },
+        {
+          "name": "Atomic operation",
+          "def": "A change that is seen as one indivisible action.",
+          "example": "Atomics.add increments an element of a shared integer array."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Method",
+          "options": [
+            "No protection",
+            "Mutex",
+            "Semaphore · 2",
+            "Atomic add",
+            "Two mutexes"
+          ]
+        },
+        {
+          "label": "Order",
+          "options": [
+            "Interleaved",
+            "Sequential"
+          ]
+        }
+      ],
+      "fields": [
+        "Thread A",
+        "Thread B",
+        "Counter"
+      ],
+      "target": "With interleaved order, reach 2 with two indivisible actions and no explicit locking.",
+      "hint": "Use an operation that increments the shared value in one go.",
+      "trade": {
+        "a": "Actions until done",
+        "b": "Waiting participants",
+        "text": "An atomic increment suits a single counter. Changing several dependent fields usually needs a shared critical section. Compare only operations that finished."
+      },
+      "takeaways": [
+        "A lost update: both threads read 0 and both write 1.",
+        "A semaphore with as many permits as there are participants protects nothing.",
+        "Two locks taken in different orders can lead to a deadlock. One fixed locking order prevents it."
+      ],
+      "where": "In JavaScript this happens with a SharedArrayBuffer, where Atomics.add solves it. In databases the same thing happens when two queries read and update a stock count at the same time.",
+      "quiz": {
+        "question": "Two threads run count = count + 1 without protection and interleave. If count starts at 0, what can the final value be?",
+        "options": [
+          "Always 2",
+          "It can be 1",
+          "Always 0"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. If both read 0 before either writes, the second increment is lost.",
+          "Yes. Both threads read 0 and write 1, so one increment disappears.",
+          "No. At least one write always happens."
+        ]
+      },
+      "sample": "const x = new Int32Array(new SharedArrayBuffer(4))\nAtomics.add(x, 0, 1)",
+      "strings": {
+        "paralelno_izpalnenie": "Parallel execution",
+        "chaka": "waits",
+        "obshta_pamet": "Shared memory",
+        "dostap": "Access",
+        "1_klyuch": "1 lock",
+        "2_razresheniya": "2 permits",
+        "nedelimo_deystvie": "Indivisible action",
+        "svoboden": "Free",
+        "start": "Start",
+        "izpalnitelite_spodelyat_edin": "The workers share one counter. Every increment must be kept.",
+        "gotova": "ready",
+        "vzemi": "Take",
+        "vzemat_razlichni": "They take different locks.",
+        "darzhi_x": "holds X",
+        "darzhi_y": "holds Y",
+        "tsikal": "Cycle",
+        "vsyaka_iska_resursa_na": "Each wants the other's resource. One fixed order, X then Y, would prevent the cycle.",
+        "chaka_y": "waits for Y",
+        "chaka_x": "waits for X",
+        "blokiran": "blocked",
+        "a_atomarno_zamenya_0_s_1": "A atomically replaces 0 with 1.",
+        "gotovo": "done",
+        "b_atomarno_uvelichava": "B atomically increments the latest value.",
+        "a_chete": "A reads",
+        "a_vzema_klyucha_b_tryabva_da": "A takes the lock. B has to wait.",
+        "a_chete_0_i_izchislyava": "A reads 0 and computes 1 locally.",
+        "a_pishe": "A writes",
+        "zapisat_stava_vidim_predi_b": "The write becomes visible before B reads. A releases what it held.",
+        "b_chete": "B reads",
+        "vizhda_1_i_podgotvya_2": "It sees 1 and prepares 2.",
+        "i_dvamata_sa_vatre_b_chete": "Both are inside. B reads the still unchanged 0.",
+        "a_zapisva_svoya_rezultat_b": "A writes its result. B does not recompute its local copy.",
+        "b_pishe": "B writes",
+        "zapazeni_sa_dvete": "Both increments are kept.",
+        "b_prezapisva_1_sas_sashtata": "B overwrites 1 with the same value. One change is lost."
+      }
+    },
+    "memory-model": {
+      "name": "Memory model",
+      "title": "Can the flag overtake the data?",
+      "core": "A program writes data, then ready, but another core may see those writes in a different order. The memory model says which orders are allowed. Release on the flag's write and acquire on its read guarantee that whoever sees ready = 1 also sees everything written before it.",
+      "assume": "The producer writes data = 42, then ready = 1. The consumer reads ready, then data. Both variables are atomic. With relaxed ordering we show one allowed order in which the flag becomes visible first. This is an abstract model, not the JavaScript API.",
+      "terms": [
+        {
+          "name": "Visibility",
+          "def": "Which write another core can observe.",
+          "example": "The consumer may have seen the flag before the new data."
+        },
+        {
+          "name": "Release/acquire",
+          "def": "A paired write and read that also order the operations before them.",
+          "example": "When an acquire reads 1 from a release, the earlier write of 42 is visible."
+        },
+        {
+          "name": "Memory barrier",
+          "def": "A restriction on the order of memory operations.",
+          "example": "Correctly paired barriers order the publishing and the reading."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Ordering",
+          "options": [
+            "Relaxed",
+            "Release + acquire"
+          ]
+        },
+        {
+          "label": "Arrives first",
+          "options": [
+            "The flag",
+            "The data"
+          ]
+        }
+      ],
+      "fields": [
+        "Visible ready",
+        "Visible data",
+        "Read"
+      ],
+      "target": "Make the flag arrive first and guarantee that ready = 1 means 42 is read.",
+      "hint": "Synchronize the publishing and the reading of the flag.",
+      "trade": {
+        "a": "Ordering phases",
+        "b": "Successful publish · 0/1",
+        "text": "Stricter ordering limits reordering. The cost here is not a count of hardware instructions. On some platforms the difference in code is minimal."
+      },
+      "takeaways": [
+        "Program order in one thread is not the order in which other cores see the writes.",
+        "Release and acquire link a write and a read of a flag: everything before the release is visible after the matching acquire.",
+        "One successful run with relaxed proves nothing. The problem shows up under a different order."
+      ],
+      "where": "Atomics.store and Atomics.load in JavaScript are sequentially consistent and do not allow this kind of overtaking. In C++ and Rust the choice between relaxed and release/acquire is explicit.",
+      "quiz": {
+        "question": "The consumer has seen ready = 1. With which ordering is it guaranteed to read data = 42?",
+        "options": [
+          "Relaxed",
+          "Release + acquire",
+          "Both, because data is written first in the program"
+        ],
+        "answer": 1,
+        "feedback": [
+          "No. With relaxed the flag can become visible before the data.",
+          "Yes. An acquire that sees the release write also sees everything written before it.",
+          "No. Program order does not decide the order in which the other core sees the writes."
+        ]
+      },
+      "strings": {
+        "proizvoditel": "Producer",
+        "yadro_a": "Core A",
+        "yadro_b": "Core B",
+        "potrebitel": "Consumer",
+        "nachalo": "Start",
+        "i_dvete_yadra_zapochvat_s": "Both cores start with zeros.",
+        "programniyat_red_e_data": "Program order is data, then ready. We follow the other core's point of view.",
+        "publikuvay": "Publish",
+        "dannite_stigat_parvi": "The data arrives first.",
+        "v_tazi_ilyustratsiya": "In this illustration we hold the flag back until the earlier data is visible.",
+        "pri_relaxed_izbirame": "With relaxed we pick an allowed case in which the flag becomes visible first.",
+        "procheti": "Read",
+        "acquire_vizhda": "The acquire sees the publication through the release. It can no longer read the old value here.",
+        "v_tozi_opit_dannite_sa": "In this run the data is on time. That does not guarantee the same result under a different order.",
+        "flagat_e_1_no_vse_oshte_e": "The flag is 1, but the old 0 can still be seen.",
+        "posleden_zapis": "Last write",
+        "i_dvete_stoynosti_veche_sa": "Both values are now visible. The earlier read does not change after the fact."
+      }
+    }
+  }
+}

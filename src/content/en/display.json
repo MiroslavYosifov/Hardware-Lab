@@ -1,0 +1,276 @@
+{
+  "course": {
+    "topic": "Pixels, frames and refresh",
+    "terms": [
+      [
+        "Resolution · PPI",
+        "Resolution describes the pixel grid. PPI counts pixels per linear inch of the panel."
+      ],
+      [
+        null,
+        "A CSS pixel is a logical unit. devicePixelRatio describes the ratio of device pixels to CSS pixels in the current view. Page zoom can change it."
+      ],
+      [
+        null,
+        "FPS counts frames per second. Hz counts cycles per second, such as display refreshes. At a fixed H Hz the interval is 1000 / H ms."
+      ],
+      [
+        null,
+        "VSync aligns presentation with a refresh boundary. VRR varies the interval within a supported range."
+      ],
+      [
+        null,
+        "Input-to-display latency spans several stages. Gray-to-gray measures a particular pixel transition between shades of gray under specified test conditions."
+      ]
+    ],
+    "refs": [
+      null,
+      null,
+      null,
+      [
+        "RTINGS · Refresh rate and motion"
+      ],
+      [
+        "RTINGS · Pixel transitions"
+      ]
+    ],
+    "final": [
+      "Smooth at 60 Hz, too fast at 120 Hz",
+      "Each requestAnimationFrame callback runs x += 4. What happens at exactly 60 and 120 callbacks per second? How would you keep the speed constant?",
+      "You get 240 and 480 CSS pixels per second. Use the elapsed time between successive timestamps. For 240 px/s add 240 × deltaMs / 1000. When a hidden tab becomes visible, decide whether to skip the pause, cap the step or catch up based on your application."
+    ]
+  },
+  "strings": {
+    "monitor_i_uvelichen_piksel": "Monitor and magnified pixel. New frame scanned to ",
+    "protsenta": " percent.",
+    "nomer_na_kadara_pri_vsyako": "Frame number at each refresh",
+    "sadarzhanie": "Content",
+    "displey": "Display",
+    "nov_kadar": "New frame",
+    "povtoren_kadar": "Repeated frame",
+    "gore_e_nomerat_na_pokazaniya": "The top number identifies the displayed frame. The bottom number counts refreshes. Dot height represents the position of a moving object.",
+    "vreme": "Time",
+    "kadar": "Frame",
+    "povtoreniya": "Repeats",
+    "nachalo_na_poreditsata": "Sequence starts",
+    "edin_kadar_se_pokazva_otnovo": "A frame is shown again",
+    "mezhdinen_kadar_e_propusnat": "An intermediate frame was skipped",
+    "nov_kadar_na_ekrana": "New frame on screen",
+    "vseki_kadar_se_zadarzha": "Each frame lasts equally long.",
+    "saotnoshenieto_ne_e_tsyalo_i": "The ratio is fractional, so motion may appear uneven.",
+    "pokazvame_nay_noviya": "We show the latest completed frame every {p0} ms. The source generates a frame every {p1} ms. {p2}"
+  },
+  "lessons": {
+    "frame-to-panel": {
+      "name": "Frame and panel",
+      "title": "How does a frame become light?",
+      "lead": "The GPU has finished a frame. Follow the image to the panel and discover why the top and bottom of the screen may update at different times.",
+      "phases": [
+        {
+          "label": "Buffer",
+          "title": "1 · Choose a frame",
+          "text": "The display controller receives an image to present. On a desktop, a compositor may have combined several windows first."
+        },
+        {
+          "label": "Signal",
+          "title": "2 · Transmit rows",
+          "text": "The controller reads the image and sends a stream over a link such as HDMI or DisplayPort. In this example the new image starts at the top."
+        },
+        {
+          "label": "Scanout",
+          "title": "3 · Scanout continues",
+          "text": "The top rows have received new values while the bottom rows wait. At 60 Hz one cycle takes about 16.67 ms. This slowed-down view shows a single cycle with no buffer swap."
+        },
+        {
+          "label": "Pixel",
+          "title": "4 · Subpixels set the color",
+          "text": "Here a pixel has three colored subpixels. Varying the intensity of red, green and blue creates different colors. Real layouts vary."
+        },
+        {
+          "label": "Light",
+          "title": "5 · Panel transition",
+          "text": "LCDs use liquid crystals to regulate light from a backlight. OLED elements emit their own light. Reaching the target level takes time and starts separately for different rows."
+        }
+      ],
+      "why": {
+        "title": "Why does presentation time vary?",
+        "body": "Each stage takes time. Scanout begins, reaches a specific row and produces a visible pixel change at different moments. The inset on the right illustrates an RGB layout."
+      },
+      "try": "Pause at Scanout. Does a button at the bottom get its new color at the same time as a logo at the top?",
+      "extra": {
+        "title": "Scanout and tearing",
+        "body": [
+          "The drawing shows the panel refreshing gradually. Reading a single completed buffer for the entire cycle gives a coherent frame. Swapping midway mixes two frames, an effect called tearing.",
+          "Some panels have their own buffers and processing. Scan direction, synchronization intervals and transitions may differ from this model."
+        ]
+      },
+      "quiz": {
+        "question": "In a top-to-bottom scan, when does a row near the bottom usually receive its new value?",
+        "options": [
+          "Before the top row",
+          "After the top row",
+          "Always together with the top row"
+        ],
+        "feedback": [
+          "The top row comes first in this direction.",
+          "Rows arrive in sequence during the refresh.",
+          "The finished buffer may already contain all the pixels while transmission is still underway."
+        ]
+      }
+    },
+    "density-dpr": {
+      "name": "Density and DPR",
+      "title": "How many pixels fit in a CSS pixel?",
+      "lead": "Compare the panel’s physical density with the canvas buffer size. The canvas on the page always measures 400 × 225 CSS pixels.",
+      "why": {
+        "title": "Two independent choices",
+        "body": "PPI depends on resolution and diagonal size. DPR also depends on system and browser scaling. We use integer values for a clear grid. Canvas resolution is set independently of its CSS size."
+      },
+      "try": "Switch from 1080p to 4K at the same diagonal size and DPR. Then change only DPR from 1× to 2×. Which action resized the buffer?",
+      "extra": {
+        "title": "High-density canvas example",
+        "body": [
+          null,
+          "Resizing the buffer resets its state. Apply the transform again and redraw. Real DPR values can be fractional. Here we count one RGBA8 buffer without overhead."
+        ]
+      },
+      "quiz": {
+        "question": "The canvas measures 400 × 225 CSS px at DPR 2. How many pixels does a correctly sized buffer contain?",
+        "feedback": [
+          "That is the size at DPR 1.",
+          "Both dimensions double.",
+          "800 × 450 = 360,000 pixels."
+        ]
+      },
+      "strings": {
+        "chetiri_na_dva_css_piksela_i": "Four by two CSS pixels with ",
+        "probi_vav_vseki": " samples each",
+        "panel": "Panel",
+        "diagonal": "Diagonal",
+        "dpr_v_primera": "Example DPR",
+        "uvelichenie_na_4_2_css_px": "Magnified 4 × 2 CSS px",
+        "edna_ramka_e_1_css_px_vatre": "Each outline marks 1 CSS px. Inside are the buffer pixels.",
+        "platnost": "Density",
+        "pikseli_v_bufera": "Buffer pixels",
+        "fizicheska_platnost_i": "Physical density and logical scale",
+        "panelat_ima_piksela_na_inch": "The panel has {p0} pixels per inch. At DPR {k}× each CSS pixel corresponds to {p1} pixels in the scaled buffer. The buffer area is {p2}× that at DPR 1."
+      }
+    },
+    "fps-hz": {
+      "name": "FPS and Hz",
+      "title": "Why does 24 FPS look different?",
+      "lead": "Watch 12 refreshes in slow motion. Video frames arrive at regular intervals and the screen selects one at the start of each cycle.",
+      "why": {
+        "title": "Frame cadence",
+        "body": "At 24 FPS and 60 Hz each frame must last an average of 2.5 refreshes. This alternates between three and two. At 120 Hz each frame can last exactly five refreshes."
+      },
+      "try": "Compare 24 FPS at 60 and 120 Hz. Then try 90 FPS at 60 Hz. Follow the numbers and find the first skipped frame.",
+      "extra": {
+        "title": "Why should animation depend on time?",
+        "body": [
+          null,
+          "Position x increases by 240 units per second. Use its value when drawing each frame. The browser may skip callbacks, especially in a hidden tab.",
+          "The model starts with frame 0 ready at time 0. A frame ready exactly on the boundary is eligible. We take the latest frame without queuing, interpolation or adaptive refresh."
+        ]
+      },
+      "quiz": {
+        "question": "At a steady 24 FPS, how many 120 Hz refreshes does each frame last?",
+        "feedback": [
+          "120 / 24 = 5, giving a regular cadence.",
+          "That is the ratio at 60 Hz.",
+          "24 counts new frames per second."
+        ]
+      }
+    },
+    "vsync-vrr": {
+      "name": "VSync and VRR",
+      "title": "How does a frame tear?",
+      "lead": "At time 0 scanout starts on the old frame. The next frame becomes ready a little later. Choose when the controller switches and inspect one cycle.",
+      "why": {
+        "title": "Three presentation rules",
+        "body": "An immediate swap can mix two buffers. Here VSync waits for the next fixed cycle. With VRR the display can delay the next cycle until the frame is ready."
+      },
+      "try": "Keep frame readiness at 12 ms and compare all three modes. Then set it to 5 ms. Why must even VRR wait?",
+      "extra": {
+        "title": "Reading the diagram",
+        "body": [
+          "At 48–120 Hz VRR the allowed interval is about 8.33–20.83 ms. We cap frame readiness at 20 ms to stay in range after the minimum interval. Lower frame rates may require repeats.",
+          "For immediate swaps we show the scan containing the swap. For synchronized modes we show the first scan with the new frame. We assume uniform scanning without blanking intervals or queued frames. Real behavior depends on the platform and presentation mode."
+        ]
+      },
+      "quiz": {
+        "question": "A new frame is ready at 12 ms with fixed 120 Hz and VSync. When does the first eligible scan start?",
+        "feedback": [
+          "The first boundary comes before the frame is ready.",
+          "VRR allows this in our model, but the fixed cycle has already started.",
+          "The second boundary is at 2 × 1000 / 120 ≈ 16.67 ms."
+        ]
+      },
+      "strings": {
+        "gornata_chast_e_ot_stariya": "The top is from the old frame and the bottom from the new one.",
+        "tseliyat_kadar_e_nov": "The entire frame is new.",
+        "bez_vsync": "VSync off",
+        "sinhronizatsiya": "Synchronization",
+        "fiksirani_120_hz": "Fixed 120 Hz",
+        "gotov_nov_kadar_sled": "New frame ready after",
+        "izchislenie": "Compute",
+        "smyana_na_bufera": "Buffer swap",
+        "gotovnost": "Ready",
+        "chakane": "Wait",
+        "izchakvane": "Waiting time",
+        "razkasvane": "Tearing",
+        "da": "yes",
+        "ne": "no",
+        "granitsa": "Boundary",
+        "edin_obhod_chasti_ot_dva": "One scan, parts of two frames",
+        "promenliv_moment_na": "Variable refresh timing",
+        "nov_kadar_na_granitsata": "New frame at the boundary",
+        "byalata_kolona_se_e": "The white bar has moved. The top comes from the old frame. Below the yellow line the controller is reading the new buffer.",
+        "v_poddarzhaniya_diapazon": "Within the supported range, the display can start a refresh when the frame is ready, once the minimum interval has elapsed.",
+        "smyanata_savpada_s_nachaloto": "The swap coincides with the start of a refresh. One frame is read throughout this scan."
+      }
+    },
+    "input-latency": {
+      "name": "Input and latency",
+      "title": "From click to visible pixel",
+      "lead": "Follow an event waiting for the next input poll. The application polls at the start of each cycle, computes a frame and submits it at the first eligible boundary.",
+      "why": {
+        "title": "Why does a 1 ms rating tell only part of the story?",
+        "body": "A single transition time covers only one stage. The full path includes waiting, computation, synchronization, position in the frame and brightness change."
+      },
+      "try": "Select 60 Hz and compare 16.5 and 17 ms of work per frame. Why does half a millisecond of work make such a large difference overall?",
+      "extra": {
+        "title": "From model to measurement",
+        "body": [
+          "We assume fixed VSync, one frame in preparation, linear scanning over a full period and immediate submission on an exact boundary. The input slider independently sets the time until polling so you can compare refresh rates with the same initial wait.",
+          "Here the transition is an assumed time to a brightness threshold. Actual visibility depends on the starting and ending colors. Measuring from a physical click would include devices, the OS and possible browser queues. JavaScript alone cannot establish when a pixel emits light."
+        ]
+      },
+      "quiz": {
+        "question": "At 60 Hz with no input wait, a 10 ms frame, a middle row and a 4 ms transition, what latency does the model predict?",
+        "feedback": [
+          "The first boundary is at 16.67 ms. Add 8.33 ms to reach the middle row and 4 ms for the transition.",
+          "You missed the VSync wait and scanout.",
+          "That is the top row. The middle adds another half period."
+        ]
+      },
+      "strings": {
+        "vhod": "Input",
+        "kadar": "Frame",
+        "do_reda": "To row",
+        "prehod": "Transition",
+        "chestota": "Refresh rate",
+        "do_sledvashto_chetene_na": "Until next input poll",
+        "podgotovka_na_kadara": "Frame preparation",
+        "pozitsiya_ot_gorniya_kray": "Position from top",
+        "prehod_na_piksela": "Pixel transition",
+        "obshto_zakasnenie": "Total latency",
+        "tsikal": "Cycle",
+        "do_skanirane": "Until scanout",
+        "do_promyanata": "Until change",
+        "vremeto_za_reaktsiya_e_samo": "Response time is only one part",
+        "ot_prochita_na_vhoda_do": "From input polling to scanout takes {p0} ms. The row at {y}% adds {p1} ms. The last {p2} ms cover the chosen pixel transition."
+      }
+    }
+  }
+}

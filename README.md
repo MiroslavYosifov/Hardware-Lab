@@ -29,6 +29,7 @@ The site is static. It has no backend and no account, and your progress and note
 | CPU | 5 | Core, pipeline, branch prediction, cache and two cores |
 | GPU | 5 | From draw command to frame: rasterisation, textures and parallel threads |
 | Display | 5 | Panel, pixel density, FPS and Hz, VSync and input latency |
+| From signal to ALU | 15 | Voltage, switches, gates, carry propagation, subtraction and overflow in an interactive 8-bit ALU |
 
 A lesson combines:
 
@@ -47,7 +48,8 @@ Module 04 already uses the complete lesson template. That template adds a "how t
 | Interface | ✓ | ✓ |
 | 01 Foundations | ✓ | ✓ (original) |
 | 04 Operating systems | ✓ (original) | ✓ |
-| Other modules | ✓ (original) | in progress |
+| From signal to ALU | ✓ (original) | ✓ |
+| Other modules | ✓ (original) | ✓ |
 
 An untranslated lesson is shown in its original language, with a short notice.
 
@@ -152,7 +154,6 @@ The build uses relative paths and hash routing, so it works from any Pages URL w
   - move the remaining simulation modules to the full lesson template;
   - give each lesson its own sources;
   - name the unit of every abstract "cost".
-- **Translation:** finish the English versions of modules 02, 03, 05, 06, 07 and the deep dives.
 - **Phase 2, server and database:**
   - store lesson text, the glossary, quizzes and sources in a database;
   - store user progress and notes per account.

@@ -1,0 +1,291 @@
+{
+  "course": {
+    "topic": "From signal to ALU",
+    "intro": "Change the inputs and select a row to trace a connection. Matching names refer to the same signal. Steps show inspection order, not switching time. Open Results after 15 correct answers.",
+    "sum": "Sum bit in the current column.",
+    "carry": "Carry into the next column. C0 is the initial carry.",
+    "fa": "A full adder combines two bits and an incoming carry. P = A XOR B, G = A AND B, H = P AND Ci.",
+    "v": "Overflow in signed arithmetic.",
+    "z": "One when every output bit is zero.",
+    "final": [
+      "Two sums, different flags",
+      "Compare 127 + 1 and 255 + 1 in the 8-bit ALU. Why does only the second produce zero?",
+      "For 127 + 1 the carry enters the sign bit and stops there, giving 10000000 and V = 1. For 255 + 1 the carry crosses every column, leaving eight zeros, C8 = 1 and V = 0."
+    ]
+  },
+  "strings": {
+    "signals": "Signals",
+    "gates": "Logic gates",
+    "addition": "Addition",
+    "words": "Multiple bits",
+    "source": "Voltage",
+    "operation": "Operation",
+    "probe": "Trace a signal",
+    "result": "Result",
+    "why": "How does the circuit work?",
+    "example": "Worked example",
+    "ground": "Ground is the reference point for the measurement.",
+    "voltage": "Subtract the potential of ground from the potential of the wire.",
+    "unknown": "Between 0.8 and 2 V the model cannot guarantee a bit value.",
+    "level": "Read 0 at or below 0.8 V and 1 at or above 2 V.",
+    "on": "A high gate voltage opens a conducting channel to ground.",
+    "off": "A low voltage at the gate turns the channel off.",
+    "invert": "The resistor pulls the output high. A conducting transistor pulls it close to 0 V.",
+    "nand": "NAND gives 0 only for two ones.",
+    "nor": "NOR gives 1 only for two zeros.",
+    "not": "The inverter swaps 0 and 1.",
+    "or": "A single high input is enough.",
+    "and": "Both signals must be high.",
+    "parity": "XOR gives 1 for different inputs. This is the remainder when their sum is divided by two.",
+    "generate": "Two ones generate a carry worth two units.",
+    "propagate": "When P = 1 the incoming carry propagates.",
+    "merge": "A carry leaves if it was generated here or passed from the previous column.",
+    "complement": "Invert every bit of B and set C0 = 1 to add the extra one.",
+    "stage": "The left bit goes to the next column. The right bit stays in the sum.",
+    "overflow": "Different carries into and out of the sign bit indicate signed overflow.",
+    "parallel": "This path processes each pair of bits independently of the carries.",
+    "select": "The multiplexer passes the selected result. Z indicates whether it is zero."
+  },
+  "lessons": {
+    "signal": {
+      "name": "Electrical signal",
+      "title": "What does a wire tell us?",
+      "lead": "Adjust the source and watch the two measurement points.",
+      "why": "A signal can carry information through changes in voltage. The slider represents one instant at a time.",
+      "task": "Move from 0 to 3.3 V. Which point stays fixed?",
+      "example": "If both probes are at 1.8 V, the difference is 0 V.",
+      "question": "What do you measure between 2 V and 0.5 V?",
+      "choices": [
+        "0.5 V",
+        "1.5 V",
+        "2.5 V"
+      ],
+      "correct": "1",
+      "reason": "The difference is 2 − 0.5 = 1.5 V."
+    },
+    "threshold": {
+      "name": "From volts to bits",
+      "title": "When does a receiver see a one?",
+      "lead": "The receiver uses two thresholds. Select the last row and vary the voltage.",
+      "why": "Here, up to 0.8 V reads as 0 and 2 V or more reads as 1. The region in between is uncertain. Real thresholds depend on the circuit.",
+      "task": "Compare 0.8 V, 0.9 V and 2 V.",
+      "example": "A drop from 3.3 to 2.7 V still leaves a valid one.",
+      "question": "Which bit is guaranteed at 1.4 V?",
+      "choices": [
+        "0",
+        "1",
+        "Neither"
+      ],
+      "correct": "2",
+      "reason": "1.4 V lies between the thresholds."
+    },
+    "switch": {
+      "name": "Transistor switch",
+      "title": "Why does switching on give zero?",
+      "lead": "Set gate G. Output Y connects to 3.3 V through a resistor and to ground through an NMOS transistor.",
+      "why": "We model an ideal switch. When G = 1 the channel conducts and grounds Y. When G = 0 the resistor pulls Y back up.",
+      "task": "Toggle G twice and watch Y.",
+      "example": "At G = 1 current flows through the resistor and transistor to ground. The resistor limits the current.",
+      "question": "What pulls Y high at G = 0?",
+      "choices": [
+        "Resistor",
+        "Channel",
+        "Ground"
+      ],
+      "correct": "0",
+      "reason": "With the transistor off, the resistor still connects Y to the supply."
+    },
+    "and": {
+      "name": "Building AND",
+      "title": "How do we require two ones?",
+      "lead": "Follow NAND output X into the NOT gate.",
+      "why": "Two switches in series conduct only together. With a pull-up resistor they form NAND. Inverting X gives AND.",
+      "task": "Keep A high and toggle B. Compare X and Y.",
+      "example": "For 11 the path conducts, X falls to zero and NOT gives one.",
+      "question": "When does AND give 1?",
+      "choices": [
+        "01",
+        "11",
+        "10"
+      ],
+      "correct": "1",
+      "reason": "Only 11 closes both switches."
+    },
+    "or": {
+      "name": "Building OR",
+      "title": "When is one input enough?",
+      "lead": "Trace NOR and the inverter that follows it.",
+      "why": "Either of two parallel switches can pull X to ground. The resistor holds X high only when both are off. NOT turns NOR into OR.",
+      "task": "Turn off one switch, then the other.",
+      "example": "For 10 the first branch conducts, so X = 0 and Y = 1.",
+      "question": "When does OR give 0?",
+      "choices": [
+        "00",
+        "01",
+        "11"
+      ],
+      "correct": "0",
+      "reason": "With 00 neither branch conducts and X stays high."
+    },
+    "xor": {
+      "name": "Building XOR",
+      "title": "How can we exclude two ones?",
+      "lead": "OR detects at least one high input. NAND rejects 11. AND combines these conditions.",
+      "why": "U and N are computed in parallel. Both are high only when the inputs differ.",
+      "task": "Compare 10 and 11. Which signal blocks AND?",
+      "example": "For 00 we have U = 0 and N = 1, so Y = 0.",
+      "question": "Which pair gives XOR = 1?",
+      "choices": [
+        "00",
+        "11",
+        "01"
+      ],
+      "correct": "2",
+      "reason": "Exactly one input is high for 01."
+    },
+    "sum": {
+      "name": "XOR and the sum",
+      "title": "Which bit stays in the column?",
+      "lead": "Read CS from right to left. S counts ones and C counts twos.",
+      "why": "A column can total 0, 1 or 2. The remainders after division by two are 0, 1 and 0. XOR gives precisely those bits.",
+      "task": "Find both ways to make S = 1.",
+      "example": "Adding 1 + 1 gives 10₂. Write 0 in the current column.",
+      "question": "What is S for 1 + 1?",
+      "choices": [
+        "0",
+        "1",
+        "2"
+      ],
+      "correct": "0",
+      "reason": "Two is even, so the remainder is zero."
+    },
+    "carry": {
+      "name": "AND and the carry",
+      "title": "Where does the two go?",
+      "lead": "Select AND and watch C for all four pairs.",
+      "why": "A single bit holds 0 or 1. When the total reaches two, send one unit to the column worth twice as much.",
+      "task": "Start with 10 and turn on B. Watch C and S together.",
+      "example": "In the fours column, two fours make one eight.",
+      "question": "What is a carry of 1 from the ones column worth?",
+      "choices": [
+        "1",
+        "2",
+        "4"
+      ],
+      "correct": "1",
+      "reason": "The next column counts twos."
+    },
+    "half-adder": {
+      "name": "Half adder",
+      "title": "How do two gates add two bits?",
+      "lead": "The same inputs feed XOR and AND in parallel. Their outputs form the number CS.",
+      "why": "A half adder satisfies A + B = 2 × C + S. It has no input for a carry from another column.",
+      "task": "Check the equation for 00, 01, 10 and 11.",
+      "example": "For 11 XOR gives zero and AND gives one. Together they read 10₂ = 2.",
+      "question": "What is CS for A = 0 and B = 1?",
+      "choices": [
+        "10",
+        "00",
+        "01"
+      ],
+      "correct": "2",
+      "reason": "The sum is one with no carry."
+    },
+    "full-adder": {
+      "name": "Full adder",
+      "title": "How do we include an incoming carry?",
+      "lead": "The first half adder gives P and G. The second adds P and Ci to give S and H. OR combines the carries.",
+      "why": "G is high for A = B = 1. H is high when A and B differ and Ci = 1. These cases are mutually exclusive.",
+      "task": "Try 101 and 111 in A, B, Ci order. Compare G and H.",
+      "example": "For 101 we get P = 1 and G = 0. Then 1 + 1 gives S = 0 and H = 1.",
+      "question": "What is CS for 111?",
+      "choices": [
+        "11",
+        "10",
+        "01"
+      ],
+      "correct": "0",
+      "reason": "Three ones give 3 = 11₂."
+    },
+    "two-bits": {
+      "name": "Two full adders",
+      "title": "How do we connect two columns?",
+      "lead": "FA0 handles the rightmost bits. Its C1 feeds FA1.",
+      "why": "Start with C0 = 0. Each column doubles the weight. The full value is 4 × C2 + 2 × S1 + S0.",
+      "task": "Add 3 and 1 and trace C1 through to C2.",
+      "example": "For 01 + 01 the first column gives 10₂. The second receives the carry and writes one.",
+      "question": "What is C2 for 11₂ + 01₂?",
+      "choices": [
+        "0",
+        "1",
+        "2"
+      ],
+      "correct": "1",
+      "reason": "Four is 100₂ and requires a third bit."
+    },
+    "byte": {
+      "name": "8-bit adder",
+      "title": "How far does a carry travel?",
+      "lead": "Eight full adders form a chain. Follow it from FA0 to FA7.",
+      "why": "Each column depends on its incoming carry. The model shows settled values. Real gates take time to switch.",
+      "task": "Compare 15 + 1 and 255 + 1. Where does the carry chain stop?",
+      "example": "For 15 + 1 the four low ones become zeros and S4 becomes one.",
+      "question": "What remains in eight bits after 255 + 1?",
+      "choices": [
+        "255",
+        "1",
+        "0"
+      ],
+      "correct": "2",
+      "reason": "256 = 1 00000000₂. The ninth bit is C8."
+    },
+    "subtract": {
+      "name": "Subtraction",
+      "title": "How can an adder subtract?",
+      "lead": "For A − B invert the bits of B and set C0 to one. B′ denotes the inverted input.",
+      "why": "In eight bits B′ = 255 − B. Adding one gives A − B + 256. Keep the low eight bits.",
+      "task": "Swap 5 and 3. Which order makes C8 zero?",
+      "example": "For 3 − 5 we get 254 = 11111110₂. This represents −2 in two’s complement. For unsigned subtraction C8 = 0 indicates a borrow.",
+      "question": "Which C0 makes A + B′ + C0 subtract?",
+      "choices": [
+        "1",
+        "0",
+        "B"
+      ],
+      "correct": "0",
+      "reason": "Adding one completes the negation of B modulo 256."
+    },
+    "overflow": {
+      "name": "Overflow",
+      "title": "Why does 127 + 1 look negative?",
+      "lead": "Parentheses show signed two’s complement values. The range is −128 through 127.",
+      "why": "When two numbers of the same sign produce a different sign, signed addition has overflowed. The circuit uses V = C7 XOR C8.",
+      "task": "Compare 127 + 1 and 255 + 1. The second case adds −1 and 1.",
+      "example": "For 127 + 1 we get C7 = 1 and C8 = 0. The bits encode −128 even though the exact sum is 128.",
+      "question": "What are C8 and V for 255 + 1?",
+      "choices": [
+        "0 and 1",
+        "1 and 0",
+        "1 and 1"
+      ],
+      "correct": "1",
+      "reason": "The carry crosses the sign bit. The sum −1 + 1 fits."
+    },
+    "alu": {
+      "name": "ALU operations",
+      "title": "Which result reaches the processor?",
+      "lead": "Choose an operation and inspect the last row, MUX. Parentheses show signed values.",
+      "why": "The arithmetic path adds or subtracts. AND, OR and XOR operate in parallel. A multiplexer chooses one result. Logic operations ignore the adder’s C and V outputs.",
+      "task": "Compare ADD and XOR for 9 and 5. Then set both inputs equal and watch Z.",
+      "example": "For 9 and 5 both low bits are one, generating a carry. ADD gives 14 and XOR gives 12.",
+      "question": "Which operation always sets Z = 1 for equal inputs?",
+      "choices": [
+        "OR",
+        "AND",
+        "XOR"
+      ],
+      "correct": "2",
+      "reason": "Each bit XOR itself gives zero."
+    }
+  }
+}

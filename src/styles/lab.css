@@ -383,3 +383,27 @@ aside .aside-foot{line-height:1.45}
 
 .dark.map .steprow .status,.dark.map>.stack>.row .status{display:flex;font-size:12px}
 @media(max-width:390px){.dark.map>.stack>.row .status{font-size:11px}.dark.map>.stack>.row .tag{font-size:11px;letter-spacing:.5px}}
+
+.logic-board .wire-value{color:var(--mint);font:600 clamp(14px,2vw,18px) var(--mono)}
+.logic-board .wires{display:grid;gap:4px}
+.logic-board .adder-map{max-height:215px;background:#091c22;border-radius:10px}
+.logic-board .wires button{
+ display:grid;grid-template-columns:1fr minmax(27%,auto) 1fr;gap:8%;align-items:center;
+ min-height:40px;padding:4px 2%;background:#102930;color:var(--dim);border:1px solid var(--edge);
+ border-radius:8px;font:500 clamp(11px,2.4vw,15px) var(--mono);text-align:center;position:relative
+}
+.logic-board .wires button:hover{border-color:var(--light)}
+.logic-board .wires button[aria-current]{background:#153d3a;color:var(--mint);border-color:currentColor}
+.logic-board .wires b{background:#07191f;border:1px solid currentColor;border-radius:6px;padding:5px 2px;color:var(--gold)}
+.logic-board .wires span{position:relative}
+.logic-board .wires span::after{
+ content:"";position:absolute;top:50%;height:2px;background:currentColor;width:23%;left:102%
+}
+.logic-board .wires span:last-child::after{left:auto;right:102%}
+.logic-board .wires span::before{
+ content:"";position:absolute;top:calc(50% - 3px);border:4px solid transparent;
+ border-left:6px solid currentColor;left:121%
+}
+.logic-board .wires span:last-child::before{left:-6%}
+.logic-board .volt-scale{position:relative;height:9px;border-radius:6px;background:linear-gradient(to right,var(--blue) 24.24%,var(--gold) 24.24% 60.61%,var(--mint) 60.61%)}
+.logic-board .volt-scale i{position:absolute;top:50%;transform:translate(-50%,-50%);width:5px;height:20px;background:white;box-shadow:0 0 0 2px var(--night)}

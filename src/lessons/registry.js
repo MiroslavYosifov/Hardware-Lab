@@ -19,6 +19,7 @@ export const DEEP_DIVES = [
   { slug: 'cpu', num: 'CPU', engine: 'lab', source: 'bg', deep: true },
   { slug: 'gpu', num: 'GPU', engine: 'lab', source: 'bg', deep: true },
   { slug: 'display', num: 'Display', engine: 'lab', source: 'bg', deep: true },
+  { slug: 'arithmetic', num: 'ALU', engine: 'lab', source: 'bg', deep: true },
 ];
 
 export const MODULES = [...PATH, ...DEEP_DIVES];

@@ -98,7 +98,7 @@ lessons.forEach((l, i) => { l.slug = define.slugs[i]; });
 
 // ---------------------------------------------------------------- engine
 const count=lessons.length;
-const guideHTML=course.guide??`<p>${tx("lab.pet_temi_za_izbiray_stapkite",{p0:course.topic.toLowerCase()})}</p>
+const guideHTML=course.guide??`<p>${course.intro??tx("lab.pet_temi_za_izbiray_stapkite",{p0:course.topic.toLowerCase()})}</p>
 <details open><summary>${tx("lab.osnovni_ponyatiya")} ${ico('down')}</summary><dl>${course.terms.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
 <details><summary>${tx("lab.merni_edinitsi_i_dopuskaniya")} ${ico('down')}</summary><p>${tx("lab.1_bayt_b_sadarzha_8_bita_b_1")}</p><p>${tx("lab.stoynostite_v_primerite_sa")}</p></details>
 <details><summary>${tx("lab.materiali_za_zadalbochavane")} ${ico('down')}</summary><ul>${course.refs.map(([a,b])=>`<li><a href="${b}" rel="noopener noreferrer" target="_blank">${a}</a></li>`).join('')}</ul><p>${tx("lab.za_vanshnite_materiali_e")}</p></details>

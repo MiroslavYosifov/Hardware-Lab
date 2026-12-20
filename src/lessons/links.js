@@ -5,6 +5,12 @@
 //   foundations / deep dive → course   "In the course"
 //   course → course      "Related"
 export const LINKS = [
+  ['foundations/logic-gates', 'arithmetic/xor'],
+  ['electronics/transistors', 'arithmetic/switch'],
+  ['electronics/digital-logic', 'arithmetic/half-adder'],
+  ['computer/full-adder', 'arithmetic/full-adder'],
+  ['computer/eight-bits', 'arithmetic/byte'],
+  ['electronics/alu', 'arithmetic/alu'],
   ['foundations/inside-a-computer', 'architecture/motherboard'],
   ['foundations/bits-bytes', 'ram/bytes-in-js'],
   ['foundations/logic-gates', 'electronics/digital-logic'],

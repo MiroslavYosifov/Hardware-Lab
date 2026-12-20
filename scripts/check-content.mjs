@@ -57,6 +57,7 @@ if (MODULES.length === 0) err('registry: no modules found (did the PATH/DEEP_DIV
 /** key → text, per language; `origin` remembers which source file/lang owns a key. */
 const defined = { bg: new Map(), en: new Map() };
 const noSources = []; // "module/lesson" without its own sources
+const templateKeys = [];
 const define = (l, prefix, obj) => { for (const [k, v] of Object.entries(flatten(obj))) defined[l].set(prefix + k, v); };
 
 for (const l of LANGS) define(l, 'ui:', json(l, 'ui'));
@@ -107,6 +108,14 @@ for (const m of MODULES) {
   const def = (await import(pathToFileURL(code))).default;
   const slugs = m.engine === 'sim' ? def.map(x => x.slug) : def.slugs;
   const have = Object.keys(content[m.source].lessons ?? {});
+  // Shared lab templates read the same fields for every lesson.
+  for (const field of def.lessonFields ?? []) {
+    for (const slug of slugs) {
+      const key = p + slug + '.' + field;
+      if (!defined[m.source].has(key)) err('Missing field ' + key);
+      templateKeys.push(key);
+    }
+  }
   for (const s of slugs) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) err(`${m.slug}: slug "${s}" is not kebab-case`);
     if (!have.includes(s)) err(`${m.slug}: lesson "${s}" has code but no ${m.source} content`);
@@ -163,6 +172,7 @@ const simField = key => {
 };
 // every engine: lesson sources are rendered by src/app/open.js
 const sourcesField = key => /^mod:[\w-]+:[\w-]+\.sources\./.test(key);
+for (const key of templateKeys) used.add(key);
 const unused = [...new Set([...defined.bg.keys(), ...defined.en.keys()])]
   .filter(k => !used.has(k) && !simField(k) && !sourcesField(k) && !/^mod:[\w-]+:course\.guide/.test(k));
 

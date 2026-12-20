@@ -27,7 +27,7 @@ describe('app shell', () => {
   it('renders the landing page with path and deep dives', async () => {
     await until(() => app().querySelector('.cards'));
     const links = [...app().querySelectorAll('.card')].map(a => a.getAttribute('href'));
-    expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/ssd', '#/en/ram', '#/en/cpu', '#/en/gpu', '#/en/display']);
+    expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/ssd', '#/en/ram', '#/en/cpu', '#/en/gpu', '#/en/display', '#/en/arithmetic']);
     expect(document.documentElement.lang).toBe('en');
     expect(app().querySelector('.hero h1').textContent).toBe('From the transistor to the application');
   });
@@ -44,12 +44,21 @@ describe('app shell', () => {
   });
 
   it('shows a notice when a module is not translated yet', async () => {
-    nav('#/en/runtime');
-    await until(() => location.hash.startsWith('#/en/runtime/'));
-    await until(() => !notice().hidden);
-    expect(notice().textContent).toContain('Bulgarian');
-    notice().querySelector('button').click();
-    expect(notice().hidden).toBe(true);
+    // Simulate an incomplete translation without relying on a gap in the course.
+    const { loadModule } = await import('../src/core/content.js');
+    const { en } = await loadModule('runtime');
+    const first = Object.keys(en.lessons)[0];
+    const original = en.lessons[first];
+    en.lessons[first] = { ...original, title: undefined };
+    try {
+      nav('#/en/runtime/' + first);
+      await until(() => !notice().hidden);
+      expect(notice().textContent).toContain('Bulgarian');
+      notice().querySelector('button').click();
+      expect(notice().hidden).toBe(true);
+    } finally {
+      en.lessons[first] = original;
+    }
   });
 
   it('moves between lessons via the URL and via the page', async () => {
@@ -97,6 +106,20 @@ describe('app shell', () => {
     nav(link.getAttribute('href'));
     await until(() => app().querySelector('#nav [aria-current="page"]')?.dataset.go === '4');
     expect(app().querySelector('.seealso a').getAttribute('href')).toBe('#/bg/cpu/pipeline');
+  });
+
+  it('keeps the half adder and quiz progress when switching to English', async () => {
+    nav('#/bg/arithmetic/half-adder');
+    await until(() => app().querySelector('.adder-map'));
+    expect(app().querySelector('.wire-value').textContent).toContain('10₂');
+    app().querySelector('[data-k="a"][data-v="0"]').click();
+    expect(app().querySelector('.wire-value').textContent).toContain('01₂');
+    app().querySelector('[data-answer="2"]').click();
+    app().querySelector('[data-act="lang"]').click();
+    await until(() => app().querySelector('#intro h1')?.textContent === 'How do two gates add two bits?');
+    expect(location.hash).toBe('#/en/arithmetic/half-adder');
+    expect(app().querySelector('#score').textContent).toBe('1 / 15');
+    expect(notice().hidden).toBe(true);
   });
 
   it('handles unknown routes', async () => {

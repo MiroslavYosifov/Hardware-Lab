@@ -65,6 +65,10 @@
       "title": "Graphics processor (GPU)",
       "summary": "From draw command to frame: rasterisation, textures and parallel threads."
     },
+    "arithmetic": {
+      "title": "From signal to ALU",
+      "summary": "Trace individual wires from a voltage to a bit, then build an 8-bit adder and test for overflow."
+    },
     "display": {
       "title": "Display",
       "summary": "Panel, pixel density, FPS and Hz, VSync and input latency."

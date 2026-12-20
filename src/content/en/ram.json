@@ -161,6 +161,7 @@
       }
     },
     "ddr-timings": {
+      "transfer64": "At peak bandwidth, 64 B take {ns} ns of bus time on average in a continuous stream.",
       "name": "DDR and timings",
       "title": "Does a higher CL mean slower?",
       "lead": "Compare two example configurations by the time from READ to the first data and by the peak transfer rate. These are different properties of the memory.",

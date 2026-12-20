@@ -62,6 +62,9 @@
   },
   "lessons": {
     "frame-to-panel": {
+      "sources": [
+        { "label": "RTINGS · Refresh rate", "url": "https://www.rtings.com/monitor/tests/motion/refresh-rate" }
+      ],
       "name": "Кадър и панел",
       "title": "Как кадърът става светлина?",
       "lead": "GPU е завършил кадъра. Проследи как изображението достига до панела и защо горната и долната част на екрана не се обновяват непременно едновременно.",
@@ -119,6 +122,9 @@
       }
     },
     "density-dpr": {
+      "sources": [
+        { "label": "MDN · devicePixelRatio", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio" }
+      ],
       "name": "Плътност и DPR",
       "title": "Колко пиксела има в един CSS пиксел?",
       "lead": "Сравни физическата гъстота на панела с размера на буфера за canvas. Платното на страницата винаги е 400 × 225 CSS пиксела.",
@@ -157,6 +163,9 @@
       }
     },
     "fps-hz": {
+      "sources": [
+        { "label": "MDN · requestAnimationFrame", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+      ],
       "name": "FPS и Hz",
       "title": "Защо 24 FPS изглеждат различно?",
       "lead": "Разгледай 12 опреснявания в забавен режим. Видеото подава кадрите равномерно, а екранът ги избира в началото на всеки свой цикъл.",
@@ -183,6 +192,9 @@
       }
     },
     "vsync-vrr": {
+      "sources": [
+        { "label": "RTINGS · VRR", "url": "https://www.rtings.com/monitor/tests/motion/refresh-rate" }
+      ],
       "name": "VSync и VRR",
       "title": "Как се разкъсва един кадър?",
       "lead": "В момент 0 започва сканиране на стария кадър. Следващият е готов малко по-късно. Избери кога контролерът да превключи на него и виж резултата за един цикъл.",
@@ -231,6 +243,10 @@
       }
     },
     "input-latency": {
+      "sources": [
+        { "label": "RTINGS · Input lag", "url": "https://www.rtings.com/monitor/tests/inputs/input-lag" }
+      ],
+      "periods": "Периоди от прочит на входа до сканиране — {n}. От тях {ms} ms са чакане след рендирането.",
       "name": "Вход и закъснение",
       "title": "От клика до видимия пиксел",
       "lead": "Проследи събитие, което чака следващото четене на входа. Приложението проверява входа в началото на всеки цикъл, изчислява един кадър и го подава при първата подходяща граница.",

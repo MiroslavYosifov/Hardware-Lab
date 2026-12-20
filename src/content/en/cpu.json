@@ -197,7 +197,8 @@
         "prognoza_rezultat": "Prediction {p0} · outcome {p1}",
         "sledvashtata_prognoza_e_0": "The next prediction is 0",
         "yadroto_e_tragnalo_po": "The core has started down the right path.",
-        "rabotata_po_greshniya_pat_se": "The work on the wrong path is canceled. Here that costs 4 cycles.",
+        "penalty": "Cycles per misprediction",
+        "rabotata_po_greshniya_pat_se": "Wrong-path work is discarded. Cycles lost this step — {n}.",
         "sledvashta_prognoza_pri_nov": " Next prediction for a new branch: ",
         "zapochvame_ot_bez_skok_pri": "We start from “not taken”. In the two-bit model the initial state is 01, a weak preference for 0."
       }

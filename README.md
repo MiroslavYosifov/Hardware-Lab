@@ -43,7 +43,7 @@ Module 04 already uses the complete lesson template. That template adds a "how t
 
 ### Theory and experiments
 
-In 20 lessons, “Go deeper” includes a derivation, a formula, a worked example and a problem with a separate solution. Start at `#/en/cpu/cache-organization`. Compare two passes over 9 addresses at 32 and 64 KiB, then find when a slower cache wins by missing less often. See `#/en/performance/find-bottleneck` for measurement methods.
+In 42 lessons, including every CPU, RAM, SSD, GPU and display lesson, “Go deeper” includes a derivation, a formula, a worked example and a problem with a separate solution. Start at `#/en/cpu/cache-organization`. Compare two passes over 9 addresses at 32 and 64 KiB, then find when a slower cache wins by missing less often. See `#/en/performance/find-bottleneck` for measurement methods.
 
 ### Translation status
 

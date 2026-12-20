@@ -51,7 +51,7 @@ lesson(tx("density-dpr.name"),tx("density-dpr.title"),tx("density-dpr.lead"),
  const x=i%4*81+8,y=(i>>2)*82+14;
  return rect(x,y,78,78,N,'#aecfc9',3,1)+arr(k*k,j=>rect(x+3+(j%k)*73/k,y+3+Math.floor(j/k)*73/k,71/k-1,71/k-1,['#539f9c','#4bb892','#deac61','#6283b5'][i%4],'none',2))
  }),'diagram');
- return box(stack(row(sel('res',['Full HD','QHD','4K UHD'],tx("density-dpr.panel")),reset()),duo(stack(sbar(tx("density-dpr.panel"),w+' × '+h),range('inch',tx("density-dpr.diagonal"),13,40,1,'″'),label(tx("density-dpr.dpr_v_primera")),sel('dpr',[[1,'1×'],[2,'2×'],[3,'3×']],'DPR'),code('canvas.width = '+bw+'<br>canvas.height = '+bh)),stage(label(tx("density-dpr.uvelichenie_na_4_2_css_px"))+fig+cue(tx("density-dpr.edna_ramka_e_1_css_px_vatre")))),stats([tx("density-dpr.platnost"),fmt(ppi,1)+' PPI'],[tx("density-dpr.pikseli_v_bufera"),(bw*bh).toLocaleString('bg-BG'),'mint'],['RGBA8',fmt(bw*bh*4/1048576,2)+' MiB'])),
+ return box(stack(row(sel('res',['Full HD','QHD','4K UHD'],tx("density-dpr.panel")),reset()),duo(stack(sbar(tx("density-dpr.panel"),w+' × '+h),range('inch',tx("density-dpr.diagonal"),13,40,1,'″'),label(tx("density-dpr.dpr_v_primera")),sel('dpr',[[1,'1×'],[2,'2×'],[3,'3×']],'DPR'),code('canvas.width = '+bw+'<br>canvas.height = '+bh)),stage(label(tx("density-dpr.uvelichenie_na_4_2_css_px"))+fig+cue(tx("density-dpr.edna_ramka_e_1_css_px_vatre")))),stats([tx("density-dpr.platnost"),fmt(ppi,1)+' PPI'],[tx("density-dpr.pikseli_v_bufera"),fmt(bw*bh,0),'mint'],['RGBA8',fmt(bw*bh*4/1048576,2)+' MiB'])),
  tx("density-dpr.fizicheska_platnost_i"),tx("density-dpr.panelat_ima_piksela_na_inch",{p0:fmt(ppi,1),k,p1:k*k,p2:k*k}));
  },[tx("density-dpr.why.title"),tx("density-dpr.why.body")],
  tx("density-dpr.try"),
@@ -70,7 +70,7 @@ lesson(tx("fps-hz.name"),tx("fps-hz.title"),tx("fps-hz.lead"),{fps:24,hz:60,step
  [tx("fps-hz.why.title"),tx("fps-hz.why.body")],
  tx("fps-hz.try"),
  [tx("fps-hz.extra.title"),p('<pre>let x = 0\nlet previous\nfunction frame(now) {\n  const dt = (now - (previous ?? now)) / 1000\n  previous = now\n  x += 240 * dt\n  requestAnimationFrame(frame)\n}\nrequestAnimationFrame(frame)</pre>',tx("fps-hz.extra.body.1"),tx("fps-hz.extra.body.2"))],
- defaultQ(tx("fps-hz.quiz.question"),['5','2,5','24'],0,tx("fps-hz.quiz.feedback.0"),tx("fps-hz.quiz.feedback.1"),tx("fps-hz.quiz.feedback.2")),{max:()=>11,keepStep:['fps','hz'],delay:950});
+ defaultQ(tx("fps-hz.quiz.question"),['5',fmt(2.5),'24'],0,tx("fps-hz.quiz.feedback.0"),tx("fps-hz.quiz.feedback.1"),tx("fps-hz.quiz.feedback.2")),{max:()=>11,keepStep:['fps','hz'],delay:950});
 lesson(tx("vsync-vrr.name"),tx("vsync-vrr.title"),tx("vsync-vrr.lead"),
  {mode:0,ready:12},()=>{
  const {mode:m,ready:r}=s,period=1000/120,change=m===0?r:m===1?Math.ceil(r/period-1e-8)*period:Math.max(period,r),fract=m===0?(r/period)%1:0,cut=fract>1e-6&&fract<.999999,top=cut?fract:0;
@@ -83,7 +83,7 @@ lesson(tx("vsync-vrr.name"),tx("vsync-vrr.title"),tx("vsync-vrr.lead"),
  },[tx("vsync-vrr.why.title"),tx("vsync-vrr.why.body")],
  tx("vsync-vrr.try"),
  [tx("vsync-vrr.extra.title"),p(tx("vsync-vrr.extra.body.0"),tx("vsync-vrr.extra.body.1"))],
- defaultQ(tx("vsync-vrr.quiz.question"),['8,33 ms','12 ms','16,67 ms'],2,tx("vsync-vrr.quiz.feedback.0"),tx("vsync-vrr.quiz.feedback.1"),tx("vsync-vrr.quiz.feedback.2")));
+ defaultQ(tx("vsync-vrr.quiz.question"),[fmt(8.33)+' ms','12 ms',fmt(16.67)+' ms'],2,tx("vsync-vrr.quiz.feedback.0"),tx("vsync-vrr.quiz.feedback.1"),tx("vsync-vrr.quiz.feedback.2")));
 lesson(tx("input-latency.name"),tx("input-latency.title"),tx("input-latency.lead"),
  {hz:60,phase:6,render:10,y:50,gtg:4},()=>{
  const {hz,phase,render,y,gtg}=s,T=1000/hz,wait=phase,display=Math.ceil(render/T-1e-9)*T,queue=display-render,scan=y/100*T,total=wait+display+scan+gtg;
@@ -91,12 +91,12 @@ lesson(tx("input-latency.name"),tx("input-latency.title"),tx("input-latency.lead
  return box(stack(row(sel('hz',[[60,'60 Hz'],[120,'120 Hz'],[144,'144 Hz']],tx("input-latency.chestota")),reset()),
  `<div class="grid2">${range('phase',tx("input-latency.do_sledvashto_chetene_na"),0,6,.5,' ms')}${range('render',tx("input-latency.podgotovka_na_kadara"),1,25,.5,' ms')}${range('y',tx("input-latency.pozitsiya_ot_gorniya_kray"),0,100,5,'%')}${range('gtg',tx("input-latency.prehod_na_piksela"),1,12,.5,' ms')}</div>`,
  stage(track(tx("input-latency.obshto_zakasnenie"),fmt(total)+' ms',items.map(([a,v,c])=>[v,c]),Math.max(total,32))+legend(...items.map(([a,v,c])=>[a+' '+fmt(v)+' ms',c]))),
- stats([tx("input-latency.tsikal"),fmt(T)+' ms'],[tx("input-latency.do_skanirane"),fmt(wait+display)+' ms'],[tx("input-latency.do_promyanata"),fmt(total)+' ms','mint'])),
+ cue(tx("input-latency.periods",{n:Math.round(display/T),ms:fmt(Math.max(0,queue))})),stats([tx("input-latency.tsikal"),fmt(T)+' ms'],[tx("input-latency.do_skanirane"),fmt(wait+display)+' ms'],[tx("input-latency.do_promyanata"),fmt(total)+' ms','mint'])),
  tx("input-latency.vremeto_za_reaktsiya_e_samo"),tx("input-latency.ot_prochita_na_vhoda_do",{p0:fmt(display),y,p1:fmt(scan),p2:fmt(gtg)}));
  },[tx("input-latency.why.title"),tx("input-latency.why.body")],
  tx("input-latency.try"),
  [tx("input-latency.extra.title"),p(tx("input-latency.extra.body.0"),tx("input-latency.extra.body.1"))],
- defaultQ(tx("input-latency.quiz.question"),['29 ms','14 ms','20,67 ms'],0,tx("input-latency.quiz.feedback.0"),tx("input-latency.quiz.feedback.1"),tx("input-latency.quiz.feedback.2")));
+ defaultQ(tx("input-latency.quiz.question"),['29 ms','14 ms',fmt(20.67)+' ms'],0,tx("input-latency.quiz.feedback.0"),tx("input-latency.quiz.feedback.1"),tx("input-latency.quiz.feedback.2")));
 return course;
 }
 define.slugs=["frame-to-panel","density-dpr","fps-hz","vsync-vrr","input-latency"];

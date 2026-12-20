@@ -62,6 +62,9 @@
   },
   "lessons": {
     "frame-to-panel": {
+      "sources": [
+        { "label": "RTINGS · Refresh rate", "url": "https://www.rtings.com/monitor/tests/motion/refresh-rate" }
+      ],
       "name": "Frame and panel",
       "title": "How does a frame become light?",
       "lead": "The GPU has finished a frame. Follow the image to the panel and discover why the top and bottom of the screen may update at different times.",
@@ -119,6 +122,9 @@
       }
     },
     "density-dpr": {
+      "sources": [
+        { "label": "MDN · devicePixelRatio", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio" }
+      ],
       "name": "Density and DPR",
       "title": "How many pixels fit in a CSS pixel?",
       "lead": "Compare the panel’s physical density with the canvas buffer size. The canvas on the page always measures 400 × 225 CSS pixels.",
@@ -157,6 +163,9 @@
       }
     },
     "fps-hz": {
+      "sources": [
+        { "label": "MDN · requestAnimationFrame", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+      ],
       "name": "FPS and Hz",
       "title": "Why does 24 FPS look different?",
       "lead": "Watch 12 refreshes in slow motion. Video frames arrive at regular intervals and the screen selects one at the start of each cycle.",
@@ -183,6 +192,9 @@
       }
     },
     "vsync-vrr": {
+      "sources": [
+        { "label": "RTINGS · VRR", "url": "https://www.rtings.com/monitor/tests/motion/refresh-rate" }
+      ],
       "name": "VSync and VRR",
       "title": "How does a frame tear?",
       "lead": "At time 0 scanout starts on the old frame. The next frame becomes ready a little later. Choose when the controller switches and inspect one cycle.",
@@ -231,6 +243,10 @@
       }
     },
     "input-latency": {
+      "sources": [
+        { "label": "RTINGS · Input lag", "url": "https://www.rtings.com/monitor/tests/inputs/input-lag" }
+      ],
+      "periods": "Refresh periods from input poll to scanout — {n}. Of this time, {ms} ms is spent waiting after rendering.",
       "name": "Input and latency",
       "title": "From click to visible pixel",
       "lead": "Follow an event waiting for the next input poll. The application polls at the start of each cycle, computes a frame and submits it at the first eligible boundary.",

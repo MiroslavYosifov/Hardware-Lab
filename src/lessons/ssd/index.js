@@ -62,10 +62,10 @@ lesson(tx("write-erase.name"),tx("write-erase.title"), tx("write-erase.lead"),
 lesson(tx("iops-queues.name"),tx("iops-queues.title"),tx("iops-queues.lead"),
  {size:4,qd:1,us:100},()=>{
  const {size,qd,us}=s,bytes=size*1024,cap=3500,raw=qd*bytes/us,mb=Math.min(cap,raw),iops=mb*1e6/bytes,lat=qd*bytes/mb;
- return box(stack(row(sel('size',[[4,'4 KiB'],[64,'64 KiB'],[1024,'1 MiB']],tx("iops-queues.razmer_na_zayavka")),reset()),
+ return box(stack(row(sel('size',[[4,'4 KiB'],[64,'64 KiB'],[128,'128 KiB'],[1024,'1 MiB']],tx("iops-queues.razmer_na_zayavka")),reset()),
  controls(range('qd',tx("iops-queues.zayavki_v_polet_qd"),1,32),range('us',tx("iops-queues.bazovo_vreme_za_operatsiya"),50,500,10,' µs')),
  stage(sbar(tx("iops-queues.nezavarsheni_zayavki"),qd)+`<div class="numbers" style="--n:16">${arr(32,i=>`<i style="height:16px;border-radius:3px;background:${i>=qd?F:i*bytes/us<cap?M:G}"></i>`)}</div>`+track(tx("iops-queues.prenos_tavan_3500_mb_s"),fmt(mb,1)+' MB/s',[[mb,'green']],cap)),
- stats([tx("iops-queues.operatsii_s"),Math.round(iops).toLocaleString('bg-BG')],[tx("iops-queues.sredno_vreme"),fmt(lat,1)+' µs'],[tx("iops-queues.izpolzvane"),fmt(100*mb/cap,1)+'%','mint'])),
+ stats([tx("iops-queues.operatsii_s"),fmt(iops,0)],[tx("iops-queues.sredno_vreme"),fmt(lat,1)+' µs'],[tx("iops-queues.izpolzvane"),fmt(100*mb/cap,1)+'%','mint'])),
  raw>=cap?tx("iops-queues.vrazkata_e_nasitena"):tx("iops-queues.ima_myasto_za_paralelizam"),raw>=cap?tx("iops-queues.dopalnitelnite_zayavki"):tx("iops-queues.pri_dostatachno_nezavisimi"));
  },[tx("iops-queues.why.title"),tx("iops-queues.why.body")],
  tx("iops-queues.try"),

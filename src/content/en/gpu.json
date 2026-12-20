@@ -288,8 +288,9 @@
         "komandi": "Commands",
         "ogranichenie": "Bottleneck",
         "kapatsitet": "Capacity",
-        "nad_byudzheta_za_60_fps": "Over budget for 60 FPS",
-        "v_ramkite_na_16_67_ms": "Within 16.67 ms",
+        "target": "Target frame rate",
+        "over": "Over budget for {fps} FPS",
+        "within": "Within {ms} ms",
         "podavaneto_na_komandi_otnema": "Submitting the commands takes longer. Combining compatible sprites can help.",
         "gpu_e_po_bavniyat_etap": "The GPU is the slower stage. Overlapping transparent layers mean the colors of the same pixels are computed and blended many times."
       }

@@ -115,6 +115,7 @@ describe('app shell', () => {
     await until(() => app().querySelector('.adder-map'));
     expect(app().querySelector('.wire-value').textContent).toContain('10₂');
     app().querySelector('[data-k="a"][data-v="0"]').click();
+    await until(() => app().querySelector('.wire-value').textContent.includes('01₂'));
     expect(app().querySelector('.wire-value').textContent).toContain('01₂');
     app().querySelector('[data-answer="2"]').click();
     app().querySelector('[data-act="lang"]').click();

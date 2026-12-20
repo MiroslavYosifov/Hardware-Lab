@@ -6,6 +6,7 @@
 //   npm test               → lists the states that changed (check they are the expected ones)
 //   npm run golden:update     → accepts the new rendering as the baseline
 import { describe, test, expect, afterAll } from 'vitest';
+import { flushSync } from 'react-dom';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sweepSim, sweepLab, hash } from './driver.mjs';
@@ -40,7 +41,7 @@ async function sweepLabModule(mod, lang) {
   const ui = {};
   const count = root.querySelectorAll('#nav button[data-go]').length - 1;
   for (let i = 0; i < count; i++) {
-    root.querySelector(`#nav button[data-go="${i}"]`).click();
+    flushSync(() => root.querySelector(`#nav button[data-go="${i}"]`).click());
     sweepLab(document, engine.lesson, ui);
   }
   root.querySelector(`#nav button[data-go="${count}"]`).click();

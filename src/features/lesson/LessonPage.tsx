@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { useLessonEngine } from '../../hooks/useLessonEngine';
 import { LessonLayout } from '../../components/layout/LessonLayout';
 import { StudyPanel } from '../study/StudyPanel';
@@ -6,6 +7,7 @@ import type { ProgressStore } from '../../store/progress';
 import { prepareEngine } from '../../app/open.js';
 
 interface EngineOptions {
+  resetSimulations: () => void;
   store: ProgressStore;
   start?: string;
   onNavigation: (state: Navigation) => void;
@@ -19,17 +21,19 @@ interface Course {
   mod: string;
   language: Language;
   data: StudyData;
+  simulation?: ComponentType<{ slug?: string }>;
   layout: Layout;
   attach: (host: HTMLElement, options: EngineOptions) => Engine;
 }
 
 const studies = import.meta.glob<StudyData>('../../content/*/study.json', { import: 'default' });
 export async function loadLesson(mod: string, language: Language): Promise<Course> {
-  const [engine, data] = await Promise.all([
+  const [engine, data, simulation] = await Promise.all([
     prepareEngine(mod),
     studies[`../../content/${language}/study.json`](),
+    mod === 'arithmetic' ? import('../arithmetic/ArithmeticLab').then(m => m.ArithmeticLab) : undefined,
   ]);
-  return { mod, language, data, layout: engine.layout as Layout, attach: engine.attach };
+  return { mod, language, data, simulation, layout: engine.layout as Layout, attach: engine.attach };
 }
 export interface LessonPageProps {
   course: Course;
@@ -41,11 +45,16 @@ export interface LessonPageProps {
   onReady?: (engine: Engine) => void;
 }
 export function LessonPage(props: LessonPageProps) {
-  const { mod, language, layout, data } = props.course;
-  const { host, selection, navigation } = useLessonEngine(props);
+  const { mod, language, layout, data, simulation: Simulation } = props.course;
+  const { host, selection, navigation, revision } = useLessonEngine(props);
   return (
     <div ref={host}>
-      <LessonLayout navigation={navigation} layout={layout} language={language}>
+      <LessonLayout
+        simulation={Simulation && <Simulation key={revision} slug={selection.slug} />}
+        navigation={navigation}
+        layout={layout}
+        language={language}
+      >
         <StudyPanel selection={selection} data={data} mod={mod} language={language} />
       </LessonLayout>
     </div>

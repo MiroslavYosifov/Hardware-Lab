@@ -2,6 +2,7 @@
 // parity tests (new app). It only uses the DOM contract both versions share:
 // #intro/#lab/#notes/#check containers and data-* buttons.
 import { createHash } from 'node:crypto';
+import { flushSync } from 'react-dom';
 
 export const hash = s => createHash('sha1').update(s).digest('hex').slice(0, 16);
 
@@ -11,7 +12,7 @@ const snap = (doc, ...qs) => hash(qs.map(q => inner(doc, q)).join('\u0000'));
 function click(doc, q) {
   const el = doc.querySelector(q);
   if (!el || el.disabled) return false;
-  el.click();
+  flushSync(() => el.click());
   return true;
 }
 
@@ -106,8 +107,10 @@ export function sweepLab(doc, key, out) {
     for (const v of [min, max]) {
       const el = doc.querySelector(`#lab input[data-range="${r}"]`);
       if (!el) continue;
-      el.value = v;
-      el.dispatchEvent(new el.ownerDocument.defaultView.Event('input', { bubbles: true }));
+      // Use the browser setter so React observes the same change as a pointer drag.
+      const win = el.ownerDocument.defaultView;
+      Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set.call(el, v);
+      flushSync(() => el.dispatchEvent(new win.Event('input', { bubbles: true })));
       out[`${key}|range-${r}-${v}`] = snap(doc, '#lab');
     }
   }

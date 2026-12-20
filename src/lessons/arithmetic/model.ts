@@ -1,15 +1,74 @@
-export const bits = (n, width = 8) => n.toString(2).padStart(width, '0');
-export const signed = n => (n >= 128 ? n - 256 : n);
+export const initial = {
+  signal: { voltage: 18 },
+  threshold: { voltage: 14 },
+  switch: { a: 0 },
+  and: {},
+  or: {},
+  xor: {},
+  sum: {},
+  carry: {},
+  'half-adder': {},
+  'full-adder': { cin: 1 },
+  'two-bits': { a: 1, b: 1 },
+  byte: { a: 15 },
+  subtract: { a: 5, b: 3 },
+  overflow: { a: 127 },
+  alu: { a: 9, b: 5 },
+};
+
+export type Topic = keyof typeof initial;
+export interface Inputs {
+  a: number;
+  b: number;
+  cin: number;
+  op: number;
+  voltage: number;
+}
+export type AdderStage = ReturnType<typeof fullAdder> | { a: number; b: number; p: number; g: number };
+export interface Probe {
+  input: string;
+  gate: string;
+  output: string;
+  detail: string;
+  stage?: AdderStage;
+}
+export type Labels = Record<
+  | 'ground'
+  | 'voltage'
+  | 'unknown'
+  | 'level'
+  | 'on'
+  | 'off'
+  | 'invert'
+  | 'nand'
+  | 'nor'
+  | 'not'
+  | 'or'
+  | 'and'
+  | 'parity'
+  | 'generate'
+  | 'propagate'
+  | 'merge'
+  | 'complement'
+  | 'stage'
+  | 'overflow'
+  | 'parallel'
+  | 'select',
+  string
+>;
+
+export const bits = (n: number, width = 8) => n.toString(2).padStart(width, '0');
+export const signed = (n: number) => (n >= 128 ? n - 256 : n);
 export const operations = ['ADD', 'SUB', 'AND', 'OR', 'XOR'];
 
-export function fullAdder(a, b, cin) {
+export function fullAdder(a: number, b: number, cin: number) {
   const p = a ^ b;
   const g = a & b;
   const h = p & cin;
   return { a, b, cin, p, g, h, sum: p ^ cin, carry: g | h };
 }
 
-export function ripple(a, b, width, subtract = false) {
+export function ripple(a: number, b: number, width: number, subtract = false) {
   let carry = Number(subtract),
     result = 0;
   const stages = [];
@@ -19,14 +78,15 @@ export function ripple(a, b, width, subtract = false) {
     result |= stage.sum << i;
     carry = stage.carry;
   }
-  return { stages, result, carry, overflow: stages.at(-1).cin ^ carry };
+  return { stages, result, carry, overflow: stages[width - 1].cin ^ carry };
 }
 
 // Each probe describes one connection, including both ends and the live values.
-export function trace(slug, { a, b, cin, voltage, op }, labels) {
-  const probes = [];
-  const wire = (input, gate, output, detail) => probes.push({ input, gate, output, detail });
-  const result = (value, stage) => ({ value, probes, stage });
+export function trace(slug: Topic, { a, b, cin, voltage, op }: Inputs, labels: Labels) {
+  const probes: Probe[] = [];
+  const wire = (input: string, gate: string, output: string, detail: string) =>
+    probes.push({ input, gate, output, detail });
+  const result = (value: string | number, stage?: AdderStage) => ({ value, probes, stage });
   if (slug === 'signal' || slug === 'threshold') {
     const v = voltage / 10;
     const level = v <= 0.8 ? 0 : v >= 2 ? 1 : '?';
@@ -94,7 +154,7 @@ export function trace(slug, { a, b, cin, voltage, op }, labels) {
         ' — ' +
         labels.stage,
     );
-    probes.at(-1).stage = stages[i];
+    probes[probes.length - 1].stage = stages[i];
   });
   if (slug === 'overflow' || slug === 'alu') {
     wire('C7=' + stages[7].cin + ' C8=' + c, 'XOR', 'V = ' + overflow, labels.overflow);

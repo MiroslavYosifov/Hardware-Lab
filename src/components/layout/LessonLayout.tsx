@@ -6,7 +6,13 @@ import type { Language, Layout, Navigation } from '../../types/course';
 import { Brand } from './Brand';
 import { Icon } from '../ui/Icon';
 const tx = scoped('ui:');
-type Props = { navigation: Navigation; layout: Layout; language: Language; children: ReactNode };
+type Props = {
+  simulation?: ReactNode;
+  navigation: Navigation;
+  layout: Layout;
+  language: Language;
+  children: ReactNode;
+};
 
 function Sidebar({ layout, language, navigation }: Omit<Props, 'children'>) {
   const lab = layout.mode === 'lab';
@@ -51,7 +57,7 @@ function Sidebar({ layout, language, navigation }: Omit<Props, 'children'>) {
 }
 
 // Empty slots below are owned by the active simulation. React owns their layout and the theory panel.
-export function LessonLayout({ layout, language, navigation, children }: Props) {
+export function LessonLayout({ layout, language, navigation, children, simulation }: Props) {
   const lab = layout.mode === 'lab',
     next = other(language);
   const solved = navigation.items.filter(item => item.done).length;
@@ -88,7 +94,7 @@ export function LessonLayout({ layout, language, navigation, children }: Props) 
             </div>
             <div id="intro" />
             <div id="study">{children}</div>
-            <div id="lab" />
+            <div id="lab">{simulation}</div>
             <div id="notes" />
             <div id="check" />
             {!lab && <div id="recap" />}

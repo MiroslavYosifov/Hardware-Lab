@@ -179,8 +179,10 @@ export function mount(root, opts) {
       .map(k => '[data-' + k + '="' + el.dataset[k] + '"]')
       .join('');
   }
+  // A lesson without an imperative renderer delegates the entire #lab slot to React.
+  const ownsLab = () => typeof lessons[id]?.render === 'function';
   function draw() {
-    if (id === count) return;
+    if (!ownsLab()) return;
     const root = $('#lab'),
       focus = root.contains(document.activeElement) ? focusPath(document.activeElement) : '';
     const old = Array.from(root.querySelectorAll('input[type="range"]'));
@@ -281,12 +283,13 @@ export function mount(root, opts) {
   function go(n, first = false) {
     stop();
     if (document.body.classList.contains('menu-open')) menu(false);
+    if (ownsLab()) $('#lab').replaceChildren();
     id = Math.max(0, Math.min(n, count));
     setS(states[id]);
     save();
     updateNav();
     onRoute(id >= count ? 'review' : lessons[id].slug);
-    for (const x of ['#intro', '#notes', '#check', '#lab', '#feedback', '#bottom']) $(x).innerHTML = '';
+    for (const x of ['#intro', '#notes', '#check', '#feedback', '#bottom']) $(x).innerHTML = '';
     opts.study?.(lessons[id]?.slug, lessons[id]?.study);
     if (id === count) review();
     else {
@@ -320,6 +323,7 @@ export function mount(root, opts) {
     if (l.max && !l.keepStep?.includes(k)) jump(0);
   }
   on(document, 'input', e => {
+    if (!ownsLab()) return;
     const k = e.target.dataset.range;
     if (!k) return;
     stop();
@@ -332,7 +336,7 @@ export function mount(root, opts) {
       return;
     }
     const bt = e.target.closest('button');
-    if (!bt || bt.disabled) return;
+    if (!bt || bt.disabled || (!ownsLab() && bt.closest('#lab'))) return;
     const { go: target, act: a, k, v, answer, step } = bt.dataset;
     if (target !== undefined) {
       go(+target);
@@ -385,6 +389,7 @@ export function mount(root, opts) {
       return;
     }
     if (a === 'clear') {
+      opts.resetSimulations();
       done = [];
       answers = {};
       states = lessons.map((_, i) => fresh(i));

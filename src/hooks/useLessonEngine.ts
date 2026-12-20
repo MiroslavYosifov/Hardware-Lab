@@ -11,6 +11,7 @@ export function useLessonEngine(props: LessonPageProps) {
   const active = useRef<Engine | null>(null);
   const [selection, setSelection] = useState<StudySelection>({});
   const [navigation, setNavigation] = useState<Navigation>({ items: [], active: 0 });
+  const [revision, setRevision] = useState(0);
   const callbacks = useRef(props);
   useLayoutEffect(() => {
     callbacks.current = props;
@@ -27,6 +28,7 @@ export function useLessonEngine(props: LessonPageProps) {
     const engine: Engine = course.attach(host.current!, {
       store,
       start: callbacks.current.lesson,
+      resetSimulations: () => setRevision(value => value + 1),
       onNavigation: setNavigation,
       study: (slug?: string, local?: Study) => setSelection({ slug, local }),
       onRoute: (slug: string) => {
@@ -48,5 +50,5 @@ export function useLessonEngine(props: LessonPageProps) {
   useLayoutEffect(() => {
     if (lesson && active.current && lesson !== active.current.lesson) active.current.go(lesson);
   }, [lesson]);
-  return { host, selection, navigation };
+  return { host, selection, navigation, revision };
 }

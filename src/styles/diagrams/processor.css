@@ -1,0 +1,121 @@
+.cpugrid {
+  display: grid;
+  grid-template-columns: 1fr 1.32fr;
+  gap: calc(18 * var(--space));
+}
+.listing,
+.reglist {
+  font: 0.9375rem var(--mono);
+  display: grid;
+  gap: calc(4 * var(--space));
+}
+.listing div,
+.reglist > div {
+  border-radius: calc(7 * var(--radius));
+  display: flex;
+  align-items: center;
+  padding: calc(11 * var(--space)) calc(13 * var(--space));
+  background: #10262d;
+  gap: calc(12 * var(--space));
+}
+.listing div {
+  font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+}
+.listing span,
+.reglist span {
+  color: var(--dim);
+}
+.reglist > div {
+  padding: calc(7 * var(--space)) calc(10 * var(--space));
+  justify-content: space-between;
+}
+.reglist b {
+  font-weight: 500;
+}
+.listing .lit,
+.reglist .lit {
+  background: #245249;
+  color: var(--mint);
+}
+.reglist .lit b {
+  color: var(--mint);
+}
+.stages {
+  display: flex;
+  gap: calc(3 * var(--space));
+}
+.stages div {
+  flex: 1;
+  background: #233e44;
+  color: var(--dim);
+  padding: calc(6 * var(--space)) calc(4 * var(--space));
+  font-size: 0.8125rem;
+  border-radius: calc(4 * var(--radius));
+  text-align: center;
+}
+.stages div.on {
+  background: var(--mint);
+  color: #082e24;
+}
+.band {
+  display: flex;
+  height: 22px;
+  border-radius: calc(5 * var(--radius));
+  overflow: hidden;
+  background: #0a1f26;
+}
+.band i {
+  transition: width 0.14s ease;
+  display: block;
+}
+.green {
+  background: var(--mint);
+}
+.amber {
+  background: var(--gold);
+}
+.ocean {
+  background: var(--blue);
+}
+.steel {
+  background: #527580;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--space)) calc(18 * var(--space));
+  font: 0.8125rem var(--mono);
+  color: var(--dim);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--space));
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: calc(2 * var(--radius));
+  display: inline-block;
+}
+@media (max-width: 640px) {
+  .cpugrid {
+    grid-template-columns: 1fr;
+    gap: calc(12 * var(--space));
+  }
+  .listing div {
+    padding: calc(8 * var(--space)) calc(12 * var(--space));
+  }
+  .listing {
+    gap: calc(2 * var(--space));
+  }
+  .cpugrid .plate {
+    padding: calc(12 * var(--space));
+  }
+  .cpugrid .stack {
+    gap: calc(8 * var(--space));
+  }
+  .cpugrid .readout {
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,216 @@
+#shell {
+  max-width: 1600px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+}
+aside {
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: calc(28 * var(--space)) calc(17 * var(--space)) calc(22 * var(--space));
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  z-index: 5;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--space));
+  font-size: 1.3125rem;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+  white-space: nowrap;
+  margin: 0 calc(10 * var(--space)) calc(24 * var(--space));
+}
+.logo {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: calc(10 * var(--radius));
+}
+.progress-wrap {
+  margin: 0 calc(11 * var(--space)) calc(6 * var(--space));
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--soft);
+  margin-bottom: calc(7 * var(--space));
+  letter-spacing: -0.2px;
+}
+.progress {
+  background: var(--line);
+  height: 5px;
+  border-radius: calc(6 * var(--radius));
+  overflow: hidden;
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+.group,
+.eyebrow,
+.tag,
+.tiny {
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  font-size: 0.71875rem;
+  text-transform: uppercase;
+}
+.group {
+  margin: calc(22 * var(--space)) calc(10 * var(--space)) calc(7 * var(--space));
+  color: var(--soft);
+}
+.nav-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--space));
+  text-align: left;
+  border-radius: calc(8 * var(--radius));
+  min-height: 40px;
+  padding: calc(8 * var(--space)) calc(11 * var(--space));
+  font-size: 0.875rem;
+  color: var(--body);
+  letter-spacing: -0.15px;
+  margin-bottom: calc(2 * var(--space));
+  font-weight: 500;
+}
+.nav-btn:hover,
+.utility:hover,
+.back:hover {
+  background: var(--muted-surface);
+}
+.nav-btn[aria-current] {
+  background: var(--lite);
+  color: var(--accent-hover);
+  font-weight: 650;
+}
+.nav-num {
+  font-size: 0.75rem;
+  min-width: 17px;
+  color: var(--soft);
+}
+.nav-btn[aria-current] .nav-num {
+  color: var(--accent);
+}
+.nav-done {
+  margin-left: auto;
+  color: var(--accent);
+}
+.aside-foot {
+  margin: calc(23 * var(--space)) calc(10 * var(--space)) 0;
+  padding-top: calc(16 * var(--space));
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--soft);
+}
+main {
+  padding: calc(30 * var(--space)) clamp(calc(28 * var(--space)), 4.7vw, calc(85 * var(--space)))
+    calc(65 * var(--space));
+  min-width: 0;
+}
+.page {
+  max-width: 1050px;
+  margin: auto;
+}
+.topline,
+.row,
+.inline,
+.utility,
+.primary,
+.secondary,
+.icon,
+.back,
+.forward,
+.status,
+.btn-sm,
+.pill,
+.choice,
+.reset,
+.action,
+.routebtn {
+  display: flex;
+  align-items: center;
+}
+.topline,
+.spread {
+  justify-content: space-between;
+}
+.row {
+  flex-wrap: wrap;
+  gap: calc(10 * var(--space));
+}
+.inline,
+.utility,
+.primary,
+.secondary,
+.icon,
+.back,
+.forward,
+.status,
+.btn-sm,
+.pill,
+.reset,
+.action,
+.routebtn {
+  justify-content: center;
+  gap: calc(8 * var(--space));
+}
+.topline {
+  min-height: 38px;
+  gap: calc(10 * var(--space));
+  margin-bottom: calc(19 * var(--space));
+}
+.eyebrow {
+  display: flex;
+  gap: calc(12 * var(--space));
+  align-items: center;
+  color: var(--accent);
+}
+.eyebrow .line {
+  height: 1px;
+  width: 28px;
+  background: #95b9ac;
+}
+.utility,
+.back {
+  font-size: 0.875rem;
+  border: 1px solid var(--control-border);
+  min-height: 38px;
+  border-radius: calc(9 * var(--radius));
+  background: var(--surface);
+  padding: calc(6 * var(--space)) calc(13 * var(--space));
+  font-weight: 550;
+}
+h1 {
+  font-size: calc(clamp(2.125rem, 3.55vw, 3.25rem) * var(--heading-scale));
+  letter-spacing: -0.047em;
+  font-weight: 680;
+  line-height: 1.1;
+}
+.lead {
+  font-size: clamp(1rem, 1.34vw, 1.1875rem);
+  margin-top: calc(12 * var(--space));
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  max-width: 82ch;
+}
+#lab {
+  margin-top: calc(23 * var(--space));
+}
+#mobile,
+#mask {
+  display: none;
+}

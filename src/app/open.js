@@ -18,27 +18,64 @@ function prepareSim(defs, content, m) {
     const { text, untranslated } = lessonText(content, def.slug, lang(), fb);
     const terms = (text.terms ?? []).map(x => [x.name, x.def, x.example]);
     const base = {
-      id: def.id, slug: def.slug, label: `${Number(m.num)}.${i + 1}`, group: m.group, name: text.name, title: text.title,
+      id: def.id,
+      slug: def.slug,
+      label: `${Number(m.num)}.${i + 1}`,
+      group: m.group,
+      name: text.name,
+      title: text.title,
       // lesson template: theory is either one paragraph (legacy) or core idea + model assumptions
-      theory: text.theory, core: text.core, assume: text.assume, takeaways: text.takeaways, where: text.where, quiz: text.quiz,
-      terms, target: text.target, hint: text.hint, untranslated,
+      theory: text.theory,
+      core: text.core,
+      assume: text.assume,
+      takeaways: text.takeaways,
+      where: text.where,
+      quiz: text.quiz,
+      terms,
+      target: text.target,
+      hint: text.hint,
+      untranslated,
     };
     if (!def.model) return { ...base, inputs: [] };
     const inputs = text.inputs.map(i => [i.label, ...i.options]);
-    const combos = inputs.reduce((acc, [, ...values]) => acc.flatMap(x => values.map((z, i) => [...x, i])), [[]]);
+    const combos = inputs.reduce(
+      (acc, [, ...values]) => acc.flatMap(x => values.map((z, i) => [...x, i])),
+      [[]],
+    );
     const { answer, model } = def;
-    const test = a => (typeof answer === 'function' ? answer(...a) : answer.every((n, i) => n === -1 || n === a[i]));
+    const test = a =>
+      typeof answer === 'function' ? answer(...a) : answer.every((n, i) => n === -1 || n === a[i]);
     const alt = combos.map(a => String(out(end(model(...a))[4])));
     return {
-      ...base, inputs, fields: text.fields, model, test,
-      trade: [text.trade.a, text.trade.b, text.trade.text], sample: text.sample ?? '',
-      visual: def.visual ?? null, diagram: def.diagram, combos, answers: [...new Set(alt)],
+      ...base,
+      inputs,
+      fields: text.fields,
+      model,
+      test,
+      trade: [text.trade.a, text.trade.b, text.trade.text],
+      sample: text.sample ?? '',
+      visual: def.visual ?? null,
+      diagram: def.diagram,
+      combos,
+      answers: [...new Set(alt)],
     };
   });
 }
 
-const LINK_LABEL = { intro: 'ui:links.intro', deep: 'ui:links.deep', course: 'ui:links.course', related: 'ui:links.related' };
-const LINK_KIND = (from, to) => (to.slug === 'foundations' ? 'intro' : to.deep ? 'deep' : from.slug === 'foundations' || from.deep ? 'course' : 'related');
+const LINK_LABEL = {
+  intro: 'ui:links.intro',
+  deep: 'ui:links.deep',
+  course: 'ui:links.course',
+  related: 'ui:links.related',
+};
+const LINK_KIND = (from, to) =>
+  to.slug === 'foundations'
+    ? 'intro'
+    : to.deep
+      ? 'deep'
+      : from.slug === 'foundations' || from.deep
+        ? 'course'
+        : 'related';
 
 /**
  * Related-lesson links of every lesson in module m, as ready HTML per lesson slug.
@@ -54,9 +91,13 @@ async function seeAlsoFor(m, slugs) {
       const c = await loadModule(mod);
       const name = c[lang()]?.lessons?.[lesson]?.name ?? c[to.source]?.lessons?.[lesson]?.name ?? lesson;
       const kind = LINK_KIND(m, to);
-      items.push(`<a href="${href(lang(), mod, lesson)}"><span class="kind">${esc(t(LINK_LABEL[kind]))}</span>${esc(moduleTitle(mod))} › ${esc(name)}</a>`);
+      items.push(
+        `<a href="${href(lang(), mod, lesson)}"><span class="kind">${esc(t(LINK_LABEL[kind]))}</span>${esc(moduleTitle(mod))} › ${esc(name)}</a>`,
+      );
     }
-    if (items.length) out[slug] = `<nav class="seealso" aria-label="${esc(t('ui:links.title'))}">${items.join('')}</nav>`;
+    if (items.length)
+      out[slug] =
+        `<nav class="seealso" aria-label="${esc(t('ui:links.title'))}">${items.join('')}</nav>`;
   }
   return out;
 }
@@ -66,8 +107,11 @@ function readMoreFor(content, fb) {
   return slug => {
     const list = lessonText(content, slug, lang(), fb).text.sources;
     if (!list?.length) return '';
-    return `<div class="sources"><h3>${esc(t('ui:lesson.sources'))}</h3><ul>${list.map(s =>
-      `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${s.label}</a></li>`).join('')}</ul></div>`;
+    return `<div class="sources"><h3>${esc(t('ui:lesson.sources'))}</h3><ul>${list
+      .map(
+        s => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${s.label}</a></li>`,
+      )
+      .join('')}</ul></div>`;
   };
 }
 
@@ -96,7 +140,15 @@ export async function openModule(root, slug, opts) {
   if (m.engine === 'sim') {
     const { mount } = await import('../engines/sim/engine.js');
     const engine = mount(root, {
-      ...opts, mod: slug, lessons, next, part: m.num, title: moduleTitle(slug), seeAlso, readMore, study,
+      ...opts,
+      mod: slug,
+      lessons,
+      next,
+      part: m.num,
+      title: moduleTitle(slug),
+      seeAlso,
+      readMore,
+      study,
       sources: moduleField(content, 'sources', lang(), fb) ?? [],
     });
     // sim text fields bypass t(), so report their fallback use separately
@@ -106,9 +158,18 @@ export async function openModule(root, slug, opts) {
   const { mount } = await import('../engines/lab/engine.js');
   const k = DEEP_DIVES.indexOf(m);
   return mount(root, {
-    ...opts, mod: slug, module: m, defs, next, seeAlso, readMore, study,
+    ...opts,
+    mod: slug,
+    module: m,
+    defs,
+    next,
+    seeAlso,
+    readMore,
+    study,
     unit: m.deep ? m.num : t('ui:lab.unit_lesson'),
     heading: m.deep ? m.num : moduleTitle(slug),
-    series: m.deep ? `${t('ui:lab.seriya')} · ${num(k + 1)} / ${num(DEEP_DIVES.length)}` : `${t('ui:shell.part')} ${m.num}`,
+    series: m.deep
+      ? `${t('ui:lab.seriya')} · ${num(k + 1)} / ${num(DEEP_DIVES.length)}`
+      : `${t('ui:shell.part')} ${m.num}`,
   });
 }

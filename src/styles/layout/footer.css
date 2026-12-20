@@ -1,0 +1,11 @@
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--space));
+  margin: calc(22 * var(--space)) 0 0;
+}
+.bottom .forward {
+  margin-left: auto;
+}

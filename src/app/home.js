@@ -1,13 +1,18 @@
+import lessonLink from '../templates/lesson-link.html?raw';
+import { renderTemplate } from './template.js';
+import homePage from '../templates/home.html?raw';
+import topicCard from '../templates/topic-card.html?raw';
 // Landing page: the learning path, the deep dives and the learner's progress.
 import { t, lang, other, LANG_NAMES } from '../core/i18n.js';
 import { loadUi, loadModule } from '../core/content.js';
 import { PATH, DEEP_DIVES } from '../lessons/registry.js';
-import { ico, esc } from '../engines/sim/kit.js';
+import { ico, esc } from '../engines/shared/markup.js';
 import { href } from './router.js';
 
 export async function renderHome(root, { store }) {
   await loadUi();
-  const l = lang(), {done, recent} = store.get();
+  const l = lang(),
+    { done, recent } = store.get();
   const info = new Map();
   let latest;
   for (const m of [...PATH, ...DEEP_DIVES]) {
@@ -26,48 +31,60 @@ export async function renderHome(root, { store }) {
 
   const card = m => {
     const { n, solved, lessons } = info.get(m.slug);
-    return `<li class="topic-card"><a class="card" id="topic-${m.slug}" href="${href(l, m.slug)}">
- <span class="card-num">${esc(m.num)} ${ico('arrow',16)}</span>
- <strong>${esc(t(`ui:modules.${m.slug}.title`))}</strong>
- <p>${esc(t(`ui:modules.${m.slug}.summary`))}</p>
- <span class="card-meta">${t('ui:shell.lessons', { n })}${solved ? ' · ' + t('ui:shell.done', { done: solved, n }) : ''}</span>
- <span class="card-bar" aria-hidden="true"><i style="width:${(100 * solved) / Math.max(1, n)}%"></i></span>
-</a>
-<details class="lesson-list">
- <summary>${t('ui:shell.contents')} ${ico('down',16)}</summary>
- <ol>${lessons.map(({name,url,solved,section},i)=>`<li>${section && section !== lessons[i-1]?.section ? '<h3>'+esc(section)+'</h3>' : ''}<a href="${url}"><span>${String(i+1).padStart(2,'0')}</span>${esc(name)}${solved ? ico('tick',15) : ''}</a></li>`).join('')}</ol>
-</details></li>`;
+    const lessonLinks = lessons
+      .map(({ section, url, name, solved }, index) =>
+        renderTemplate(lessonLink, {
+          section:
+            section && section !== lessons[index - 1]?.section ? '<h3>' + esc(section) + '</h3>' : '',
+          url,
+          name,
+          number: String(index + 1).padStart(2, '0'),
+          tick: solved ? ico('tick', 15) : '',
+        }),
+      )
+      .join('');
+    return renderTemplate(topicCard, {
+      slug: m.slug,
+      url: href(l, m.slug),
+      number: m.num,
+      arrow: ico('arrow', 16),
+      title: t(`ui:modules.${m.slug}.title`),
+      summary: t(`ui:modules.${m.slug}.summary`),
+      meta:
+        t('ui:shell.lessons', { n }) + (solved ? ' · ' + t('ui:shell.done', { done: solved, n }) : ''),
+      percentage: (100 * solved) / Math.max(1, n),
+      contents: t('ui:shell.contents'),
+      down: ico('down', 16),
+      lessonLinks,
+    });
   };
-
-  root.innerHTML = `<div class="home">
-<header class="home-top">
- <a class="brandlink" href="${href(l)}"><span class="logo">${ico('chip', 25)}</span>Hardware Lab</a>
- <a class="utility" href="${href(other())}" lang="${other()}">${LANG_NAMES[other()]}</a>
-</header>
-<main>
- <section class="hero">
-  <h1>${esc(t('ui:shell.tagline'))}</h1>
-  <p class="lead">${esc(t('ui:shell.intro'))}</p>
-  <a class="primary" href="${latest?.url ?? href(l, resume.slug)}">${latest ? t('ui:shell.resume') + ' · ' + esc(latest.name) : esc(t(started ? 'ui:shell.continue' : 'ui:shell.start'))} ${ico('arrow', 16)}</a>
- </section>
- <nav class="course-jumps">
-  <button data-section="path">${t('ui:shell.path')} ${ico('down',15)}</button>
-  <button data-section="deep">${t('ui:shell.deep_dives')} ${ico('down',15)}</button>
- </nav>
- <h2 id="path" tabindex="-1">${esc(t('ui:shell.path'))}</h2>
- <p class="mini">${esc(t('ui:shell.path_intro'))}</p>
- <ol class="cards">${PATH.map(card).join('')}</ol>
- <h2 id="deep" tabindex="-1">${esc(t('ui:shell.deep_dives'))}</h2>
- <p class="mini">${esc(t('ui:shell.deep_intro'))}</p>
- <ul class="cards deep">${DEEP_DIVES.map(card).join('')}</ul>
-</main>
-<footer class="home-foot"><p>${esc(t('ui:shell.footer'))}</p></footer>
-</div>`;
+  root.innerHTML = renderTemplate(homePage, {
+    home: href(l),
+    chip: ico('chip', 25),
+    switchUrl: href(other()),
+    language: other(),
+    languageName: LANG_NAMES[other()],
+    tagline: t('ui:shell.tagline'),
+    intro: t('ui:shell.intro'),
+    resumeUrl: latest?.url ?? href(l, resume.slug),
+    resumeLabel: latest
+      ? t('ui:shell.resume') + ' · ' + latest.name
+      : t(started ? 'ui:shell.continue' : 'ui:shell.start'),
+    arrow: ico('arrow', 16),
+    down: ico('down', 15),
+    path: t('ui:shell.path'),
+    deep: t('ui:shell.deep_dives'),
+    pathIntro: t('ui:shell.path_intro'),
+    deepIntro: t('ui:shell.deep_intro'),
+    pathCards: PATH.map(card).join(''),
+    deepCards: DEEP_DIVES.map(card).join(''),
+    footer: t('ui:shell.footer'),
+  });
   for (const button of root.querySelectorAll('[data-section]')) {
     button.onclick = () => {
       const heading = root.querySelector('#' + button.dataset.section);
-      heading.focus({preventScroll:true});
-      heading.scrollIntoView?.({block:'start'});
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView?.({ block: 'start' });
     };
   }
 }

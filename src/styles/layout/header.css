@@ -1,0 +1,21 @@
+.brandlink {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.brandlink:hover {
+  color: var(--accent);
+}
+.topline .row {
+  gap: calc(8 * var(--space));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.boot {
+  padding: calc(48 * var(--space)) calc(24 * var(--space));
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}

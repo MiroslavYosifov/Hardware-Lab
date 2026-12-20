@@ -1,0 +1,136 @@
+@media (min-width: 901px) and (max-width: 1100px) {
+  #shell {
+    grid-template-columns: 225px minmax(0, 1fr);
+  }
+  aside {
+    padding: calc(18 * var(--space)) calc(10 * var(--space));
+  }
+  .field .segments button {
+    padding: calc(8 * var(--space)) calc(10 * var(--space));
+  }
+  #nav .nav-btn {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 900px) {
+  main {
+    padding: calc(18 * var(--space)) 4vw calc(50 * var(--space));
+  }
+  .topic-wrap {
+    margin-bottom: calc(14 * var(--space));
+  }
+  .topline {
+    margin-bottom: calc(10 * var(--space));
+  }
+  #shell {
+    display: block;
+  }
+}
+@media (max-width: 680px) {
+  .compare {
+    grid-template-columns: 1fr;
+    gap: calc(6 * var(--space));
+  }
+  .compare > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: center;
+    padding: calc(9 * var(--space)) calc(11 * var(--space));
+  }
+  .compare b {
+    font-size: 0.875rem;
+    text-align: right;
+  }
+  .trade .pairs,
+  .machine {
+    grid-template-columns: 1fr;
+  }
+  .exercise {
+    padding: calc(15 * var(--space));
+  }
+  .lead,
+  .theory p {
+    font-size: 0.96875rem;
+  }
+  .stepbody {
+    gap: calc(12 * var(--space));
+  }
+  .actions .icon {
+    min-height: 40px;
+    width: 39px;
+  }
+  .actions {
+    gap: calc(6 * var(--space));
+  }
+  .actions .primary {
+    padding: calc(9 * var(--space)) calc(12 * var(--space));
+  }
+  .field .segments button {
+    font-size: 0.8125rem;
+    padding: calc(8 * var(--space)) calc(10 * var(--space));
+  }
+  .dark .settings {
+    gap: calc(11 * var(--space)) calc(17 * var(--space));
+  }
+  .dark .path button {
+    padding: calc(8 * var(--space)) calc(7 * var(--space));
+    font-size: 0.75rem;
+  }
+  .dark .obs {
+    padding: calc(12 * var(--space));
+  }
+  .seq > div {
+    min-width: 51px;
+  }
+  .seq b {
+    font-size: 0.875rem;
+  }
+  .seq.compact b {
+    font-size: 0.875rem;
+  }
+  .seq.compact > div {
+    min-width: 20px;
+  }
+  .mline strong {
+    min-width: 55px;
+  }
+  #asm {
+    font-size: 1rem;
+  }
+  .bottom .forward {
+    max-width: 100%;
+  }
+  .eyebrow {
+    font-size: 0.6875rem;
+  }
+  .pred {
+    padding: calc(11 * var(--space));
+  }
+  .compare span {
+    font-size: 0.8125rem;
+  }
+  .draw > svg {
+    max-height: 245px;
+  }
+}
+@media (max-width: 405px) {
+  .actions .icon {
+    width: 33px;
+  }
+  .actions .primary {
+    padding: calc(9 * var(--space)) calc(10 * var(--space));
+    font-size: 0.8125rem;
+  }
+  .actions {
+    gap: calc(5 * var(--space));
+  }
+  .field .segments button {
+    font-size: 0.75rem;
+    padding: calc(8 * var(--space));
+  }
+  .seq.compact {
+    gap: calc(3 * var(--space));
+  }
+  .dark .tiny {
+    font-size: 0.6875rem;
+  }
+}

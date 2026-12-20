@@ -1,0 +1,59 @@
+.all-topics {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--space));
+  min-height: 42px;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+}
+#shell aside .all-topics {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-shrink: 0;
+  background: var(--lite);
+  padding: calc(8 * var(--space)) calc(11 * var(--space));
+  border-radius: calc(9 * var(--radius));
+  box-shadow: 0 0 0 5px var(--surface);
+}
+#shell aside .all-topics:hover {
+  background: var(--hover-tint);
+}
+#shell aside {
+  scroll-padding-top: 62px;
+}
+#shell #brand {
+  margin-bottom: calc(16 * var(--space));
+}
+#shell .topic-wrap .group {
+  margin-top: calc(8 * var(--space));
+}
+#shell #mobile {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: calc(6 * var(--space));
+  padding-block: calc(6 * var(--space));
+}
+@media (max-width: 420px) {
+  #shell #mobile {
+    padding-inline: calc(10 * var(--space));
+  }
+  #mobile .all-topics {
+    font-size: 0.875rem;
+    gap: calc(5 * var(--space));
+  }
+  #shell #mobile .utility {
+    padding-inline: calc(6 * var(--space));
+    gap: calc(4 * var(--space));
+    white-space: nowrap;
+  }
+}
+@media (max-width: 900px) {
+  #shell main :focus {
+    scroll-margin-top: 70px;
+  }
+}

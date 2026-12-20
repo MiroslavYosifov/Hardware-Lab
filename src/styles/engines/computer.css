@@ -1,0 +1,85 @@
+.partlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: calc(7 * var(--space));
+}
+.partlist button,
+.watchbtn {
+  padding: calc(9 * var(--space));
+  text-align: left;
+  border-radius: calc(7 * var(--radius));
+  background: #edf2f0;
+  font-weight: 550;
+  font-size: 0.875rem;
+}
+.partlist .ok,
+.partlist button:hover {
+  color: var(--accent);
+  background: var(--lite);
+}
+.partlist [aria-current] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.machine > div {
+  display: grid;
+  gap: calc(12 * var(--space));
+}
+.machine .segments button {
+  padding: calc(7 * var(--space)) calc(10 * var(--space));
+  font-size: 0.8125rem;
+}
+.machine .primary {
+  background: var(--mint);
+  color: #082820;
+  font-size: 0.875rem;
+}
+.machine .primary:hover {
+  background: #aaffd6;
+}
+.instructions summary {
+  color: var(--mint);
+}
+.instructions {
+  font-size: 0.875rem;
+}
+.instructions p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.machinecode {
+  font: 0.875rem/1.6 var(--mono);
+  word-wrap: break-word;
+}
+.ramwatch {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--space));
+  flex-wrap: wrap;
+}
+.watchbtn {
+  color: var(--mint);
+  background: var(--panel, #214048);
+  padding: calc(6 * var(--space)) calc(9 * var(--space));
+}
+.machine label {
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+#asmError:empty {
+  display: none;
+}
+.wiring {
+  margin-bottom: calc(16 * var(--space));
+  display: grid;
+  justify-items: start;
+  gap: calc(8 * var(--space));
+}
+.wirehint {
+  font-size: 0.875rem;
+  color: var(--dim);
+  line-height: 1.45;
+}
+.wiring .segments button {
+  font-size: 0.8125rem;
+  padding: calc(8 * var(--space)) calc(11 * var(--space));
+}

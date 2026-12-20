@@ -1,0 +1,36 @@
+/* Shown when a page falls back to the other language */
+.notice {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(10 * var(--space));
+  max-width: min(430px, calc(100vw - 32px));
+  padding: calc(11 * var(--space)) calc(12 * var(--space)) calc(11 * var(--space))
+    calc(15 * var(--space));
+  background: #fff8e8;
+  border: 1px solid #e9c98d;
+  border-radius: calc(11 * var(--radius));
+  box-shadow: 0 10px 30px -16px rgba(23, 42, 44, 0.55);
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.notice button {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: calc(6 * var(--radius));
+  font-size: 1.0625rem;
+  line-height: 1;
+  color: var(--soft);
+}
+.notice button:hover {
+  background: #f3e4c4;
+  color: var(--ink);
+}
+.notice[hidden] {
+  display: none;
+}

@@ -18,7 +18,7 @@ const nav = hash => { location.hash = hash; };
 describe('app shell', () => {
   beforeAll(async () => {
     localStorage.clear();
-    document.head.innerHTML = '<style id="engine-css"></style>';
+    document.head.replaceChildren();
     document.body.innerHTML = '<div id="app"></div><div id="notice" hidden></div>';
     history.replaceState(null, '', '#/en');
     await import('../src/main.js');

@@ -60,4 +60,6 @@ export const collator = () => new Intl.Collator(current, { numeric: true });
 export const clearMissing = () => missing.clear();
 
 /** Tests: make t() return keys (+ arguments) so results do not depend on wording. */
-export const setKeyMode = on => { keyMode = !!on; };
+export const setKeyMode = on => {
+  keyMode = !!on;
+};

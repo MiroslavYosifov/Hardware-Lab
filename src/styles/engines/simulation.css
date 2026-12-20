@@ -1,0 +1,111 @@
+#shell {
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+aside {
+  padding: calc(21 * var(--space)) calc(14 * var(--space));
+}
+.brand {
+  margin-bottom: calc(14 * var(--space));
+}
+.topic-wrap {
+  margin: 0 calc(10 * var(--space)) calc(15 * var(--space));
+  padding-top: calc(12 * var(--space));
+}
+.topic-wrap h2 {
+  font-size: calc(1.5625rem * var(--heading-scale));
+}
+.topic-wrap .group {
+  margin-bottom: calc(4 * var(--space));
+}
+#nav details {
+  border-bottom: 1px solid var(--line);
+  padding: calc(3 * var(--space)) 0;
+}
+#nav summary {
+  font-size: 0.875rem;
+  padding: calc(13 * var(--space)) calc(10 * var(--space));
+  display: flex;
+  justify-content: space-between;
+}
+#nav summary span:first-child {
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-family: var(--mono);
+}
+#nav summary span:nth-child(2) {
+  flex: 1;
+}
+#nav details[open] summary {
+  color: var(--accent);
+}
+#nav .nav-btn,
+#nav .nav-btn:last-child {
+  padding: calc(8 * var(--space));
+  min-height: 37px;
+  line-height: 1.35;
+  font-size: 0.84375rem;
+  border: 0;
+  margin: calc(1 * var(--space)) 0;
+}
+#nav .nav-num {
+  font-size: 0.75rem;
+  min-width: 18px;
+}
+.aside-foot {
+  margin-top: calc(12 * var(--space));
+}
+main {
+  padding: calc(24 * var(--space)) clamp(calc(24 * var(--space)), 4vw, calc(70 * var(--space)))
+    calc(55 * var(--space));
+}
+.topline {
+  margin-bottom: calc(14 * var(--space));
+}
+.eyebrow {
+  letter-spacing: 0.7px;
+}
+h1 {
+  font-size: calc(clamp(1.9375rem, 3vw, 2.8125rem) * var(--heading-scale));
+}
+.lead {
+  max-width: 90ch;
+  font-size: 1.0625rem;
+}
+.theory {
+  margin-top: calc(13 * var(--space));
+}
+.theory p {
+  font-size: 1rem;
+}
+.theory summary {
+  padding: calc(5 * var(--space)) 0;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+.theory details[open] summary {
+  margin-bottom: calc(3 * var(--space));
+}
+.term {
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--space));
+  border-radius: calc(6 * var(--radius));
+  padding: calc(5 * var(--space)) calc(9 * var(--space));
+  background: var(--lite);
+  color: var(--accent-hover);
+}
+.term:hover {
+  background: #d0e7dc;
+}
+.termbar {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--space));
+  flex-wrap: wrap;
+  margin-top: calc(12 * var(--space));
+}
+#lab {
+  margin-top: calc(17 * var(--space));
+}

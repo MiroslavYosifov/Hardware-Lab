@@ -1,0 +1,85 @@
+.labbox {
+  background: var(--surface);
+  border-radius: calc(17 * var(--radius));
+  border: 1px solid var(--card-border);
+  box-shadow:
+    0 3px 4px #16342a04,
+    0 11px 25px #0e292302;
+  overflow: hidden;
+}
+.dark {
+  color: var(--light);
+  background: var(--night);
+  --pad: clamp(calc(16 * var(--space)), 2.1vw, calc(28 * var(--space)));
+  padding: var(--pad);
+  font-size: 0.9375rem;
+}
+.dark p {
+  color: var(--dim);
+}
+.dark strong,
+.dark b {
+  color: var(--light);
+}
+.dark code {
+  color: var(--mint);
+  background: transparent;
+}
+.dark .tag,
+.dark .tiny {
+  color: var(--dim);
+}
+.dark .mint,
+.mint {
+  color: var(--mint);
+}
+.dark .gold,
+.gold {
+  color: var(--gold);
+}
+.dark .blue,
+.blue {
+  color: var(--blue);
+}
+.dark .faint,
+.faint {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.flex1 {
+  flex: 1;
+}
+.stack {
+  display: grid;
+  gap: calc(16 * var(--space));
+}
+.stack.sm {
+  gap: calc(9 * var(--space));
+}
+.grid2,
+.grid3,
+.grid4 {
+  display: grid;
+  gap: calc(15 * var(--space));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.center {
+  text-align: center;
+}
+.plate {
+  border-radius: calc(11 * var(--radius));
+  border: 1px solid var(--edge);
+  background: #152e35;
+  padding: calc(17 * var(--space));
+  min-width: 0;
+}
+.plate.active {
+  border-color: var(--mint);
+  background: #143f3c;
+}

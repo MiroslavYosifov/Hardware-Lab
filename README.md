@@ -1,5 +1,7 @@
 # Hardware Lab
 
+[Developer guide and theme presets (BG)](docs/ARCHITECTURE.bg.md) · [Theme settings](src/styles/theme.css)
+
 **English** · [Български](README.bg.md)
 
 Interactive tutorials on how a computer works, from a single transistor up to the browser, the operating system and a working 8-bit CPU. Each lesson is a small simulation. You change its inputs, predict the result, step through what the hardware does, and then solve a challenge.
@@ -85,7 +87,8 @@ src/
   lessons/<module>/index.js lesson logic: models, diagrams, challenge answers
   content/<lang>/ui.json    interface text, module titles
   content/<lang>/<module>.json   all lesson text for one module
-  styles/                   shell, sim, lab and foundations styles
+  templates/                HTML for the home page, cards, lesson shell and theory
+  styles/                   theme, layout, components, diagrams and engine overrides
 scripts/
   check-content.mjs         content and translation validator
   content/reorder.mjs       reorder the lessons of a module

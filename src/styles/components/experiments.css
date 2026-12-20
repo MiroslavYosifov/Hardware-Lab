@@ -1,0 +1,48 @@
+.experiment-value {
+  color: var(--mint);
+  font: 600 clamp(1.25rem, 3vw, 1.6875rem) var(--mono);
+  overflow-wrap: anywhere;
+}
+.experiment-matrix {
+  background: var(--night);
+  color: var(--light);
+  padding: calc(14 * var(--space));
+  border-radius: calc(10 * var(--radius));
+  overflow: auto;
+}
+.experiment-matrix .tablegrid {
+  min-width: 340px;
+}
+.project-table {
+  overflow: auto;
+  max-height: 300px;
+  min-width: 0;
+  border-radius: calc(8 * var(--radius));
+}
+.project-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 0.875rem var(--mono);
+  white-space: nowrap;
+  color: var(--light);
+}
+.project-table th,
+.project-table td {
+  text-align: right;
+  padding: calc(8 * var(--space));
+}
+.project-table th {
+  background: #0b2228;
+  color: var(--mint);
+  position: sticky;
+  top: 0;
+}
+.project-table tr:nth-child(even) {
+  background: #ffffff08;
+}
+.project-table tr:last-child {
+  color: var(--gold);
+}
+.dark:has(.project-table) .stack {
+  grid-template-columns: minmax(0, 1fr);
+}

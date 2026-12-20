@@ -1,0 +1,64 @@
+.explain {
+  padding: calc(20 * var(--space)) clamp(calc(16 * var(--space)), 2.2vw, calc(28 * var(--space)));
+  display: flex;
+  gap: calc(20 * var(--space));
+  align-items: center;
+  flex-wrap: wrap;
+}
+.explain .msg {
+  flex: 1 1 335px;
+  min-width: 0;
+}
+.msg h3 {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--space));
+  font-size: calc(1.1875rem * var(--heading-scale));
+  letter-spacing: -0.025em;
+}
+.msg p {
+  margin-top: calc(6 * var(--space));
+  font-size: 0.9375rem;
+}
+.playback {
+  display: flex;
+  gap: calc(7 * var(--space));
+  align-items: center;
+  flex-wrap: wrap;
+}
+.playback .primary {
+  min-width: 104px;
+}
+.stepstrip {
+  display: flex;
+  gap: calc(5 * var(--space));
+  flex-wrap: nowrap;
+}
+.stepstrip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  background: #203d43;
+  border-radius: calc(5 * var(--radius));
+  font: 0.8125rem var(--mono);
+  color: var(--dim);
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.stepstrip button.past {
+  background: #25554f;
+  color: #b8e4d7;
+}
+.stepstrip button.now,
+.stepstrip button:hover {
+  background: var(--mint);
+  color: #12382d;
+}
+.stepstrip button.miss {
+  box-shadow: inset 0 -3px var(--gold);
+}
+.stepstrip button.hit {
+  box-shadow: inset 0 -3px var(--mint);
+}

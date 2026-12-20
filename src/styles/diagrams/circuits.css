@@ -1,0 +1,214 @@
+.map {
+  padding-bottom: calc(15 * var(--space));
+}
+.board {
+  margin: calc(8 * var(--space)) 0 calc(9 * var(--space));
+}
+.pulse {
+  animation: move 1.15s linear infinite;
+}
+@keyframes move {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+.route {
+  display: flex;
+  gap: calc(6 * var(--space));
+}
+.routebtn {
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  color: var(--dim);
+  gap: calc(8 * var(--space));
+  padding: calc(4 * var(--space)) 0;
+  font: 0.8125rem var(--mono);
+}
+.routebtn span {
+  background: var(--edge);
+  height: 4px;
+  width: 100%;
+  border-radius: calc(8 * var(--radius));
+}
+.routebtn.past span {
+  background: #408776;
+}
+.routebtn[aria-current],
+.routebtn:hover {
+  color: var(--mint);
+}
+.routebtn[aria-current] span,
+.routebtn:hover span {
+  background: var(--mint);
+}
+@media (max-width: 620px) {
+  .board {
+    max-height: 390px;
+  }
+  .routebtn {
+    font-size: clamp(0.625rem, 2.74vw, 0.8125rem);
+  }
+  .route {
+    gap: calc(4 * var(--space));
+  }
+  .map .segments button {
+    font-size: 0.75rem;
+    padding: calc(8 * var(--space));
+  }
+  .map .status {
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 370px) {
+  .map .status {
+    display: none;
+  }
+  .routebtn {
+    font-size: 0.625rem;
+    overflow-wrap: anywhere;
+  }
+}
+.bits {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: clamp(calc(4 * var(--space)), 1vw, calc(12 * var(--space)));
+}
+.bits button,
+.toggle {
+  color: var(--dim);
+  font: 0.9375rem var(--mono);
+  display: grid;
+  gap: calc(7 * var(--space));
+}
+.bits button b {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid #45656b;
+  border-radius: calc(10 * var(--radius));
+  padding: calc(13 * var(--space)) 0;
+  font-size: clamp(1.375rem, 3vw, 2.25rem);
+  color: var(--dim);
+  font-weight: 500;
+}
+.bits button:hover b,
+.bits button:focus-visible b {
+  border-color: var(--mint);
+}
+.bits button[aria-pressed='true'] b {
+  background: var(--mint);
+  color: #0a372f;
+  border-color: var(--mint);
+  box-shadow: 0 0 18px #65ffc015;
+}
+.bits button[aria-pressed='true'] span {
+  color: var(--mint);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(12 * var(--space));
+}
+.pair .plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--space));
+  flex-wrap: wrap;
+}
+.pair .readout {
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+.swatch {
+  width: 34px;
+  height: 26px;
+  display: inline-block;
+  border: 1px solid #759597;
+  border-radius: calc(5 * var(--radius));
+}
+.sum {
+  font-size: 1.0625rem;
+}
+.gates {
+  max-height: 280px;
+}
+.toggle {
+  background: #1b363d;
+  border: 1px solid #456369;
+  border-radius: calc(9 * var(--radius));
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--space));
+  padding: calc(12 * var(--space)) calc(17 * var(--space));
+  color: #e3efec;
+}
+.toggle i {
+  width: 12px;
+  height: 12px;
+  background: #627b80;
+  border-radius: 50%;
+}
+.toggle[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #65bd9e;
+  background: #17413b;
+}
+.toggle[aria-pressed='true'] i {
+  background: var(--mint);
+  box-shadow: 0 0 11px #74edbc66;
+}
+.gate-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(194px, 1fr);
+  align-items: center;
+  gap: calc(30 * var(--space));
+}
+.truth {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1.3fr;
+  font: 0.9375rem var(--mono);
+  text-align: center;
+  padding: calc(9 * var(--space)) 0;
+  width: 100%;
+  border-radius: calc(5 * var(--radius));
+}
+.truth.heading {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+button.truth:hover {
+  background: #26464d;
+}
+.truth[aria-pressed='true'] {
+  background: #244f48;
+  color: var(--mint);
+}
+@media (max-width: 680px) {
+  .gate-grid {
+    grid-template-columns: 1fr;
+    gap: calc(12 * var(--space));
+  }
+  .bits button b {
+    padding: calc(10 * var(--space)) 0;
+    border-radius: calc(7 * var(--radius));
+  }
+  .bits button {
+    font-size: 0.75rem;
+  }
+  .pair .plate {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pair .readout {
+    font-size: 1rem;
+    text-align: center;
+  }
+  .sum {
+    font-size: 0.875rem;
+  }
+  .pair .mono {
+    font-size: 0.875rem;
+  }
+}

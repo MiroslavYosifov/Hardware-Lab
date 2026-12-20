@@ -49,6 +49,8 @@ export const LINKS = [
 /** Links of one lesson: [{ mod, lesson }] in both directions. */
 export function linksOf(mod, lesson) {
   const me = `${mod}/${lesson}`;
-  return LINKS.flatMap(([a, b]) => (a === me ? [b] : b === me ? [a] : []))
-    .map(x => { const [m, l] = x.split('/'); return { mod: m, lesson: l }; });
+  return LINKS.flatMap(([a, b]) => (a === me ? [b] : b === me ? [a] : [])).map(x => {
+    const [m, l] = x.split('/');
+    return { mod: m, lesson: l };
+  });
 }

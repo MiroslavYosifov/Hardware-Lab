@@ -17,7 +17,8 @@ async function json(l, name) {
 const loaded = new Set();
 const flatten = (obj, prefix, out = {}) => {
   for (const [k, v] of Object.entries(obj)) {
-    if (v && typeof v === 'object') flatten(v, `${prefix}${k}.`, out); // objects and arrays (index keys)
+    if (v && typeof v === 'object')
+      flatten(v, `${prefix}${k}.`, out); // objects and arrays (index keys)
     else if (typeof v === 'string') out[prefix + k] = v;
   }
   return out;
@@ -75,11 +76,15 @@ export async function loadModule(slug) {
 export function lessonText(content, slug, l, fallback) {
   const cur = content[l]?.lessons?.[slug] ?? {};
   const fb = content[fallback]?.lessons?.[slug] ?? {};
-  const text = {}, untranslated = [];
+  const text = {},
+    untranslated = [];
   for (const k of new Set([...Object.keys(fb), ...Object.keys(cur)])) {
     if (k === 'strings') continue;
     if (cur[k] !== undefined) text[k] = cur[k];
-    else { text[k] = fb[k]; untranslated.push(k); }
+    else {
+      text[k] = fb[k];
+      untranslated.push(k);
+    }
   }
   return { text, untranslated };
 }

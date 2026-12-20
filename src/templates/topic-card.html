@@ -1,0 +1,15 @@
+<li class="topic-card">
+  <a class="card" id="topic-{{slug}}" href="{{url}}">
+    <span class="card-num">{{number}} {{{arrow}}}</span>
+    <strong>{{title}}</strong>
+    <p>{{summary}}</p>
+    <span class="card-meta">{{meta}}</span>
+    <span class="card-bar" aria-hidden="true"><i style="width: {{percentage}}%"></i></span>
+  </a>
+  <details class="lesson-list">
+    <summary>{{contents}} {{{down}}}</summary>
+    <ol>
+      {{{lessonLinks}}}
+    </ol>
+  </details>
+</li>

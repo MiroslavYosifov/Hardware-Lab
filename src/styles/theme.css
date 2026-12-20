@@ -1,0 +1,100 @@
+/* Edit these defaults for the entire course. Keep units on lengths only. */
+:root {
+  --font-body: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --text-size: 100%;
+  --heading-scale: 1;
+  --space: 1px;
+  --radius: 1px;
+
+  /* Page and cards */
+  --paper: #f5f6f3;
+  --surface: #fff;
+  --muted-surface: #edf1ee;
+  --ink: #172a2c;
+  --body: #405354;
+  --soft: #596b6b;
+  --line: #dbe1de;
+  --card-border: #d7dfdc;
+  --control-border: #d6dfda;
+
+  /* Actions */
+  --accent: #086956;
+  --accent-hover: #075743;
+  --on-accent: #fff;
+  --lite: #e0f3ea;
+  --hover-tint: #c9ebdf;
+  --focus: #3096db;
+
+  /* Feedback is independent of the selected accent */
+  --error: #914411;
+  --warning-bg: #fff3e5;
+  --warning-border: #e8b17a;
+  --warning-text: #824111;
+  --success-bg: #e1f6eb;
+  --success-border: #76c0a3;
+  --success-text: #075b45;
+
+  /* Simulation surfaces and signal colours */
+  --night: #0d2127;
+  --panel: #172f36;
+  --edge: #345057;
+  --light: #eaf6f3;
+  --dim: #b3cbc9;
+  --mint: #71edbc;
+  --gold: #ffcb78;
+  --blue: #8bc8fc;
+}
+
+/* Presets are independent. Combine attributes on <html> in index.html. */
+:root[data-theme='ocean'] {
+  --paper: #f2f6fc;
+  --ink: #162c48;
+  --body: #334b67;
+  --soft: #50647c;
+  --line: #d8e2ef;
+  --accent: #1c549f;
+  --accent-hover: #123c79;
+  --lite: #e2edff;
+  --hover-tint: #cedfff;
+  --muted-surface: #eaf0fb;
+  --night: #101f36;
+  --panel: #192f4c;
+  --edge: #39536f;
+}
+:root[data-theme='plum'] {
+  --paper: #f8f5fa;
+  --ink: #33233d;
+  --body: #53425e;
+  --soft: #695875;
+  --line: #e6ddea;
+  --accent: #713789;
+  --accent-hover: #562769;
+  --lite: #f0e5f7;
+  --hover-tint: #e7d5f3;
+  --muted-surface: #f3eef6;
+  --night: #22192d;
+  --panel: #332740;
+  --edge: #574363;
+}
+:root[data-corners='square'] {
+  --radius: 0px;
+}
+:root[data-corners='round'] {
+  --radius: 1.75px;
+}
+:root[data-density='compact'] {
+  --space: 0.8px;
+}
+:root[data-density='roomy'] {
+  --space: 1.15px;
+}
+:root[data-text='large'] {
+  --text-size: 112.5%;
+}
+:root[data-titles='small'] {
+  --heading-scale: 0.9;
+}
+:root[data-titles='large'] {
+  --heading-scale: 1.15;
+}

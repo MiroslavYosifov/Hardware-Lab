@@ -1,0 +1,95 @@
+/* Lesson template parts shared by both engines */
+.assume {
+  margin-top: calc(10 * var(--space));
+  font-size: 0.94em;
+  color: var(--soft);
+}
+.assume strong {
+  color: var(--ink);
+  font-weight: 600;
+  margin-right: calc(4 * var(--space));
+}
+.seealso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--space));
+  margin-top: calc(14 * var(--space));
+}
+.seealso a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(8 * var(--space));
+  padding: calc(6 * var(--space)) calc(11 * var(--space));
+  border: 1px solid var(--line);
+  border-radius: calc(999 * var(--radius));
+  background: var(--surface);
+  font-size: 0.84375rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.seealso a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.seealso .kind {
+  font: 600 0.6875rem var(--mono);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.recap {
+  margin-top: calc(26 * var(--space));
+  padding: calc(20 * var(--space)) calc(22 * var(--space));
+  border-left: 3px solid var(--accent);
+  background: var(--lite);
+  border-radius: 0 calc(12 * var(--radius)) calc(12 * var(--radius)) 0;
+}
+.recap h2 {
+  font-size: calc(1.1875rem * var(--heading-scale));
+  letter-spacing: -0.02em;
+  margin-bottom: calc(8 * var(--space));
+}
+.takeaways {
+  margin: 0;
+  padding-left: calc(20 * var(--space));
+  display: grid;
+  gap: calc(5 * var(--space));
+}
+.takeaways li {
+  font-size: 0.96875rem;
+}
+.where {
+  margin-top: calc(12 * var(--space));
+  font-size: 0.9375rem;
+}
+.where strong {
+  color: var(--ink);
+  margin-right: calc(4 * var(--space));
+}
+.quiz.check {
+  padding: calc(23 * var(--space));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(15 * var(--radius));
+  margin-top: calc(22 * var(--space));
+}
+.quiz .tag {
+  color: var(--accent);
+  margin-bottom: calc(10 * var(--space));
+}
+.qfeedback {
+  color: var(--accent);
+  padding-top: calc(13 * var(--space));
+  font-size: 0.9375rem;
+}
+.qfeedback.again {
+  color: var(--error);
+}
+@media (max-width: 680px) {
+  .recap {
+    padding: calc(16 * var(--space));
+  }
+  .quiz.check {
+    padding: calc(18 * var(--space)) calc(16 * var(--space));
+  }
+}

@@ -1,0 +1,26 @@
+/* lesson sources ("further reading"): closes the recap (sim) or the explanation (lab) */
+.sources {
+  margin-top: calc(18 * var(--space));
+  padding-top: calc(12 * var(--space));
+  border-top: 1px solid var(--line);
+}
+.sources h3 {
+  margin: 0 0 calc(6 * var(--space));
+  font-family: var(--mono);
+  font-size: calc(0.75rem * var(--heading-scale));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.sources ul {
+  margin: 0;
+  padding-left: calc(18 * var(--space));
+}
+.sources li {
+  margin: calc(3 * var(--space)) 0;
+  font-size: 0.9375rem;
+}
+.sources a {
+  color: var(--accent);
+}

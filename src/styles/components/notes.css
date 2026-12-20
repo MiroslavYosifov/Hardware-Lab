@@ -1,0 +1,47 @@
+#feedback {
+  margin-top: calc(20 * var(--space));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+#feedback:empty {
+  display: none;
+}
+#feedback summary {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--space));
+  padding: calc(14 * var(--space)) 0;
+  font-weight: 550;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+#feedback summary::-webkit-details-marker {
+  display: none;
+}
+#feedback textarea {
+  display: block;
+  width: 100%;
+  margin: calc(7 * var(--space)) 0 calc(12 * var(--space));
+  border: 1px solid var(--control-border);
+  border-radius: calc(8 * var(--radius));
+  padding: calc(12 * var(--space));
+  min-height: 84px;
+  resize: vertical;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+#feedback label {
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+#feedback .row {
+  padding-bottom: calc(16 * var(--space));
+}
+#feedback .mini {
+  flex: 1;
+  min-width: 180px;
+}

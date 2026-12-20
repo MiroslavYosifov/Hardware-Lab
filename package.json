@@ -6,6 +6,8 @@
   "description": "Interactive hardware & systems tutorials in Bulgarian and English",
   "scripts": {
     "dev": "vite",
+    "format": "prettier --write index.html \"src/**/*.{js,css,html}\"",
+    "format:check": "prettier --check index.html \"src/**/*.{js,css,html}\"",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -17,6 +19,7 @@
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
     "jsdom": "^31.3.0",
+    "prettier": "3.6.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },

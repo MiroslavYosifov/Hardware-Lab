@@ -1,0 +1,183 @@
+#lab .dark {
+  padding: clamp(calc(16 * var(--space)), 2vw, calc(25 * var(--space)));
+}
+.dark .settings {
+  display: flex;
+  gap: calc(14 * var(--space)) calc(26 * var(--space));
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.field {
+  display: grid;
+  gap: calc(5 * var(--space));
+  max-width: 100%;
+  justify-items: start;
+}
+.field > span {
+  font-size: 0.8125rem;
+  color: var(--dim);
+}
+.field .segments button {
+  font-size: 0.84375rem;
+  padding: calc(8 * var(--space)) calc(12 * var(--space));
+  min-height: 34px;
+}
+.labhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10 * var(--space));
+  flex-wrap: wrap;
+  margin-bottom: calc(12 * var(--space));
+}
+.dark .tag {
+  font-size: 0.71875rem;
+  letter-spacing: 1.15px;
+}
+.dark .status {
+  font-size: 0.8125rem;
+}
+.labhead .icon,
+.labhead .reset {
+  min-height: 33px;
+  width: 34px;
+}
+.dark .path {
+  display: flex;
+  gap: calc(5 * var(--space));
+  flex-wrap: wrap;
+  margin: calc(15 * var(--space)) 0 0;
+}
+.path button {
+  background: #17363d;
+  border-radius: calc(6 * var(--radius));
+  color: #c6d9d7;
+  padding: calc(8 * var(--space)) calc(10 * var(--space));
+  min-height: 35px;
+  font-size: 0.8125rem;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--space));
+}
+.path .trail {
+  background: #254944;
+  color: #9be0ca;
+}
+.path button[aria-current] {
+  background: var(--mint);
+  color: #082e24;
+  font-weight: 600;
+}
+.path button span {
+  font: 0.75rem var(--mono);
+  opacity: 0.84;
+}
+.path button:hover {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.draw {
+  margin-top: calc(17 * var(--space));
+  background: radial-gradient(#294850 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.draw > svg {
+  max-height: 247px;
+  display: block;
+  margin: auto;
+}
+.draw .board2 {
+  max-height: 275px;
+}
+.obs {
+  background: #142e35;
+  border: 1px solid #335259;
+  border-radius: calc(12 * var(--radius));
+  padding: calc(15 * var(--space));
+  display: grid;
+  gap: calc(12 * var(--space));
+}
+.seq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(5 * var(--space));
+  align-items: stretch;
+}
+.seq > div {
+  flex: 1;
+  min-width: 57px;
+  background: #1f3b43;
+  text-align: center;
+  border-radius: calc(7 * var(--radius));
+  display: grid;
+  align-content: center;
+  gap: calc(4 * var(--space));
+  padding: calc(9 * var(--space)) calc(5 * var(--space));
+}
+.seq .on {
+  background: #26594b;
+  color: var(--mint);
+}
+.seq .warn {
+  background: #4b3b29;
+  color: var(--gold);
+}
+.seq .now {
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.seq b,
+.seq strong {
+  font-family: var(--mono);
+  font-weight: 550;
+  font-size: 1rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.seq small,
+.railrow small {
+  font-size: 0.75rem;
+  color: var(--dim);
+  line-height: 1.25;
+}
+.seq.compact > div {
+  min-width: 24px;
+  padding: calc(9 * var(--space)) calc(2 * var(--space));
+}
+.visual-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--space));
+  font-size: 0.875rem;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+.visual-title strong {
+  color: var(--light);
+  font-weight: 600;
+}
+.liveargs {
+  font: 0.875rem var(--mono);
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+.railrow {
+  display: grid;
+  gap: calc(5 * var(--space));
+}
+.railrow .band {
+  height: 16px;
+}
+.stepbody {
+  padding: calc(19 * var(--space)) clamp(calc(16 * var(--space)), 2vw, calc(25 * var(--space)))
+    calc(21 * var(--space));
+  display: grid;
+  gap: calc(15 * var(--space));
+}
+.stepbody .msg {
+  min-width: 0;
+}
+.stepbody .msg h3 {
+  line-height: 1.3;
+}

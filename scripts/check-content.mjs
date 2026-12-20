@@ -185,8 +185,8 @@ const scan = (file, prefix) => {
 };
 for (const f of [...files(join(SRC, 'engines')), ...files(join(SRC, 'app')), join(SRC, 'main.js')]) scan(f, 'ui:');
 for (const m of MODULES) {
-  const f = join(SRC, 'lessons', m.slug, 'index.js');
-  if (existsSync(f)) scan(f, `mod:${m.slug}:`);
+  const dir = join(SRC, 'lessons', m.slug);
+  if (existsSync(dir)) for (const file of files(dir)) scan(file, `mod:${m.slug}:`);
 }
 // keys built at run time
 for (const m of MODULES) used.add(`ui:modules.${m.slug}.title`).add(`ui:modules.${m.slug}.summary`);

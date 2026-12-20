@@ -16,6 +16,7 @@ const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn,
 const $ = q => root.querySelector(q);
 const coll = collator();
 const brand = `<a class="brandlink" href="${home}"><span class="logo">${ico('chip',25)}</span>Hardware Lab</a>`;
+const allTopics = `<a class="all-topics" href="${home}">${ico('back',18)} ${tx('shell.home')}</a>`;
 let active=0,st,playing=0,topic,run,completed=[],mem={},storage=true,guideType='';
 const nar=matchMedia('(max-width:680px)');
 
@@ -23,6 +24,7 @@ root.innerHTML=`<div id="shell">
 <div id="mobile"></div><div id="mask"></div>
 <aside aria-label="${tx('sim.sadarzhanie')}">
  <div class="brand" id="brand"></div>
+ ${allTopics}
  <div class="topic-wrap"><div class="group"></div><h2 id="heading"></h2><p id="topic"></p></div><div class="progress-wrap"><div class="progress-label"><span>${tx('sim.resheni_zadachi')}</span><span id="score"></span></div><div class="progress" role="progressbar" aria-label="${tx('sim.resheni_zadachi')}" aria-valuemin="0" aria-valuemax="${lessons.length}"><div id="bar"></div></div></div>
  <nav id="nav" aria-label="${tx('sim.temi_nav')}"></nav>
  <div class="aside-foot" id="saveNote"></div>
@@ -30,6 +32,7 @@ root.innerHTML=`<div id="shell">
 <main><div class="page">
  <div class="topline"><div id="trail" class="eyebrow"></div><div class="row"><button class="utility" data-act="lang" lang="${opts.langLabel?.code||''}">${opts.langLabel?.text||''}</button><button class="utility" data-act="guide" id="guideBtn"></button></div></div>
  <div id="intro"></div>
+ <div id="study"></div>
  <div id="lab"></div>
  <div id="notes"></div>
  <div id="check"></div>
@@ -259,6 +262,7 @@ const fresh=l=>({args:l.inputs.map(()=>0),base:l.inputs.map(()=>0),step:0,guess:
 function save(){
  storage=store.update(d=>{
   d.last[mod]=topic.slug;
+  d.recent=mod+'/'+topic.slug;
   for(const l of lessons){const k=mod+'/'+l.slug,n=annotations[l.id];
    if(completed.includes(l.id))d.done[k]=1;else delete d.done[k];
    if(n&&n.trim())d.notes[k]=n;else delete d.notes[k]}
@@ -277,7 +281,7 @@ function nav(){
  const n=lessons.filter(l=>completed.includes(l.id)).length;
  $('#score').textContent=n+' / '+lessons.length;
  $('#bar').style.width=n/lessons.length*100+'%';$('.progress').setAttribute('aria-valuemax',lessons.length);$('.progress').setAttribute('aria-valuenow',n);
- $('#mobile').innerHTML=`<div class="brand">${brand}</div><button class="utility" data-act="menu">${ico('menu')} ${tx("sim.temi",{n,p0:lessons.length})}</button>`;
+ $('#mobile').innerHTML=`${allTopics}<button class="utility" data-act="menu" aria-controls="nav">${ico('menu')} ${tx("sim.temi",{n,p0:lessons.length})}</button>`;
  $('#nav').innerHTML=groups.map(g=>`<details ${topic.group===g?'open':''}><summary><span>${part}</span><span>${title}</span>${ico('down',15)}</summary>${lessons.map((l,i)=>l.group!==g?'':`<button class="nav-btn" data-go="${i}" ${i===active?'aria-current="page"':''}><span class="nav-num">${l.label}</span>${l.name}${completed.includes(l.id)?`<span class="nav-done">${ico('check',15)}</span>`:''}</button>`).join('')}</details>`).join('')+`<div class="navsearch"><button class="utility" data-act="review">${ico('target',16)} ${tx("sim.zadachi")}</button><button class="utility" data-act="find">${ico('menu',15)} ${tx("sim.tarsi")}</button></div>`;
  const a=$('#nav [aria-current]'),side=$('aside');if(a&&a.offsetTop+a.clientHeight>side.scrollTop+side.clientHeight-70)side.scrollTop=Math.max(0,a.offsetTop-175);
 }
@@ -298,6 +302,7 @@ function go(n,first=false){
  <div class="theory"><details open><summary>${ico('book',16)} ${tx("sim.teoriya")} <span class="chev">${ico('down',16)}</span></summary>${topic.core?`<p>${topic.core}</p>${topic.assume?`<p class="assume"><strong>${tx("lesson.assume")}</strong> ${topic.assume}</p>`:''}`:`<p>${topic.theory}</p>`}</details></div>
  <div class="termbar">${terms.filter(t=>t.i===active).map(termBtn).join('')}${topic.sample?`<button class="term" data-act="example">${ico('code',16)} ${tx("sim.primer")}</button>`:''}</div>${seeAlso(topic.slug)}`;
  $('#notes').innerHTML='';$('#check').innerHTML='';
+ opts.study?.($('#study'),topic.slug);
  notePanel();recap();
  $('#bottom').innerHTML=(active?`<button class="back" data-go="${active-1}">${ico('back')} ${tx("sim.nazad")}</button>`:'')+(active+1<lessons.length?`<button class="forward" data-go="${active+1}">${tx("sim.napred",{p0:lessons[active+1].name})} ${ico('arrow',16)}</button>`:next?`<button class="forward" data-act="nextModule">${tx("shell.next_part",{name:next.title})} ${ico('arrow')}</button>`:`<button class="forward" data-act="review">${tx("sim.rezultati")} ${ico('arrow')}</button>`);
  if(topic.id==='asm')machineInit();else draw();

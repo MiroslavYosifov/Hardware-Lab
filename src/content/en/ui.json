@@ -1,12 +1,15 @@
 {
   "shell": {
     "next_part": "Next part · {name}",
-    "home": "All parts",
+    "home": "All topics",
+    "contents": "Lesson list",
+    "path_intro": "Follow the parts in order or pick a lesson from the list under each topic.",
+    "resume": "Resume last lesson",
     "tagline": "From the transistor to the application",
     "intro": "An interactive course on how a computer works: from transistors and logic gates through the processor, memory and operating system to JavaScript and performance. In every lesson you change parameters and follow the model step by step.",
     "path": "Learning path",
     "deep_dives": "Deep dives",
-    "deep_intro": "Self-contained modules about single components. Open them at any time.",
+    "deep_intro": "Choose a component to study in detail. After Electronics, try From signal to ALU.",
     "lessons": "{n} lessons",
     "done": "{done} of {n} solved",
     "start": "Start",
@@ -166,7 +169,7 @@
   "sim": {
     "napredakat_se_pazi_v_tozi": "Progress is saved in this browser.",
     "napredakat_se_pazi_do": "Progress is kept until you close the page.",
-    "temi": "Topics · {n}/{p0}",
+    "temi": "Lessons · {n}/{p0}",
     "zadachi": "Challenges",
     "tarsi": "Search",
     "teoriya": "Theory",

@@ -1,0 +1,218 @@
+{
+  "labels": {
+    "more": "Go deeper",
+    "example": "Worked example",
+    "task": "Try it yourself",
+    "answer": "Show solution",
+    "research": "Test the hypothesis",
+    "lab": "Open the cache organization experiment"
+  },
+  "experiment": {
+    "trace": "Experiment 1 · Two passes over the same addresses",
+    "policy": "Read one byte at a time from an initially empty cache. Advance by the stride and repeat the sequence once with the cache intact. A full set evicts its least recently used block (LRU). Addresses wrap after 0xFFFFFFFF. Change the address count from 9 to 8 and inspect the second pass.",
+    "kib": "Capacity (KiB)",
+    "line": "Line size (B)",
+    "ways": "Ways per set",
+    "base": "Start (hex)",
+    "stride": "Stride (B)",
+    "count": "Addresses per pass",
+    "sets": "Sets",
+    "misses": "Misses",
+    "address": "Address",
+    "access": "Access",
+    "victim": "Evicted tag",
+    "hit": "Hit",
+    "miss": "Miss",
+    "compare": "Experiment 2 · When does the smaller cache win?",
+    "assume": "A has 32 KiB and a 1 ns hit time. B has 64 KiB and a 2 ns hit time. Enter assumed miss rates for the same workload independently of the trace above. Average memory access time (AMAT) includes the lookup on every access and an extra penalty only on misses.",
+    "a": "A misses (%)",
+    "b": "B misses (%)",
+    "penalty": "Miss penalty (ns)",
+    "tie": "Equal times",
+    "faster": "Lower AMAT for",
+    "threshold": "At 5% and 3%, B saves 0.02 × P ns on misses but pays an extra 1 ns per lookup. The times match at P = 50 ns. Try 40 and 80 ns. For new rates compare (mA − mB) × P with 1 ns, converting percentages to fractions.",
+    "invalid": "Use 1–8 hexadecimal digits for the address and integers within the allowed ranges."
+  },
+  "lessons": {
+    "cpu/cache-organization": {
+      "title": "How an address selects a set and a line",
+      "theory": "For byte addressing, divide the address by line size L. The remainder selects the byte and the quotient identifies the block. Divide that block number by the set count S. The remainder selects the set and the quotient is the tag. Search its W ways for a valid matching tag. With powers of two these divisions split the address into bit fields. Capacity C counts data only.",
+      "formula": "S = C / (L × W) · offset = log₂ L · index = log₂ S · tag = 32 − index − offset",
+      "example": "32 KiB is 32,768 B. With 64 B lines and 8 ways we get 512 lines in 64 sets. The fields take 20, 6 and 6 bits. Address 0x12345678 has tag 0x12345 (74565), set 25 and byte 56. Adding 4096 B here changes only the tag.",
+      "task": "Read 9 addresses spaced 4096 B apart twice. How many misses do you expect with 8 ways? What changes at 64 KiB with 8 ways?",
+      "solution": "At 32 KiB nine blocks compete for eight slots. Each successive access evicts a block needed soon, causing 18 misses. At 64 KiB there are 128 sets. Blocks alternate between two sets holding 5 and 4 blocks, so all 9 reads on the second pass hit.",
+      "research": "Predict fewer misses at a stride of 4160 B. Check the set sequence. On hardware use equal numbers of dependent reads, warm the data, repeat and compare median times and L1 misses. Prefetching and different replacement policies can change the outcome."
+    },
+    "electronics/cache-hierarchy": {
+      "title": "Average access time and miss penalty",
+      "theory": "Every access pays lookup time H. A fraction m also pays penalty P for the next level. Weight the two outcomes by frequency. A second cache’s local miss rate applies only to requests that reached it.",
+      "formula": "AMAT = (1 − m)H + m(H + P) = H + mP",
+      "example": "A takes 1 + 0.05 × 80 = 5 ns. B takes 2 + 0.03 × 80 = 4.4 ns. With a small working set and 1% misses on both, A saves 1 ns per access.",
+      "task": "L1 takes 1 ns and misses 5%. L2 takes 8 ns and misses 20% of requests it sees. RAM adds 80 ns. Find AMAT.",
+      "solution": "Only 0.05 × 0.20 = 1% reach RAM. Serial lookups give 1 + 0.05 × (8 + 0.20 × 80) = 2.2 ns.",
+      "research": "Compare one and several threads doing equal total work. Measure time, misses and energy per operation. A larger cache may spend more energy searching while saving RAM accesses. AMAT alone cannot reveal energy or overlapping requests."
+    },
+    "performance/cache-locality": {
+      "title": "From indices to misses",
+      "theory": "For a contiguous scan count distinct lines covering the interval. In an empty cache without prefetching the first access to each line misses. Returning to an evicted line adds another miss.",
+      "formula": "lines = ⌈(starting offset + byte count) / line size⌉",
+      "example": "Sixteen 4 B integers fill 64 B. A line-aligned scan gives 1 miss and 15 hits. Starting 4 B later pushes the last integer onto a new line.",
+      "task": "How many misses occur in one sequential scan of 100 four-byte integers aligned to a 64 B line?",
+      "solution": "400 / 64 = 6.25. The final partial line must also load, giving 7 misses and 93 hits.",
+      "research": "Compare row and column scans with 1024 and 1025 columns. An extra column changes the stride and set mapping. Keep the read count constant."
+    },
+    "systems/virtual-memory": {
+      "title": "Address translation and page table cost",
+      "theory": "Pages and physical frames have the same size. The MMU replaces the virtual page number and keeps the offset. The TLB caches recent translations. A TLB miss can find a valid entry in memory without OS intervention. An absent page or a permission violation can cause a fault.",
+      "formula": "VA = VPN × P + d · PA = PFN × P + d · 0 ≤ d < P",
+      "example": "With 4 KiB pages the offset takes 12 bits. Virtual address 0x12345 has page 0x12 and offset 0x345. Mapping to frame 0xAB produces physical address 0xAB345.",
+      "task": "How much memory does a full single-level table need for 32-bit addresses, 4 KiB pages and 4 B entries?",
+      "solution": "There are 2³² / 2¹² = 2²⁰ entries. At 4 B each this costs 4 MiB per address space. A multilevel table can omit whole unused regions.",
+      "research": "Read one byte per page with increasing page counts. Separate first touches from later passes and compare TLB misses with page faults."
+    },
+    "systems/scheduling": {
+      "title": "Who waits and for how long",
+      "theory": "Response time ends at first execution. Turnaround includes all waiting and work. For a single CPU burst without I/O subtract service time from turnaround to find waiting time.",
+      "formula": "R = start − arrival · T = finish − arrival · W = T − CPU",
+      "example": "A and B arrive at time 0 needing 8 and 2 ms. With A first, B waits 8 ms and mean wait is 4 ms. Reversing the order cuts the mean to 1 ms.",
+      "task": "Alternate A and B in 2 ms slices starting with A. Ignore switching cost. How long does each wait?",
+      "solution": "A runs from 0 to 2, B from 2 to 4, A from 4 to 10. They wait 10 − 8 = 2 and 4 − 2 = 2 ms respectively. A gets an immediate first response.",
+      "research": "Reduce the quantum and add a fixed cost per task change. Compare worst first response and total time with identical arrivals."
+    },
+    "systems/synchronization": {
+      "title": "Atomicity and invariants",
+      "theory": "An invariant describes what must hold after each completed operation. Each successful increment should add exactly one. Separate atomic loads and stores leave an interval in which another thread can use a stale value.",
+      "formula": "final count = initial count + completed increments",
+      "example": "Starting at 7, two threads read 7, compute 8 and store 8. One increment is lost. A lock around the whole update or atomic fetch_add gives the increments a single order.",
+      "task": "Which results can three threads each incrementing zero once produce under sequentially consistent, individually atomic loads and stores?",
+      "solution": "1, 2 or 3. All can read 0. Two can read 0 and store 1 before the third adds another one. Serial execution produces 3.",
+      "research": "Enumerate schedules keeping each load before its store. Compare with repeated trials. An error-free run does not prove correctness."
+    },
+    "systems/memory-model": {
+      "title": "When data becomes visible",
+      "theory": "In a model such as C++, a producer writes data and publishes an atomic flag with release. If a consumer reads that publication with acquire, writes before publication happen before subsequent reads. This is an ordering guarantee across threads.",
+      "formula": "write(data) → release(flag) → acquire(flag) → read(data)",
+      "example": "With a single publication of 42 and no further writes, the consumer can use 42 after observing the published one. Observing zero gives no permission to read the data yet.",
+      "task": "Is an atomic flag sufficient when both flag operations are relaxed?",
+      "solution": "No. The flag itself is protected but the ordering for the payload is missing. In C++ conflicting non-atomic accesses without that ordering can cause undefined behavior.",
+      "research": "Draw the arrows for two successive publications. What stops the producer from overwriting data during a read? Add an acknowledgment from the reader."
+    },
+    "systems/memory-management": {
+      "title": "Reachability as a graph problem",
+      "theory": "Objects are vertices and strong references are directed edges. Start at the roots and mark each newly reached object once. Marking before following edges prevents cycling forever.",
+      "formula": "mark O(Vᵣ + Eᵣ) · sweep O(V) for a list of all objects",
+      "example": "With root → A → B and C ↔ D, only A and B are reachable. C and D have positive reference counts but no path from a root.",
+      "task": "Add B → C and then remove A → B. Which objects remain reachable after each change?",
+      "solution": "First all objects are reachable along A → B → C → D. Then only A remains if there are no other roots.",
+      "research": "Implement traversal with a stack and a visited set. Compare a chain, tree and cycle of equal size. Count the edges inspected."
+    },
+    "systems/stack-heap": {
+      "title": "External and internal fragmentation",
+      "theory": "External fragmentation splits free space into separate holes. Internal fragmentation arises when an allocator rounds requests up. A contiguous allocation depends on the largest suitable free block.",
+      "formula": "allocated bytes = ⌈request / alignment⌉ × alignment",
+      "example": "With 16 B alignment a 33 B request takes 48 B ignoring metadata. This wastes 15 B inside the block.",
+      "task": "Free nonadjacent blocks have 32, 48 and 32 B. Can a 49 B request succeed at the same alignment?",
+      "solution": "It requires 64 contiguous bytes. There are 112 free bytes but the largest hole has only 48.",
+      "research": "Replay the same requests under first fit and best fit. Record total free space, largest hole and blocks inspected after each operation."
+    },
+    "performance/parallel-tasks": {
+      "title": "Amdahl’s law and the speedup limit",
+      "theory": "Normalize single-thread time to 1. Fraction s is serial and the rest divides ideally among p workers. Speedup is old time divided by new time for a fixed problem size.",
+      "formula": "S(p) = 1 / (s + (1 − s) / p) · S(∞) = 1 / s for s > 0",
+      "example": "With a 20% serial fraction and 4 cores, time is 0.2 + 0.8 / 4 = 0.4. Speedup is 2.5 and efficiency per core is 2.5 / 4 = 62.5%.",
+      "task": "What speedup do 8 cores give if synchronization adds 0.1 of the original time?",
+      "solution": "1 / (0.2 + 0.1 + 0.1) = 2.5. Synchronization consumes the gain over the ideal four-core case.",
+      "research": "Time the same task with 1, 2, 4 and 8 workers. Plot speedup. If it falls, inspect lock waits and memory traffic."
+    },
+    "performance/queues": {
+      "title": "Little’s law and the M/M/1 model",
+      "theory": "In a stable system the mean number of requests L is throughput λ times mean residence time W. The area under the occupancy curve sums their residence times. With a single server, Poisson arrivals, independent exponential service times and unlimited waiting space, M/M/1 also predicts W.",
+      "formula": "L = λW · ρ = λ / μ · W = 1 / (μ − λ) for λ < μ in M/M/1",
+      "example": "At service rate μ = 100 requests/s and λ = 80 requests/s, mean residence is 50 ms including 10 ms of service and 40 ms of waiting. The system holds 4 requests on average.",
+      "task": "Raise arrivals to 95 requests/s. Find W and L. What happens at 100?",
+      "solution": "W = 1/5 s = 200 ms and L = 19. At 100 there is no finite steady-state mean in this model. A real finite queue may reject arrivals.",
+      "research": "Compare regular and bursty arrivals at equal mean rates. Discard warm-up and report mean and 95th percentile. Check Little’s law using actual throughput."
+    },
+    "runtime/fetch-network": {
+      "title": "Latency, capacity and bytes in flight",
+      "theory": "To fill a link a sender must keep transmitting while waiting for acknowledgments. Capacity R times round-trip time RTT gives the required amount of outstanding data. Use seconds and consistent units for volume and window W.",
+      "formula": "BDP = R × RTT · goodput ≤ min(R, W / RTT)",
+      "example": "At 100 Mbit/s and 40 ms we get 4 Mbit = 500,000 B. With a 100,000 B window the bound is 2,500,000 B/s or 20 Mbit/s ignoring losses and headers.",
+      "task": "Will a 1 Gbit/s link help with the same window and RTT? What window could fill the link?",
+      "solution": "The bound remains 20 Mbit/s. Filling 1 Gbit/s requires at least 40 Mbit = 5 MB in flight. Congestion control can further limit the actual rate.",
+      "research": "Compare a short response with a long transfer over an established connection. Record time to first byte separately from steady throughput. Repeat at different RTTs."
+    },
+    "runtime/sql-hardware": {
+      "title": "B+ tree height and page cost",
+      "theory": "An internal node routes a search to one of many child pages. Each layer multiplies reachable leaves by fanout F. Assume packed pages with L entries per leaf. Count fetching the actual row separately when it is absent from the index.",
+      "formula": "leaves = ⌈N / L⌉ · levels ≈ 1 + ⌈log_F(leaves)⌉",
+      "example": "One million entries, 100 per leaf and 100 children per node give 10,000 leaves, 100 intermediate nodes and 1 root. A point lookup visits three index pages.",
+      "task": "How many physical reads are needed if the root and intermediate nodes are cached but the leaf and separate row page are only on disk?",
+      "solution": "Two. A covering index containing every required field can save the second read if visibility can also be determined without it.",
+      "research": "Compare plans for rare and frequent values. Record pages visited and actual reads with cold and warm caches. Many random accesses can make a scan cheaper."
+    },
+    "cpu/pipeline": {
+      "title": "Latency, throughput and CPI",
+      "theory": "A pipeline splits an instruction into stages. While one executes, another can decode. With k single-cycle stages and one issue per cycle, the first finishes after k cycles and each later one takes one extra cycle. Dependencies can insert stalls.",
+      "formula": "cycles = k + N − 1 + stalls · CPI = cycles / N · time = cycles / frequency",
+      "example": "With 5 stages and 100 instructions, an ideal run takes 104 cycles or 52 ns at 2 GHz. An individual instruction still has 5 cycles of latency.",
+      "task": "Twenty dependencies add 2 cycles each without overlap. Find CPI and time.",
+      "solution": "That gives 144 cycles, CPI = 1.44 and 72 ns. Forwarding results directly to the next stage saves 20 cycles if it removes half the stalls.",
+      "research": "Compare a dependent sum chain with several independent accumulators. Inspect the generated instructions and compare cycles per operation at equal work."
+    },
+    "cpu/two-cores": {
+      "title": "Why independent counters interfere",
+      "theory": "In an invalidation model a core requests exclusive write access to a whole cache line. When cores update different words of one line, ownership can move between them. This is false sharing. Separating variables cannot remove a true dependency on one shared counter.",
+      "formula": "line number = ⌊address / line size⌋",
+      "example": "With 64 B lines, 8 B counters at 0x1000 and 0x1008 occupy line 64. Moving the second to 0x1040 puts it in line 65.",
+      "task": "Is 8 B separation sufficient to avoid false sharing? Compare 0x1038 and 0x1040.",
+      "solution": "Here it works because a boundary separates them. At 0x1000 and 0x1008 the same distance leaves both in one line. Alignment matters.",
+      "research": "Time two threads with separate atomic counters on one line and on distinct lines. Fix the write count and compare with one thread to isolate the sharing effect."
+    },
+    "arithmetic/full-adder": {
+      "title": "From a Boolean function to a proof",
+      "theory": "Split A + B into remainder P and carry G. Then split P + Ci into remainder S and carry H. If G is one both inputs are one, making P zero. Hence H is zero. Since both carries cannot be high together, their numeric sum equals their logical OR.",
+      "formula": "A + B + Ci = P + 2G + Ci = S + 2(H + G) = S + 2C",
+      "example": "For A = 1, B = 0 and Ci = 1 the first pair gives P = 1 and G = 0. The second gives S = 0 and H = 1. Thus C = 1 and the result is 10₂.",
+      "task": "Express C using only AND and OR on A, B and Ci. How many inputs must be high?",
+      "solution": "C = (A AND B) OR (A AND Ci) OR (B AND Ci). Any pair of ones generates a carry. Three ones also work because OR stays high.",
+      "research": "Implement both versions and compare all 2³ inputs against integer addition. This covers the full one-bit model. For a chain prove by induction that each next column preserves the identity at twice the weight."
+    },
+    "performance/find-bottleneck": {
+      "title": "From timing to a defensible conclusion",
+      "theory": "State a hypothesis, independent variable and metric in advance. Compare paired runs on identical data. Alternate the order to reduce warm-up and clock effects. The median is the middle ranked observation and resists isolated extremes.",
+      "formula": "speedup = t₀ / t₁ · time saved = (t₀ − t₁) / t₀",
+      "example": "For A = [10, 11, 40, 12, 10] ms the median is 11 ms and the mean is 16.6 ms. For B = [9, 10, 11, 9, 10] ms the median is 10 ms. Their median ratio is 1.1.",
+      "task": "What percentage of typical time was saved? Do five observations establish the cause?",
+      "solution": "The reduction is 1 / 11 ≈ 9.1% of the baseline median. Timing alone cannot isolate the cause. Check equivalent work and investigate the 40 ms run.",
+      "research": "Write a short report including hypothesis, method, hardware, versions, raw observations, spread and limitations. Describe a result that would refute your hypothesis and repeat on a second dataset."
+    },
+    "arithmetic/half-adder": {
+      "title": "Why two outputs are needed",
+      "theory": "Two bits can produce three different numeric sums. A single output bit has only two states. Use two bits with weights chosen so the right one holds the remainder after division by two and the left counts pairs.",
+      "formula": "S = (A + B) mod 2 · C = ⌊(A + B) / 2⌋ · A + B = 2C + S",
+      "example": "For inputs 00, 01, 10 and 11 the remainders are 0, 1, 1, 0. That is the XOR truth table. The quotients are 0, 0, 0, 1, the AND truth table.",
+      "task": "If OR replaces XOR, which input breaks the identity?",
+      "solution": "Only 11. Both OR and AND give one, so we would read 11₂ = 3 instead of 10₂ = 2.",
+      "research": "Fill the table on paper first and check all four rows with the circuit. Repeat with weight 8 for the current column. The carry then has weight 16."
+    },
+    "arithmetic/overflow": {
+      "title": "One bit pattern, two interpretations",
+      "theory": "In two’s complement the top bit carries negative weight. In eight bits it contributes −128 while the remaining seven bits contribute at most 127. The adder retains the low eight bits regardless of interpretation.",
+      "formula": "signed(x) = x if x < 128, otherwise x − 256 · V = C7 XOR C8",
+      "example": "For 127 + 1 the low seven bits produce C7 = 1. The sign column adds 0 + 0 + 1 so C8 = 0. We get −128 instead of 128. For 255 + 1 both carries are high and the exact sum is −1 + 1 = 0.",
+      "task": "What are V and C8 when adding the bit patterns 128 and 128?",
+      "solution": "The low seven columns generate no carry. The sign column adds 1 + 1 = 10₂. Thus C7 = 0, C8 = 1 and V = 1. The exact sum −256 is out of range.",
+      "research": "Group inputs by sign. Explain why adding opposite signs always fits. Compare the result-sign test with the two-carry test."
+    },
+    "computer/assembler": {
+      "title": "Resolving symbolic addresses",
+      "theory": "A forward jump may refer to a label whose address is still unknown. A two-pass assembler first computes addresses from instruction lengths and records labels in a table. The second pass encodes operands and checks ranges. The following example uses a hypothetical architecture with relative branches.",
+      "formula": "displacement = target address − address after branch",
+      "example": "A branch starts at address 20, spans 2 bytes and targets 30. Encode 30 − 22 = 8. A label itself occupies no bytes.",
+      "task": "For the same instruction targeting 12, what is the displacement in 8-bit two’s complement?",
+      "solution": "12 − 22 = −10. Add 256 to get 246 = 0xF6. The processor sign-extends the displacement before adding it to 22.",
+      "research": "Implement two passes over a short instruction list. Test duplicate and missing labels and branches at the limits −128 and 127. Compare with absolute addressing."
+    }
+  }
+}

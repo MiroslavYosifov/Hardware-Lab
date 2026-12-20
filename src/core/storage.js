@@ -13,7 +13,7 @@
 // }
 
 const KEY = 'hardware-lab.v1';
-const empty = () => ({ done: {}, last: {}, notes: {}, answers: {}, code: null, lang: null });
+const empty = () => ({ done: {}, last: {}, recent: null, notes: {}, answers: {}, code: null, lang: null });
 
 function sanitize(x) {
   const d = empty();
@@ -24,6 +24,7 @@ function sanitize(x) {
   for (const [k, v] of Object.entries(obj(x.notes))) if (typeof v === 'string' && v.length <= 4000) d.notes[k] = v;
   for (const [k, v] of Object.entries(obj(x.answers))) if (Number.isInteger(v)) d.answers[k] = v;
   if (typeof x.code === 'string' && x.code.length < 5000) d.code = x.code;
+  if (typeof x.recent === 'string') d.recent = x.recent;
   if (x.lang === 'bg' || x.lang === 'en') d.lang = x.lang;
   return d;
 }

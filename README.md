@@ -41,6 +41,10 @@ A lesson combines:
 
 Module 04 already uses the complete lesson template. That template adds a "how the model simplifies" note, takeaways and "where you meet this", and the other modules are being moved to it (see [Roadmap](#roadmap)).
 
+### Theory and experiments
+
+In 20 lessons, “Go deeper” includes a derivation, a formula, a worked example and a problem with a separate solution. Start at `#/en/cpu/cache-organization`. Compare two passes over 9 addresses at 32 and 64 KiB, then find when a slower cache wins by missing less often. See `#/en/performance/find-bottleneck` for measurement methods.
+
 ### Translation status
 
 | | Bulgarian | English |

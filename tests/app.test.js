@@ -27,7 +27,8 @@ describe('app shell', () => {
   it('renders the landing page with path and deep dives', async () => {
     await until(() => app().querySelector('.cards'));
     const links = [...app().querySelectorAll('.card')].map(a => a.getAttribute('href'));
-    expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/ssd', '#/en/ram', '#/en/cpu', '#/en/gpu', '#/en/display', '#/en/arithmetic']);
+    expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/arithmetic', '#/en/cpu', '#/en/ram', '#/en/ssd', '#/en/gpu', '#/en/display']);
+    expect(app().querySelectorAll('.lesson-list a')).toHaveLength(110);
     expect(document.documentElement.lang).toBe('en');
     expect(app().querySelector('.hero h1').textContent).toBe('From the transistor to the application');
   });
@@ -120,6 +121,27 @@ describe('app shell', () => {
     expect(location.hash).toBe('#/en/arithmetic/half-adder');
     expect(app().querySelector('#score').textContent).toBe('1 / 15');
     expect(notice().hidden).toBe(true);
+  });
+
+  it('returns to the current topic, resumes the exact lesson and lists individual lessons', async () => {
+    const back = app().querySelector('#mobile .all-topics');
+    expect(back.textContent.trim()).toBe('All topics');
+    nav(back.getAttribute('href'));
+    await until(() => document.activeElement.id === 'topic-arithmetic');
+    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe('#/en/arithmetic/half-adder');
+    app().querySelector('[data-section="deep"]').click();
+    expect(document.activeElement.id).toBe('deep');
+    const list = app().querySelector('#topic-systems + details');
+    list.querySelector('summary').click();
+    expect(list.open).toBe(true);
+    nav(list.querySelector('a').getAttribute('href').replace('/en/', '/bg/'));
+    await until(() => app().querySelector('aside .all-topics'));
+    expect(location.hash).toBe('#/bg/systems/virtual-memory');
+    const desktop = app().querySelector('aside .all-topics');
+    expect(desktop.textContent.trim()).toBe('Всички теми');
+    nav(desktop.getAttribute('href'));
+    await until(() => document.activeElement.id === 'topic-systems');
+    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe('#/bg/systems/virtual-memory');
   });
 
   it('handles unknown routes', async () => {

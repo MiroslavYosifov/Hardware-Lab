@@ -12,14 +12,14 @@ export const PATH = [
   { slug: 'computer', num: '07', engine: 'sim', source: 'bg', group: 5 },
 ];
 
-// Order follows the data path of one image: storage → memory → processor → graphics → screen.
+// Logic → processor → memory and storage → graphics and display.
 export const DEEP_DIVES = [
-  { slug: 'ssd', num: 'SSD', engine: 'lab', source: 'bg', deep: true },
-  { slug: 'ram', num: 'RAM', engine: 'lab', source: 'bg', deep: true },
+  { slug: 'arithmetic', num: 'ALU', engine: 'lab', source: 'bg', deep: true },
   { slug: 'cpu', num: 'CPU', engine: 'lab', source: 'bg', deep: true },
+  { slug: 'ram', num: 'RAM', engine: 'lab', source: 'bg', deep: true },
+  { slug: 'ssd', num: 'SSD', engine: 'lab', source: 'bg', deep: true },
   { slug: 'gpu', num: 'GPU', engine: 'lab', source: 'bg', deep: true },
   { slug: 'display', num: 'Display', engine: 'lab', source: 'bg', deep: true },
-  { slug: 'arithmetic', num: 'ALU', engine: 'lab', source: 'bg', deep: true },
 ];
 
 export const MODULES = [...PATH, ...DEEP_DIVES];

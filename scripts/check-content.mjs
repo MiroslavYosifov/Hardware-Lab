@@ -62,6 +62,25 @@ const define = (l, prefix, obj) => { for (const [k, v] of Object.entries(flatten
 
 for (const l of LANGS) define(l, 'ui:', json(l, 'ui'));
 
+// Optional bilingual theory panels are keyed by the complete lesson route.
+for (const l of LANGS) {
+  const study = json(l, 'study');
+  if (!study) { err('Missing ' + l + '/study.json'); continue; }
+  define(l, 'study:', study);
+  for (const [route, topic] of Object.entries(study.lessons)) {
+    const [mod, slug] = route.split('/');
+    if (route !== mod + '/' + slug || !MODULES.some(m => m.slug === mod) || !json(l, mod)?.lessons?.[slug])
+      err(l + '/study: unknown lesson ' + route);
+    for (const field of ['title','theory','formula','example','task','solution','research'])
+      if (!topic[field]?.trim()) err(l + '/study: missing ' + route + '.' + field);
+  }
+}
+for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
+  if (!key.startsWith('study:')) continue;
+  if (!defined.bg.get(key)?.trim() || !defined.en.get(key)?.trim()) err('Incomplete translation ' + key);
+  templateKeys.push(key);
+}
+
 for (const m of MODULES) {
   const p = `mod:${m.slug}:`;
   const content = Object.fromEntries(LANGS.map(l => [l, json(l, m.slug)]));

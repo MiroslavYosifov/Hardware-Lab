@@ -15,6 +15,7 @@ const unit = opts.unit;
 const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
 const $ = q => root.querySelector(q);
 const brand = `<a class="brandlink" href="${home}"><span class="logo">${ico('chip',25)}</span>Hardware Lab</a>`;
+const allTopics = `<a class="all-topics" href="${home}">${ico('back',18)} ${tx('shell.home')}</a>`;
 const lessons = [];
 let id=0,s,states=[],timer=0,answers={},done=[],storageOK=false;
 const binders = [], setS = v => { s = v; binders.forEach(f => f(v)); };
@@ -24,6 +25,7 @@ root.innerHTML=`<div id="shell">
 <div id="mobile"></div><div id="mask"></div>
 <aside aria-label="${tx('lab.sadarzhanie')}">
  <div class="brand" id="brand"></div>
+ ${allTopics}
  <div class="topic-wrap"><div class="group">${opts.series??''}</div><h2>${opts.heading??unit}</h2><p id="topic"></p></div><div class="progress-wrap"><div class="progress-label"><span>${tx('lab.resheni_vaprosi')}</span><span id="score"></span></div><div class="progress" role="progressbar" aria-label="${tx('lab.resheni_vaprosi')}" aria-valuemin="0" aria-valuemax="${define.slugs.length}"><div id="bar"></div></div></div>
  <nav id="nav" aria-label="${tx('lab.temi')}"></nav>
  <div class="aside-foot" id="saveNote"></div>
@@ -31,6 +33,7 @@ root.innerHTML=`<div id="shell">
 <main><div class="page">
  <div class="topline"><div id="trail" class="eyebrow"></div><div class="row"><button class="utility" data-act="lang" lang="${opts.langLabel?.code||''}">${opts.langLabel?.text||''}</button><button class="utility" data-act="guide" id="guideBtn"></button></div></div>
  <div id="intro"></div>
+ <div id="study"></div>
  <div id="lab"></div>
  <div id="notes"></div>
  <div id="check"></div>
@@ -108,6 +111,7 @@ const fresh=i=>JSON.parse(JSON.stringify(lessons[i].init));
 function save(){
  storageOK=store.update(d=>{
   d.last[mod]=id>=count?'review':lessons[id].slug;
+  if (id<count) d.recent=mod+'/'+lessons[id].slug;
   lessons.forEach((l,i)=>{const k=mod+'/'+l.slug;if(done.includes(i))d.done[k]=1;else delete d.done[k]});
  });
  $('#saveNote').textContent=storageOK?tx("lab.napredakat_se_zapazva_v_tozi"):tx("lab.napredakat_se_pazi_do");
@@ -129,7 +133,7 @@ function updateNav(){
  $('#score').textContent=done.length+' / '+count;
  $('#bar').style.width=(done.length/count*100)+'%';
  $('.progress').setAttribute('aria-valuenow',done.length);
- $('#mobile').innerHTML=`<div class="brand">${brand}</div><button class="utility" data-act="menu" aria-haspopup="true">${ico('menu')} ${tx("lab.menyu",{p0:done.length,count})}</button>`;
+ $('#mobile').innerHTML=`${allTopics}<button class="utility" data-act="menu" aria-controls="nav">${ico('menu')} ${tx("lab.menyu",{p0:done.length,count})}</button>`;
 }
 function buildCheck(){
  const [question,choices,answer,reasons]=lessons[id].q,chosen=answers[id],correct=chosen===answer,passed=done.includes(id);
@@ -229,6 +233,7 @@ function go(n,first=false){
  id=Math.max(0,Math.min(n,count));setS(states[id]);
  save();updateNav();onRoute(id>=count?'review':lessons[id].slug);
  for(const x of ['#intro','#notes','#check','#lab','#feedback','#bottom'])$(x).innerHTML='';
+ opts.study?.($('#study'),lessons[id]?.slug);
  if(id===count)review();
  else{
  const l=lessons[id];

@@ -66,6 +66,7 @@ async function render() {
   const route = parseRoute(location.hash, preferred());
   if (route.redirect) history.replaceState(null, '', route.redirect);
   const { lang: l, mod, lesson } = route;
+  const previous = view.mod;
 
   // Same module, same language: just move to the lesson.
   if (view.engine && l === view.lang && mod === view.mod) {
@@ -90,7 +91,14 @@ async function render() {
   if (!mod) {
     document.title = 'Hardware Lab';
     await renderHome(app, { store });
-    if (my === seq) updateNotice();
+    if (my === seq) {
+      updateNotice();
+      const card = previous && document.getElementById('topic-' + previous);
+      if (card) {
+        card.focus({ preventScroll: true });
+        card.scrollIntoView?.({ block: 'center' });
+      } else window.scrollTo(0,0);
+    }
     return;
   }
   if (!m) { document.title = 'Hardware Lab'; notFound(); return; }
@@ -110,6 +118,7 @@ async function render() {
     });
     if (my !== seq) { engine.destroy(); return; }
     view.engine = engine;
+    window.scrollTo(0,0);
     updateNotice();
   } finally {
     view.mounting = false;

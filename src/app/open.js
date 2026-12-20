@@ -6,6 +6,7 @@ import { moduleBySlug, nextModule, loadLessons, DEEP_DIVES } from '../lessons/re
 import { out, end, num, esc } from '../engines/sim/kit.js';
 import { linksOf } from '../lessons/links.js';
 import { href } from './router.js';
+import { loadStudy } from './study.js';
 
 const fallbackFor = m => (lang() === m.source ? other() : m.source);
 
@@ -89,12 +90,13 @@ export async function openModule(root, slug, opts) {
   const links = await seeAlsoFor(m, Object.keys(content[m.source]?.lessons ?? {}));
   const seeAlso = s => links[s] ?? '';
   const readMore = readMoreFor(content, fb);
+  const study = await loadStudy(slug, lang());
   const nm = nextModule(slug);
   const next = nm && { slug: nm.slug, title: moduleTitle(nm.slug) };
   if (m.engine === 'sim') {
     const { mount } = await import('../engines/sim/engine.js');
     const engine = mount(root, {
-      ...opts, mod: slug, lessons, next, part: m.num, title: moduleTitle(slug), seeAlso, readMore,
+      ...opts, mod: slug, lessons, next, part: m.num, title: moduleTitle(slug), seeAlso, readMore, study,
       sources: moduleField(content, 'sources', lang(), fb) ?? [],
     });
     // sim text fields bypass t(), so report their fallback use separately
@@ -104,7 +106,7 @@ export async function openModule(root, slug, opts) {
   const { mount } = await import('../engines/lab/engine.js');
   const k = DEEP_DIVES.indexOf(m);
   return mount(root, {
-    ...opts, mod: slug, module: m, defs, next, seeAlso, readMore,
+    ...opts, mod: slug, module: m, defs, next, seeAlso, readMore, study,
     unit: m.deep ? m.num : t('ui:lab.unit_lesson'),
     heading: m.deep ? m.num : moduleTitle(slug),
     series: m.deep ? `${t('ui:lab.seriya')} · ${num(k + 1)} / ${num(DEEP_DIVES.length)}` : `${t('ui:shell.part')} ${m.num}`,

@@ -1377,14 +1377,13 @@ export default function define(E) {
 <details><summary>${tx('_.your_progress')}<span class="chev">${ico('down')}</span></summary>
 <p id="storageText"></p><button class="text-btn" data-act="clearAsk">${tx('_.reset_course_progress')}</button>
 <div id="clearConfirm" hidden><p>${tx('_.clear_all_checks_and_return')}</p><div class="row"><button class="secondary" data-act="clearCancel">${tx('_.keep_progress')}</button><button class="primary" data-act="clear">${tx('_.clear_progress')}</button></div></div></details>`,
-    review({ $, lessons, done, count, num, ico, next }) {
+    review({ lessons, done, count }) {
+      const page = {};
       const left = lessons.map((_, i) => i).filter(i => !done.includes(i)),
         all = !left.length;
-      $('#trail').textContent = tx('_.hardware_lab_review');
-      $('#intro').innerHTML =
-        `<h1 tabindex="-1">${tx('_.your_progress')}</h1><p class="lead">${tx('_.you_ve_passed_of_checks', { p0: done.length, count, p1: all ? tx('_.try_explaining_the_entire') : tx('_.each_correct_answer_records') })}</p>`;
-      $('#notes').innerHTML =
-        `<div class="review"><div class="tag">${all ? tx('_.all_checks_passed') : tx('_.still_to_explore')}</div>
+      page.trail = tx('_.hardware_lab_review');
+      page.intro = `<h1 tabindex="-1">${tx('_.your_progress')}</h1><p class="lead">${tx('_.you_ve_passed_of_checks', { p0: done.length, count, p1: all ? tx('_.try_explaining_the_entire') : tx('_.each_correct_answer_records') })}</p>`;
+      page.notes = `<div class="review"><div class="tag">${all ? tx('_.all_checks_passed') : tx('_.still_to_explore')}</div>
  ${
    all
      ? `<h2>${tx('_.explain_it_to_another')}</h2><p>${tx('_.why_might_a_sprite_load')}</p>
@@ -1397,8 +1396,8 @@ export default function define(E) {
          .join('')
  }
  </div>`;
-      $('#bottom').innerHTML =
-        `<button class="back" data-go="11">${ico('back')} ${tx('_.final_challenge')}</button><button class="forward" data-go="${all ? 0 : left[0]}">${all ? tx('_.revisit_the_course') : tx('_.continue_learning')} ${ico('arrow')}</button>`;
+      page.bottom = `<button class="back" data-go="11">${ico('back')} ${tx('_.final_challenge')}</button><button class="forward" data-go="${all ? 0 : left[0]}">${all ? tx('_.revisit_the_course') : tx('_.continue_learning')} ${ico('arrow')}</button>`;
+      return page;
     },
   };
   return course;

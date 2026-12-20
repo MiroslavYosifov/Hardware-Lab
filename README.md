@@ -81,8 +81,10 @@ src/
   app/                      React Router and module loading
   core/                     i18next and content loading
   store/                    Zustand and localStorage
-  engines/sim/              simulation engine (modules 02–07) + SVG/drawing kit
-  engines/lab/              lab engine (foundations + deep dives)
+  features/lesson/          React lesson page, labs, quizzes, guides and personal notes
+  features/simulation/      interactive React models, playback panels and CPU editor
+  engines/sim/              CPU interpreter and SVG helpers
+  engines/lab/              lab definitions and scene helpers
   lessons/registry.js       module order, engine and source language
   lessons/links.js          "see also" links between lessons
   lessons/<module>/index.js lesson logic: models, diagrams, challenge answers

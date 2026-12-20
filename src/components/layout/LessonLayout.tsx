@@ -7,14 +7,24 @@ import { Brand } from './Brand';
 import { Icon } from '../ui/Icon';
 const tx = scoped('ui:');
 type Props = {
-  simulation?: ReactNode;
+  topic: ReactNode;
+  saveNote: string;
+  trail: ReactNode;
+  guideBody: ReactNode;
+  guideTitle?: string;
   navigation: Navigation;
   layout: Layout;
   language: Language;
   children: ReactNode;
 };
 
-function Sidebar({ layout, language, navigation }: Omit<Props, 'children'>) {
+function Sidebar({
+  layout,
+  language,
+  navigation,
+  topic,
+  saveNote,
+}: Pick<Props, 'layout' | 'language' | 'navigation' | 'topic' | 'saveNote'>) {
   const lab = layout.mode === 'lab';
   const solved = navigation.items.filter(item => item.done).length;
   const progress = lab ? tx('lab.resheni_vaprosi') : tx('sim.resheni_zadachi');
@@ -30,7 +40,7 @@ function Sidebar({ layout, language, navigation }: Omit<Props, 'children'>) {
       <div className="topic-wrap">
         <div className="group">{layout.series}</div>
         <h2 id="heading">{layout.heading}</h2>
-        <p id="topic" />
+        <p id="topic">{topic}</p>
       </div>
       <div className="progress-wrap">
         <div className="progress-label flex justify-between">
@@ -51,13 +61,24 @@ function Sidebar({ layout, language, navigation }: Omit<Props, 'children'>) {
         </div>
       </div>
       <LessonNav layout={layout} navigation={navigation} />
-      <div className="aside-foot" id="saveNote" />
+      <div className="aside-foot" id="saveNote">
+        {saveNote}
+      </div>
     </aside>
   );
 }
 
-// Empty slots below are owned by the active simulation. React owns their layout and the theory panel.
-export function LessonLayout({ layout, language, navigation, children, simulation }: Props) {
+export function LessonLayout({
+  layout,
+  language,
+  navigation,
+  children,
+  topic,
+  saveNote,
+  trail,
+  guideBody,
+  guideTitle,
+}: Props) {
   const lab = layout.mode === 'lab',
     next = other(language);
   const solved = navigation.items.filter(item => item.done).length;
@@ -77,11 +98,19 @@ export function LessonLayout({ layout, language, navigation, children, simulatio
           </button>
         </div>
         <div id="mask" />
-        <Sidebar navigation={navigation} layout={layout} language={language} />
+        <Sidebar
+          topic={topic}
+          saveNote={saveNote}
+          navigation={navigation}
+          layout={layout}
+          language={language}
+        />
         <main className="min-w-0">
           <div className="page">
             <div className="topline">
-              <div id="trail" className="eyebrow" />
+              <div id="trail" className="eyebrow">
+                {trail}
+              </div>
               <div className="row flex flex-wrap justify-end">
                 <button className="utility" data-act="lang" lang={next}>
                   {LANG_NAMES[next]}
@@ -92,20 +121,13 @@ export function LessonLayout({ layout, language, navigation, children, simulatio
                 </button>
               </div>
             </div>
-            <div id="intro" />
-            <div id="study">{children}</div>
-            <div id="lab">{simulation}</div>
-            <div id="notes" />
-            <div id="check" />
-            {!lab && <div id="recap" />}
-            <div id="feedback" />
-            <div id="bottom" className="bottom" />
+            {children}
           </div>
         </main>
       </div>
       <dialog id="guide" aria-labelledby="guidetitle">
         <div className="dialog-top row spread">
-          <h2 id="guidetitle">{guide}</h2>
+          <h2 id="guidetitle">{guideTitle ?? guide}</h2>
           <button
             className="icon"
             data-act="close"
@@ -115,7 +137,9 @@ export function LessonLayout({ layout, language, navigation, children, simulatio
             <Icon name="cross" size={18} />
           </button>
         </div>
-        <div className="guide-body" id="guideBody" />
+        <div className="guide-body" id="guideBody">
+          {guideBody}
+        </div>
       </dialog>
     </>
   );

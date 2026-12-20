@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { usePlayback } from '../../hooks/usePlayback';
 import { scoped, t } from '../../core/i18n';
 import { initial, trace, type Topic, type Inputs } from '../../lessons/arithmetic/model';
 import { getLabels } from '../../lessons/arithmetic/labels';
@@ -42,46 +43,19 @@ function Board({ slug, state, save }: BoardProps) {
   const last = probes.length - 1;
   const probe = probes[step];
   const diagram = stage ?? probe.stage;
-  const [playing, setPlaying] = useState(false);
+  const { playing, toggle, pause } = usePlayback(
+    step,
+    last,
+    next => save({ ...state, step: next }),
+    3200,
+  );
   function update(next: Snapshot) {
-    setPlaying(false);
+    pause();
     save(next);
   }
   function go(step: number) {
     update({ ...state, step });
   }
-  function toggle() {
-    if (step === last) save({ ...state, step: 0 });
-    setPlaying(!playing);
-  }
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      save({ ...state, step: step + 1 });
-      if (step + 1 >= last) setPlaying(false);
-    }, 3200);
-    const pause = () => setPlaying(false);
-    const onVisibility = () => {
-      if (document.hidden) pause();
-    };
-    const onClick = (event: MouseEvent) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('button') &&
-        !event.target.closest('#lab')
-      )
-        pause();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    document.addEventListener('click', onClick);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisibility);
-      document.removeEventListener('click', onClick);
-    };
-  }, [playing, step, last, save, state]);
-
   return (
     <section className="labbox" aria-label={tx('lab.interaktiven_model')}>
       <div className="dark logic-board">

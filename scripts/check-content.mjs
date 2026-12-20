@@ -183,7 +183,10 @@ const scan = (file, prefix) => {
   for (const [, , k] of src.matchAll(/\btx\((["'])(.+?)\1/g)) used.add(prefix + k);
   for (const [, , k] of src.matchAll(/(["'])((?:ui|mod):[\w.:-]+)\1/g)) used.add(k); // full keys anywhere, e.g. in a ternary
 };
-for (const f of [...files(join(SRC, 'engines')), ...files(join(SRC, 'app')), ...files(join(SRC,'features')), ...files(join(SRC,'components')), join(SRC, 'main.tsx')]) scan(f, 'ui:');
+for (const dir of ['engines','app','features','components','hooks']) {
+  for (const file of files(join(SRC,dir))) scan(file,'ui:');
+}
+scan(join(SRC,'main.tsx'),'ui:');
 for (const m of MODULES) {
   const dir = join(SRC, 'lessons', m.slug);
   if (existsSync(dir)) for (const file of files(dir)) scan(file, `mod:${m.slug}:`);

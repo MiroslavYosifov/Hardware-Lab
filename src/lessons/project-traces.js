@@ -125,30 +125,7 @@ const projects = {
   'presentation-project': [v => frameTrace(v ? 120 : 60), 'hz60', 'hz120', 'frameNote'],
 };
 
-export function projectTrace(E, slug, mode) {
+export function projectTrace(slug, mode) {
   const [trace, left, right, note] = projects[slug];
-  const { headers, rows } = trace(mode);
-  const cell = v => (typeof v === 'number' ? E.fmt(v, 2) : v);
-  const row = cells => '<tr>' + cells.map(c => '<td>' + cell(c) + '</td>').join('') + '</tr>';
-  return E.stage(
-    E.row(
-      E.label(ui('reference')),
-      E.segment(
-        'mode',
-        [
-          [0, ui(left)],
-          [1, ui(right)],
-        ],
-        ui('reference'),
-      ),
-    ) +
-      '<div class="project-table" role="region" tabindex="0" aria-label="' +
-      ui('reference') +
-      '"><table><thead><tr>' +
-      headers.map(c => '<th>' + c + '</th>').join('') +
-      '</tr></thead><tbody>' +
-      rows.map(row).join('') +
-      '</tbody></table></div>' +
-      E.cue(ui(note)),
-  );
+  return { ...trace(mode), left: ui(left), right: ui(right), note: ui(note) };
 }

@@ -1,5 +1,4 @@
-// Opens one module: loads its code + content, prepares lessons for the
-// module's engine and returns its attachment function.
+// Load lesson definitions and content before rendering a course.
 import { lang, other, t } from '../core/i18n.ts';
 import { loadUi, loadModule, lessonText, moduleField } from '../core/content.js';
 import { moduleBySlug, nextModule, loadLessons, DEEP_DIVES } from '../lessons/registry.js';
@@ -123,8 +122,7 @@ export async function prepareModule(slug) {
   return { m, defs, content, lessons: m.engine === 'sim' ? prepareSim(defs, content, m) : null };
 }
 
-// Prepare everything asynchronously before attaching to a committed React layout.
-export async function prepareEngine(slug) {
+export async function prepareCourse(slug) {
   const { m, defs, content, lessons } = await prepareModule(slug);
   const fb = fallbackFor(m);
   const links = await seeAlsoFor(m, Object.keys(content[m.source]?.lessons ?? {}));
@@ -133,9 +131,15 @@ export async function prepareEngine(slug) {
 
   const nm = nextModule(slug);
   const next = nm && { slug: nm.slug, title: moduleTitle(nm.slug) };
+  const base = { mod: slug, next, seeAlso, readMore };
   if (m.engine === 'sim') {
-    const { mount } = await import('../engines/sim/engine.js');
+    const terms = lessons.flatMap((l, i) => l.terms.map(([name, def, ex]) => ({ name, def, ex, i })));
     return {
+      ...base,
+      mode: 'sim',
+      lessons,
+      terms,
+      sources: moduleField(content, 'sources', lang(), fb) ?? [],
       layout: {
         mode: 'sim',
         part: m.num,
@@ -143,40 +147,24 @@ export async function prepareEngine(slug) {
         series: t('ui:shell.part') + ' ' + m.num,
         total: lessons.length,
       },
-      attach(root, opts) {
-        const engine = mount(root, {
-          ...opts,
-          mod: slug,
-          lessons,
-          next,
-          part: m.num,
-          title: moduleTitle(slug),
-          seeAlso,
-          readMore,
-
-          sources: moduleField(content, 'sources', lang(), fb) ?? [],
-        });
-        // sim text fields bypass t(), so report their fallback use separately
-        engine.untranslated = s => lessons.find(l => l.slug === s)?.untranslated ?? [];
-        return engine;
-      },
     };
   }
-  const { mount } = await import('../engines/lab/engine.js');
+  const { labCatalog } = await import('../engines/lab/catalog.js');
   const k = DEEP_DIVES.indexOf(m);
   const unit = m.deep ? m.num : t('ui:lab.unit_lesson');
   const series = m.deep
     ? t('ui:lab.seriya') + ' · ' + num(k + 1) + ' / ' + num(DEEP_DIVES.length)
     : t('ui:shell.part') + ' ' + m.num;
   return {
+    ...base,
+    ...labCatalog(slug, unit, defs),
+    mode: 'lab',
+    unit,
     layout: {
       mode: 'lab',
       heading: m.deep ? m.num : moduleTitle(slug),
       series,
       total: defs.slugs.length,
-    },
-    attach(root, opts) {
-      return mount(root, { ...opts, mod: slug, module: m, defs, next, seeAlso, readMore, unit });
     },
   };
 }

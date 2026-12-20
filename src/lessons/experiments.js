@@ -1,6 +1,4 @@
 import { scoped } from '../core/i18n.ts';
-import { projectTrace } from './project-traces.js';
-import { esc } from '../engines/sim/kit.js';
 
 const ui = scoped('ui:experiment.');
 export const experimentFields = [
@@ -17,11 +15,7 @@ export const experimentFields = [
 // Calculate the entire response surface. The two slices through the selected
 // point compare one factor at a time, keeping the other one fixed.
 export function addExperiments(E, models) {
-  let state;
-  E.bind(next => {
-    state = next;
-  });
-  const { fmt, stack, row, label, segment, reset, box, lesson, track, stage, cue } = E;
+  const { fmt, lesson } = E;
   const number = n => fmt(n, 4);
   for (const [slug, model] of Object.entries(models)) {
     const { a, b, calculate, formula } = model;
@@ -37,68 +31,8 @@ export function addExperiments(E, models) {
       );
     const worked = (i, j) =>
       variables(a[i], b[j]) + ' → ' + substitute(a[i], b[j]) + ' ≈ ' + number(surface[i][j]);
-    const options = list => list.map(n => [n, number(n)]);
     const equation = metric + ' = ' + formula;
-    function slice(axis, list, selected, results) {
-      const bound = Math.max(...results.map(Math.abs), 1e-10);
-      return stage(
-        list
-          .map((v, k) =>
-            track(
-              axis + ' = ' + number(v),
-              number(results[k]),
-              [[Math.abs(results[k]), v === selected ? 'green' : 'steel']],
-              bound,
-            ),
-          )
-          .join(''),
-      );
-    }
-    function render() {
-      const i = a.indexOf(state.a),
-        j = b.indexOf(state.b);
-      const compareA = state.axis === 0;
-      const comparison = compareA
-        ? slice(
-            'A',
-            a,
-            state.a,
-            surface.map(line => line[j]),
-          )
-        : slice('B', b, state.b, surface[i]);
-      const value = surface[i][j];
-      return box(
-        stack(
-          row(label(ui('model')), reset()),
-          row(label('A · ' + first), segment('a', options(a), first)),
-          row(label('B · ' + second), segment('b', options(b), second)),
-          row(label(metric), '<strong class="experiment-value">' + number(value) + '</strong>'),
-          cue(esc(substitute(state.a, state.b))),
-          row(
-            label(ui('vary')),
-            segment(
-              'axis',
-              [
-                [0, 'A'],
-                [1, 'B'],
-              ],
-              ui('vary'),
-            ),
-          ),
-          comparison,
-          cue(
-            ui('hold') +
-              ' ' +
-              (compareA ? 'B = ' + number(state.b) : 'A = ' + number(state.a)) +
-              (surface.flat().some(v => v < 0) ? ' · ' + ui('magnitude') : ''),
-          ),
-          project ? projectTrace(E, slug, state.mode) : '',
-        ),
-        esc(equation),
-        ui('delta') + ' ' + number(value - surface[0][0]) + ' · ' + variables(a[0], b[0]),
-      );
-    }
-
+    const experiment = { a, b, surface, first, second, metric, equation, substitute, variables };
     // Distractors are real outcomes for different inputs. Compare rounded
     // display values so every question has exactly one distinguishable answer.
     const index = E.lessons.length;
@@ -126,7 +60,7 @@ export function addExperiments(E, models) {
       name,
       concept.split('. ')[0] + (concept.includes('. ') ? '.' : ''),
       { a: a[1], b: b[1], axis: 0, mode: 0 },
-      render,
+      null,
       [ui('mechanism'), concept.split('. ').slice(1).join('. ') || concept],
       project ? investigate : ui('probe') + ' ' + variables(a[0], b[2]),
       [
@@ -137,7 +71,7 @@ export function addExperiments(E, models) {
           '</div>',
       ],
       [metric + ' · ' + variables(a[i], b[j]) + '?', choices, answer, choices.map(() => worked(i, j))],
-      { group: section, study, project },
+      { group: section, study, project, experiment },
     );
   }
   return ui('guide');

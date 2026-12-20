@@ -52,15 +52,15 @@
 
 1. [main.tsx](../src/main.tsx) създава React дървото, Zustand хранилището и HashRouter. [App.tsx](../src/app/App.tsx) избира езика и изгледа. Старите адреси и ключът hardware-lab.v1 остават валидни.
 2. [styles.js](../src/app/styles.js) избира допълненията към общия CSS. Общите стилове се зареждат веднъж. В края на `head` стои само един блок `#engine-css`. Базовите лаборатории го оставят празен. Подробните лаборатории добавят `engines/common.css` и `logic-board.css`. Симулациите и каталогът използват `engines/common.css` и [sim.css](../src/styles/sim.css).
-3. [open.js](../src/app/open.js) подготвя съдържанието и избира механизма за урока. [LessonPage.tsx](../src/features/lesson/LessonPage.tsx) и [useLessonEngine.ts](../src/hooks/useLessonEngine.ts) свързват механизма със страницата. При преход между уроци в модула се извиква engine.go(). При смяна на език или модул engine.destroy() освобождава обработчиците и таймерите.
-4. [lab/engine.js](../src/engines/lab/engine.js) управлява интерактивни сцени със стъпки, таймер и въпроси. [lab/kit.js](../src/engines/lab/kit.js) предоставя контролите и регистрира уроците. `kit.bind` подава актуалното състояние при смяна или нулиране на урок.
-5. [sim/engine.js](../src/engines/sim/engine.js) управлява моделите с параметри, прогноза и задача. [machine.js](../src/engines/sim/machine.js) изпълнява програмите на 8-битовия компютър и връща поредица от състояния без пряк достъп до DOM.
+3. [open.js](../src/app/open.js) зарежда дефинициите на избрания модул и преводите. [LessonPage.tsx](../src/features/lesson/LessonPage.tsx) управлява текущия урок, напредъка и състоянието при връщане към вече отворена схема. [course.ts](../src/features/lesson/course.ts) описва двата вида уроци.
+4. [LabBoard.tsx](../src/features/lesson/LabBoard.tsx) подава на модела копие на състоянието за всяко действие. [Experiment.tsx](../src/features/lesson/Experiment.tsx) показва променливите, измерванията и таблиците на проектите. [catalog.js](../src/engines/lab/catalog.js) свързва дефинициите със състоянието на конкретния модул.
+5. [Simulation.tsx](../src/features/simulation/Simulation.tsx) изчислява стъпките при промяна на входовете. [Panels.tsx](../src/features/simulation/Panels.tsx) показва прогнози, сравнения и задачи. [Computer.tsx](../src/features/simulation/Computer.tsx) пази отделно последната валидна програма и редактирания код. [machine.js](../src/engines/sim/machine.js) изпълнява програмите и връща поредица от състояния.
 
 ## Пример за промяна на урок
 
 За адрес `#/bg/cpu/branch-prediction` отвори [branch-prediction.js](../src/lessons/cpu/branch-prediction.js). В [cpu/index.js](../src/lessons/cpu/index.js) се виждат редът на регистрация, справочникът и списъкът `define.slugs`. При пренареждане поддържай еднакъв ред на извикванията и адресите.
 
-CPU, RAM, SSD, GPU и дисплей имат по пет индивидуални файла с интерактивни сцени. Допълнителните експерименти използват `models.js` за съответния модул и [experiments.js](../src/lessons/experiments.js) за общия изглед. Другите модули пазят определенията си в собствен `index.js`.
+CPU, RAM, SSD, GPU и дисплей имат по пет индивидуални файла с интерактивни сцени. За останалите 79 експеримента промени входните стойности и формулите в `models.js` на съответния модул. [experiments.js](../src/lessons/experiments.js) подготвя данните, а [Experiment.tsx](../src/features/lesson/Experiment.tsx) управлява общия изглед. Таблиците към проектите използват [project-traces.js](../src/lessons/project-traces.js).
 
 ## Граници между React и симулациите
 
@@ -76,11 +76,11 @@ CPU, RAM, SSD, GPU и дисплей имат по пет индивидуалн
 | SVG схема на полусуматора и пълния суматор | [AdderDiagram.tsx](../src/features/arithmetic/AdderDiagram.tsx) |
 | Общи бутони, плъзгачи и възпроизвеждане | [Controls.tsx](../src/components/simulation/Controls.tsx) |
 
-[index.js](../src/lessons/arithmetic/index.js) регистрира текстовете и въпросите в лабораторния двигател. Стойността `null` за функцията за рисуване означава, че React управлява схемата. Двигателят пропуска рисуването и обработката на входовете в този контейнер. Въпросите, бележките и справочникът продължават да се управляват от двигателя.
+[index.js](../src/lessons/arithmetic/index.js) регистрира текстовете и въпросите. Всички модули споделят [Quiz.tsx](../src/features/lesson/Quiz.tsx), [PersonalNotes.tsx](../src/features/lesson/PersonalNotes.tsx) и [Guide.tsx](../src/features/lesson/Guide.tsx).
 
 ### Други модули
 
-Компонентите на React 19 са на TypeScript със строга проверка. React управлява каталога, менюто, напредъка, страницата и теорията. Уроците на JavaScript продължават да рисуват в отделни контейнери като #lab, #intro, #notes и #check. Не добавяй React деца в контейнер, който двигателят обновява чрез innerHTML.
+React управлява съдържанието и действията на страницата. [usePlayback.ts](../src/hooks/usePlayback.ts) спира таймера при напускане на симулацията. Част от съществуващите модели на JavaScript връщат форматиран текст и схеми като HTML или SVG. [Content.tsx](../src/components/ui/Content.tsx) преобразува тези фрагменти в React елементи чрез html-react-parser. Подавай само авторско съдържание от курса. Извеждай потребителски текст като JSX текст или стойност на поле.
 
 За нов симулатор следвай примера на [CacheLab.tsx](../src/features/cpu/CacheLab.tsx). Моделът [cache.ts](../src/models/cache.ts) приема числа и връща данни. Компонентът пази входовете локално и показва резултатите с JSX. Запазвай споделения напредък през [progress.ts](../src/store/progress.ts). [i18n.ts](../src/core/i18n.ts) използва ресурсите на i18next и запазва формата на полетата в двата речника.
 

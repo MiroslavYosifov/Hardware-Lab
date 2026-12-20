@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 // Smoke test of the app shell (src/main.tsx): routing, landing page,
 // language switch, URL sync and the untranslated notice.
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -13,7 +14,9 @@ const until = async (fn, ms = 10_000) => {
 };
 const app = () => document.getElementById('app');
 const notice = () => document.getElementById('notice');
-const nav = hash => { location.hash = hash; };
+const nav = hash => {
+  location.hash = hash;
+};
 
 describe('app shell', () => {
   beforeAll(async () => {
@@ -27,7 +30,21 @@ describe('app shell', () => {
   it('renders the landing page with path and deep dives', async () => {
     await until(() => app().querySelector('.cards'));
     const links = [...app().querySelectorAll('.card')].map(a => a.getAttribute('href'));
-    expect(links).toEqual(['#/en/foundations', '#/en/electronics', '#/en/architecture', '#/en/systems', '#/en/runtime', '#/en/performance', '#/en/computer', '#/en/arithmetic', '#/en/cpu', '#/en/ram', '#/en/ssd', '#/en/gpu', '#/en/display']);
+    expect(links).toEqual([
+      '#/en/foundations',
+      '#/en/electronics',
+      '#/en/architecture',
+      '#/en/systems',
+      '#/en/runtime',
+      '#/en/performance',
+      '#/en/computer',
+      '#/en/arithmetic',
+      '#/en/cpu',
+      '#/en/ram',
+      '#/en/ssd',
+      '#/en/gpu',
+      '#/en/display',
+    ]);
     expect(app().querySelectorAll('.lesson-list a')).toHaveLength(189);
     expect(document.documentElement.lang).toBe('en');
     expect(app().querySelector('.hero h1').textContent).toBe('From the transistor to the application');
@@ -41,7 +58,9 @@ describe('app shell', () => {
     // module 04 is fully translated → no fallback notice
     await new Promise(r => setTimeout(r, 50));
     expect(notice().hidden).toBe(true);
-    expect(app().querySelector('#intro h1').textContent).toBe('How does the MMU translate a virtual address?');
+    expect(app().querySelector('#intro h1').textContent).toBe(
+      'How does the MMU translate a virtual address?',
+    );
   });
 
   it('shows a notice when a module is not translated yet', async () => {
@@ -79,7 +98,9 @@ describe('app shell', () => {
     app().querySelector('[data-act="lang"]').click();
     await until(() => location.hash.startsWith('#/bg/'));
     expect(location.hash).toBe('#/bg/systems/' + before);
-    await until(() => document.documentElement.lang === 'bg' && app().querySelector('[data-act="lang"]'));
+    await until(
+      () => document.documentElement.lang === 'bg' && app().querySelector('[data-act="lang"]'),
+    );
     expect(JSON.parse(localStorage.getItem('hardware-lab.v1')).lang).toBe('bg');
     await new Promise(r => setTimeout(r, 50));
     expect(notice().hidden).toBe(true); // BG source text is complete
@@ -90,18 +111,25 @@ describe('app shell', () => {
     await until(() => location.hash.startsWith('#/bg/cpu/'));
     expect(location.hash).toBe('#/bg/cpu/inside-the-core');
     nav('#/en/foundations/logic-gates');
-    await until(() => document.documentElement.lang === 'en' && app().querySelector('[data-act="lang"]'));
+    await until(
+      () => document.documentElement.lang === 'en' && app().querySelector('[data-act="lang"]'),
+    );
     await new Promise(r => setTimeout(r, 50));
     expect(location.hash).toBe('#/en/foundations/logic-gates');
   });
 
   it('keeps notes for lab lessons and links related lessons', async () => {
     nav('#/bg/cpu/pipeline');
-    await until(() => app().querySelector('#trail')?.textContent.startsWith('CPU · 02') && app().querySelector('#thought'));
+    await until(
+      () =>
+        app().querySelector('#trail')?.textContent.startsWith('CPU · 02') &&
+        app().querySelector('#thought'),
+    );
     const area = app().querySelector('#thought');
-    area.value = 'Конвейерът припокрива етапите.';
-    area.dispatchEvent(new Event('input'));
-    expect(JSON.parse(localStorage.getItem('hardware-lab.v1')).notes['cpu/pipeline']).toBe('Конвейерът припокрива етапите.');
+    fireEvent.change(area, { target: { value: 'Конвейерът припокрива етапите.' } });
+    expect(JSON.parse(localStorage.getItem('hardware-lab.v1')).notes['cpu/pipeline']).toBe(
+      'Конвейерът припокрива етапите.',
+    );
     const link = app().querySelector('.seealso a');
     expect(link.getAttribute('href')).toBe('#/bg/electronics/out-of-order-core');
     link.click(); // jsdom does not follow hash links on click
@@ -119,7 +147,9 @@ describe('app shell', () => {
     expect(app().querySelector('.wire-value').textContent).toContain('01₂');
     app().querySelector('[data-answer="2"]').click();
     app().querySelector('[data-act="lang"]').click();
-    await until(() => app().querySelector('#intro h1')?.textContent === 'How do two gates add two bits?');
+    await until(
+      () => app().querySelector('#intro h1')?.textContent === 'How do two gates add two bits?',
+    );
     expect(location.hash).toBe('#/en/arithmetic/half-adder');
     expect(app().querySelector('#score').textContent).toBe('1 / 15');
     expect(notice().hidden).toBe(true);
@@ -130,7 +160,9 @@ describe('app shell', () => {
     expect(back.textContent.trim()).toBe('All topics');
     nav(back.getAttribute('href'));
     await until(() => document.activeElement.id === 'topic-arithmetic');
-    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe('#/en/arithmetic/half-adder');
+    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe(
+      '#/en/arithmetic/half-adder',
+    );
     app().querySelector('[data-section="deep"]').click();
     expect(document.activeElement.id).toBe('deep');
     const list = app().querySelector('#topic-systems + details');
@@ -143,7 +175,9 @@ describe('app shell', () => {
     expect(desktop.textContent.trim()).toBe('Всички теми');
     nav(desktop.getAttribute('href'));
     await until(() => document.activeElement.id === 'topic-systems');
-    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe('#/bg/systems/virtual-memory');
+    expect(app().querySelector('.hero .primary').getAttribute('href')).toBe(
+      '#/bg/systems/virtual-memory',
+    );
   });
 
   it('handles unknown routes', async () => {

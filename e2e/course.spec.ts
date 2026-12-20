@@ -1,5 +1,64 @@
 import { expect, test } from '@playwright/test';
 
+test('glossary search and navigation from the modal', async ({ page }) => {
+  await page.goto('/#/en/systems/virtual-memory');
+  await page.locator('#guideBtn').click();
+  await page.locator('#search').fill('zzzz-no-match');
+  await expect(page.locator('#results details')).toHaveCount(0);
+  await expect(page.locator('#results p')).not.toBeEmpty();
+  await page.locator('#search').fill('scheduling');
+  const topic = page.locator('#results details').filter({ has: page.locator('[data-go="2"]') });
+  await topic.locator('summary').click();
+  await topic.locator('[data-go="2"]').click();
+  await expect(page.locator('#guide')).not.toBeVisible();
+  await expect(page).toHaveURL(/#\/en\/systems\/scheduling$/);
+});
+
+test('SVG definitions and branch penalty survive React updates', async ({ page }) => {
+  await page.goto('/#/bg/display/vsync-vrr');
+  await expect(page.locator('#lab svg clipPath').first()).toBeAttached();
+  await expect(page.locator('#lab svg linearGradient').first()).toBeAttached();
+  await page.goto('/#/en/cpu/branch-prediction');
+  const penalty = page.locator('#lab [data-range=penalty]');
+  await penalty.press('End');
+  await expect(penalty).toHaveValue('20');
+  await penalty.press('Home');
+  await expect(penalty).toHaveValue('1');
+  await page.locator('#lab [data-act=next]').click();
+  await expect(page.locator('#lab [data-act=prev]')).toBeEnabled();
+  await page.locator('#lab [data-act=rewind]').click();
+  await expect(page.locator('#lab [data-act=prev]')).toBeDisabled();
+  await expect(penalty).toHaveValue('1');
+});
+
+test('CPU program keeps the last valid run after an assembly error', async ({ page }) => {
+  await page.goto('/#/en/computer/program-the-cpu');
+  const code = 'LOAD R1,17\nLOAD R2,25\nADD R3,R1,R2\nSTORE R3,255\nHALT';
+  await page.locator('#asm').fill(code);
+  await page.locator('[data-act=verify]').click();
+  await page.locator('#watch').fill('255');
+  await expect(page.locator('#watched')).toHaveText('42');
+  await page.locator('#asm').fill('BAD R1');
+  await page.locator('[data-act=compile]').click();
+  await expect(page.locator('#asmError')).not.toBeEmpty();
+  await expect(page.locator('#watched')).toHaveText('42');
+  await page.locator('#feedback summary').click();
+  await page.locator('#thought').fill('RAM[255] = 42');
+  await page.reload();
+  await expect(page.locator('#asm')).toHaveValue(code);
+  await expect(page.locator('#thought')).toHaveValue('RAM[255] = 42');
+});
+
+test('RAM project changes the plotted variable and the trace', async ({ page }) => {
+  await page.goto('/#/bg/ram/memory-project');
+  await page.locator('#lab [data-k=axis][data-v="1"]').click();
+  await expect(page.locator('#lab .scene-label').first()).toContainText('B =');
+  const table = page.locator('#lab table').first();
+  const initial = await table.innerText();
+  await page.locator('#lab [data-k=mode][aria-pressed=false]').first().click();
+  await expect(table).not.toHaveText(initial);
+});
+
 for (const width of [390, 1280]) {
   test('catalog, language, history and local progress at ' + width, async ({ page }) => {
     const errors: string[] = [];

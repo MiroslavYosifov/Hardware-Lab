@@ -25,10 +25,9 @@ export interface StudyData {
   lessons: Record<string, Study>;
   experiment: Record<string, string>;
 }
-export interface Engine {
+export interface LessonNavigation {
   readonly lesson: string;
   go(slug: string): void;
-  destroy(): void;
   untranslated?(slug: string): string[];
 }
 export interface Layout {

@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { mountFresh } from './helpers.js';
 import { Home } from '../src/features/catalog/Home';
@@ -53,17 +54,16 @@ test.each([
   const { root, engine } = await mountFresh(mod, 'en');
   const get = selector => root.querySelector('#lab ' + selector);
   const values = () => [...root.querySelectorAll('#lab .stat b')].map(el => el.textContent);
-  const choose = (key, n) => get('[data-k="' + key + '"][data-v="' + n + '"]').click();
+  const choose = (key, n) => fireEvent.click(get('[data-k="' + key + '"][data-v="' + n + '"]'));
   const adjust = (key, n) => {
     const el = get('[data-range="' + key + '"]');
-    el.value = n;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    fireEvent.input(el, { target: { value: n } });
   };
   try {
     engine.go(slug);
     if (mod === 'cpu') {
       choose('mode', 2);
-      get('[data-step="12"]').click();
+      fireEvent.click(get('[data-step="12"]'));
       expect(values()).toEqual(['6', '6', '24']);
       choose('bits', 2);
       expect(values()).toEqual(['8', '4', '16']);

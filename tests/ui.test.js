@@ -25,12 +25,12 @@ async function sweepSimModule(mod, lang) {
   const ui = {};
   // keyed by the internal lesson id, so a reorder or new numbering keeps the keys
   lessons.forEach((l, i) => {
-    root.querySelector(`#nav button[data-go="${i}"]`).click();
+    flushSync(() => root.querySelector(`#nav button[data-go="${i}"]`).click());
     sweepSim(document, l.id, ui);
   });
-  root.querySelector('[data-act="guide"]').click();
+  flushSync(() => root.querySelector('[data-act="guide"]').click());
   ui.guide = hash(root.querySelector('#guideBody').innerHTML);
-  root.querySelector('[data-act="review"]').click();
+  flushSync(() => root.querySelector('[data-act="review"]').click());
   ui.review = hash(root.querySelector('#guideBody').innerHTML);
   engine.destroy();
   return ui;
@@ -44,7 +44,7 @@ async function sweepLabModule(mod, lang) {
     flushSync(() => root.querySelector(`#nav button[data-go="${i}"]`).click());
     sweepLab(document, engine.lesson, ui);
   }
-  root.querySelector(`#nav button[data-go="${count}"]`).click();
+  flushSync(() => root.querySelector(`#nav button[data-go="${count}"]`).click());
   ui.review = hash(root.querySelector('#intro').innerHTML + root.querySelector('#notes').innerHTML);
   ui.guide = hash(root.querySelector('#guideBody').innerHTML);
   engine.destroy();
@@ -52,13 +52,16 @@ async function sweepLabModule(mod, lang) {
 }
 
 // Each module in its source language, plus every language it has been translated to.
-const RUNS = MODULES.flatMap(m => ['bg', 'en']
-  .filter(l => l === m.source || existsSync(resolve(`src/content/${l}/${m.slug}.json`)))
-  .map(l => [`${m.slug}/${l}`, m, l]));
+const RUNS = MODULES.flatMap(m =>
+  ['bg', 'en']
+    .filter(l => l === m.source || existsSync(resolve(`src/content/${l}/${m.slug}.json`)))
+    .map(l => [`${m.slug}/${l}`, m, l]),
+);
 
 describe.each(RUNS)('%s', (key, m, lang) => {
   test('renders like the baseline', async () => {
-    const ui = m.engine === 'sim' ? await sweepSimModule(m.slug, lang) : await sweepLabModule(m.slug, lang);
+    const ui =
+      m.engine === 'sim' ? await sweepSimModule(m.slug, lang) : await sweepLabModule(m.slug, lang);
     fresh[key] = ui;
     if (UPDATE) return;
     expect(golden[key], `no baseline for ${key}: run npm run golden:update`).toBeTruthy();

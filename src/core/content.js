@@ -1,6 +1,6 @@
 // Loads text content (src/content/<lang>/*.json) and registers strings for t().
 // The JSON shape here is the intended shape of the phase-2 API responses.
-import { register, LANGS } from './i18n.js';
+import { register, LANGS } from './i18n.ts';
 
 const files = import.meta.glob('../content/*/*.json', { import: 'default' });
 const cache = new Map();

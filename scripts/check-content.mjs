@@ -171,7 +171,7 @@ for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
 
 // ── keys used by code ───────────────────────────────────────────────────────
 const files = dir => readdirSync(dir, { withFileTypes: true, recursive: true })
-  .filter(d => d.isFile() && d.name.endsWith('.js')).map(d => join(d.parentPath ?? d.path, d.name));
+  .filter(d => d.isFile() && /\.[jt]sx?$/.test(d.name)).map(d => join(d.parentPath ?? d.path, d.name));
 const used = new Set();
 const labTemplate = ['experiments.js','project-traces.js'].map(file=>read(join(SRC,'lessons',file))).join('\n');
 for (const [,key] of labTemplate.matchAll(/'([a-zA-Z0-9]+)'/g)) {
@@ -183,7 +183,7 @@ const scan = (file, prefix) => {
   for (const [, , k] of src.matchAll(/\btx\((["'])(.+?)\1/g)) used.add(prefix + k);
   for (const [, , k] of src.matchAll(/(["'])((?:ui|mod):[\w.:-]+)\1/g)) used.add(k); // full keys anywhere, e.g. in a ternary
 };
-for (const f of [...files(join(SRC, 'engines')), ...files(join(SRC, 'app')), join(SRC, 'main.js')]) scan(f, 'ui:');
+for (const f of [...files(join(SRC, 'engines')), ...files(join(SRC, 'app')), ...files(join(SRC,'features')), ...files(join(SRC,'components')), join(SRC, 'main.tsx')]) scan(f, 'ui:');
 for (const m of MODULES) {
   const dir = join(SRC, 'lessons', m.slug);
   if (existsSync(dir)) for (const file of files(dir)) scan(file, `mod:${m.slug}:`);

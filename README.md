@@ -61,7 +61,7 @@ An untranslated lesson is shown in its original language, with a short notice.
 
 ## Running it locally
 
-It needs Node.js 20 or newer.
+It needs Node.js 22.18 or newer.
 
 ```bash
 npm install
@@ -77,9 +77,10 @@ URLs use the hash: `#/<lang>/<module>/<lesson>`, for example `#/en/systems/virtu
 ```
 index.html                  entry page
 src/
-  main.js                   boot, routing, language switch, translation notice
-  app/                      landing page, router, module loader, cross-links
-  core/                     i18n (t(), number formatting), content loader, storage
+  main.tsx                  boot, routing, language switch, translation notice
+  app/                      React Router and module loading
+  core/                     i18next and content loading
+  store/                    Zustand and localStorage
   engines/sim/              simulation engine (modules 02–07) + SVG/drawing kit
   engines/lab/              lab engine (foundations + deep dives)
   lessons/registry.js       module order, engine and source language
@@ -87,7 +88,10 @@ src/
   lessons/<module>/index.js lesson logic: models, diagrams, challenge answers
   content/<lang>/ui.json    interface text, module titles
   content/<lang>/<module>.json   all lesson text for one module
-  templates/                HTML for the home page, cards, lesson shell and theory
+  features/                 catalog, lesson, theory and cache simulator
+  components/               shared React components
+  hooks/                    simulation lifecycle
+  types/, models/           TypeScript contracts and models
   styles/                   theme, layout, components, diagrams and engine overrides
 scripts/
   check-content.mjs         content and translation validator
@@ -165,4 +169,4 @@ The build uses relative paths and hash routing, so it works from any Pages URL w
   - store lesson text, the glossary, quizzes and sources in a database;
   - store user progress and notes per account.
 
-  The JSON content already has the shape of the future tables, and progress goes through one storage adapter (`src/core/storage.js`), which is the only part that would switch from `localStorage` to API calls. Interactive models stay in front-end code. See [docs/ANALYSIS.md](docs/ANALYSIS.md#5-phase-2-server--database) for the proposed schema.
+  The JSON content already has the shape of the future tables, and progress goes through one storage adapter (`src/store/progress.ts`), which is the only part that would switch from `localStorage` to API calls. Interactive models stay in front-end code. See [docs/ANALYSIS.md](docs/ANALYSIS.md#5-phase-2-server--database) for the proposed schema.

@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hash } from './driver.mjs';
 import { prepareModule } from '../src/app/open.js';
-import { setLang, setKeyMode } from '../src/core/i18n.js';
+import { setLang, setKeyMode } from '../src/core/i18n.ts';
 import { MODULES } from '../src/lessons/registry.js';
 
 const FILE = resolve('tests/golden/models.json');

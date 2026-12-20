@@ -21,7 +21,7 @@ import {
 import { icons, ico, esc } from '../shared/markup.js';
 import { num, arr, hex, fmt } from '../shared/format.js';
 // Shared drawing + formatting helpers for "sim" lessons (ported from the legacy pages).
-import { scoped } from '../../core/i18n.js';
+import { scoped } from '../../core/i18n.ts';
 const tx = scoped('ui:');
 
 const ticks8 = Array.from({ length: 8 }, (_, i) => i);

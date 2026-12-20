@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ripple, fullAdder, signed, trace } from '../src/lessons/arithmetic/model.js';
 import { mountFresh } from './helpers.js';
-import { missingKeys, clearMissing } from '../src/core/i18n.js';
+import { missingKeys, clearMissing } from '../src/core/i18n.ts';
 import define from '../src/lessons/arithmetic/index.js';
 
 test('all one-bit sums and carries', () => {

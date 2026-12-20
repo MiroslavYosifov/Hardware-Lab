@@ -1,0 +1,14 @@
+/* Keep the course reset and simulation geometry. Generate utilities only for React components. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source "../components";
+@source "../features";
+@source "../app";
+@theme inline {
+  --color-action: var(--accent);
+  --color-surface: var(--surface);
+  --color-copy: var(--ink);
+  --radius-card: calc(13 * var(--radius));
+  --spacing: calc(4 * var(--space));
+}

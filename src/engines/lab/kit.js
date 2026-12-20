@@ -1,4 +1,4 @@
-import { scoped } from '../../core/i18n.js';
+import { scoped } from '../../core/i18n.ts';
 import { icons, ico } from '../shared/markup.js';
 import { num, arr, hex, fmt } from '../shared/format.js';
 import {

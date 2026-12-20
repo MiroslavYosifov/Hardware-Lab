@@ -1,4 +1,4 @@
-import { scoped } from '../core/i18n.js';
+import { scoped } from '../core/i18n.ts';
 import { projectTrace } from './project-traces.js';
 import { esc } from '../engines/sim/kit.js';
 

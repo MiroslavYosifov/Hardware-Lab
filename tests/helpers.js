@@ -1,6 +1,9 @@
-import { setLang } from '../src/core/i18n.js';
-import { openModule } from '../src/app/open.js';
-import { createLocalStore } from '../src/core/storage.js';
+import { setLang } from '../src/core/i18n.ts';
+import { LessonPage, loadLesson } from '../src/features/lesson/LessonPage';
+import { createRoot } from 'react-dom/client';
+import { createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createLocalStore } from '../src/store/progress.ts';
 
 /** Fresh document + storage, module mounted in Bulgarian (the legacy language). */
 export async function mountFresh(slug, lang = 'bg') {
@@ -9,7 +12,27 @@ export async function mountFresh(slug, lang = 'bg') {
   document.body.className = '';
   document.body.innerHTML = '<div id="app"></div>';
   const root = document.getElementById('app');
-  const engine = await openModule(root, slug, { store: createLocalStore() });
+  const tree = createRoot(root);
+  const course = await loadLesson(slug, lang);
+  let mounted;
+  flushSync(() =>
+    tree.render(
+      createElement(LessonPage, {
+        course,
+        store: createLocalStore(),
+        onReady: instance => {
+          mounted = instance;
+        },
+      }),
+    ),
+  );
+  const engine = {
+    get lesson() {
+      return mounted.lesson;
+    },
+    go: slug => flushSync(() => mounted.go(slug)),
+    destroy: () => tree.unmount(),
+  };
   return { root, engine };
 }
 

@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { renderTemplate } from '../src/app/template.js';
+import { render } from '@testing-library/react';
+import { createElement } from 'react';
+import { TopicCard } from '../src/features/catalog/TopicCard';
 import { applyViewStyles } from '../src/app/styles.js';
 import base from '../src/styles/index.css?inline';
 
-describe('HTML templates', () => {
-  it('escapes values, leaves component markup intact and never expands nested fields', () => {
-    const html = renderTemplate('<p title="{{title}}">{{{body}}}</p>', {
-      title: '"<script>&{{title}}',
-      body: '<b>OK</b>',
-    });
-    expect(html).toBe('<p title="&quot;&lt;script&gt;&amp;{{title}}"><b>OK</b></p>');
-    expect(() => renderTemplate('{{missing}}', {})).toThrow('missing');
-  });
+it('renders lesson names as text, not markup', () => {
+  const name = '<img src=x>';
+  const { container } = render(
+    createElement(TopicCard, {
+      language: 'en',
+      topic: { slug: 'cpu', num: 'CPU', solved: 0, lessons: [{ name, url: '#/en/cpu', solved: false }] },
+    }),
+  );
+  expect(container.querySelector('.lesson-list a').textContent).toContain(name);
+  expect(container.querySelector('img')).toBeNull();
 });
-
 describe('course styles', () => {
   it('ships the theme and common widgets once, with separate overrides for each engine', () => {
     expect(base).toContain('--heading-scale');

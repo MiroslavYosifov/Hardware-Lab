@@ -2,7 +2,7 @@ import { execute } from './machine.js';
 // "sim" lesson engine: parameters → model rows → prediction → challenge → trade-off.
 // Ported from the legacy systems pages (legacy/0*-*.html); markup and behaviour
 // are kept identical so tests/parity.test.js can compare against the originals.
-import { scoped, lang, collator } from '../../core/i18n.js';
+import { scoped, lang, collator } from '../../core/i18n.ts';
 import {
   ico,
   num,
@@ -18,7 +18,6 @@ import {
   defaultDiagram,
 } from './kit.js';
 
-import { mountLessonShell } from '../shared/shell.js';
 const tx = scoped('ui:');
 
 /**
@@ -56,7 +55,6 @@ export function mount(root, opts) {
     guideType = '';
   const nar = matchMedia('(max-width:680px)');
 
-  const allTopics = mountLessonShell(root, opts, lessons.length, 'sim');
   // ---------------------------------------------------------------- 8-bit computer (asm lesson)
   const examples = [
     `LOAD R1,10
@@ -325,7 +323,6 @@ HALT`,
     el.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  const groups = [...new Set(lessons.map(l => l.group))];
   const terms = lessons.flatMap((l, i) => l.terms.map(([name, def, ex]) => ({ name, def, ex, i })));
   // Glossary names read "Term (English term)"; the lesson's term buttons show the short part only.
   const short = name => name.replace(/\s*\([^)]*\)$/, '');
@@ -369,25 +366,10 @@ HALT`,
     );
   }
   function nav() {
-    const n = lessons.filter(l => completed.includes(l.id)).length;
-    $('#score').textContent = n + ' / ' + lessons.length;
-    $('#bar').style.width = (n / lessons.length) * 100 + '%';
-    $('.progress').setAttribute('aria-valuemax', lessons.length);
-    $('.progress').setAttribute('aria-valuenow', n);
-    $('#mobile').innerHTML =
-      `${allTopics}<button class="utility" data-act="menu" aria-controls="nav">${ico('menu')} ${tx('sim.temi', { n, p0: lessons.length })}</button>`;
-    $('#nav').innerHTML =
-      groups
-        .map(
-          g =>
-            `<details ${topic.group === g ? 'open' : ''}><summary><span>${part}</span><span>${title}</span>${ico('down', 15)}</summary>${lessons.map((l, i) => (l.group !== g ? '' : `<button class="nav-btn" data-go="${i}" ${i === active ? 'aria-current="page"' : ''}><span class="nav-num">${l.label}</span>${l.name}${completed.includes(l.id) ? `<span class="nav-done">${ico('check', 15)}</span>` : ''}</button>`)).join('')}</details>`,
-        )
-        .join('') +
-      `<div class="navsearch"><button class="utility" data-act="review">${ico('target', 16)} ${tx('sim.zadachi')}</button><button class="utility" data-act="find">${ico('menu', 15)} ${tx('sim.tarsi')}</button></div>`;
-    const a = $('#nav [aria-current]'),
-      side = $('aside');
-    if (a && a.offsetTop + a.clientHeight > side.scrollTop + side.clientHeight - 70)
-      side.scrollTop = Math.max(0, a.offsetTop - 175);
+    opts.onNavigation({
+      active,
+      items: lessons.map(({ name, label, id }) => ({ name, label, done: completed.includes(id) })),
+    });
   }
   function menu(on) {
     document.body.classList.toggle('menu-open', on);
@@ -425,7 +407,7 @@ HALT`,
    )}${topic.sample ? `<button class="term" data-act="example">${ico('code', 16)} ${tx('sim.primer')}</button>` : ''}</div>${seeAlso(topic.slug)}`;
     $('#notes').innerHTML = '';
     $('#check').innerHTML = '';
-    opts.study?.($('#study'), topic.slug);
+    opts.study?.(topic.slug);
     notePanel();
     recap();
     $('#bottom').innerHTML =
@@ -768,13 +750,8 @@ HALT`,
     if (e.matches && document.body.classList.contains('menu-open')) menu(false);
   });
 
-  $('.topic-wrap .group').textContent = tx('shell.part') + ' ' + part;
-  $('#heading').textContent = title;
   $('#topic').textContent = tx('sim.interaktivni_temi', { n: lessons.length });
-  $('#guideBtn').innerHTML = ico('book', 17) + tx('sim.rechnik');
-  $('#close').innerHTML = ico('cross');
   readProgress();
-  $('#bottom').insertAdjacentHTML('beforebegin', '<div id="recap"></div><div id="feedback"></div>');
   go(active, true);
   return {
     go: slug =>
@@ -791,7 +768,6 @@ HALT`,
       stop();
       ac.abort();
       document.body.classList.remove('menu-open');
-      root.innerHTML = '';
     },
   };
 }

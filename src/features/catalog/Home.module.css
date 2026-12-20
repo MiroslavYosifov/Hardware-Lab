@@ -1,0 +1,6 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(22 * var(--space)) clamp(calc(16 * var(--space)), 4vw, calc(40 * var(--space)))
+    calc(48 * var(--space));
+}

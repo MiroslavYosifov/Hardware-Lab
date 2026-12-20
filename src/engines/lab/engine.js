@@ -1,12 +1,11 @@
 // "lab" lesson engine: free-form interactive scenes with steps, a "why / try / extra"
 // section and a quiz. Ported from the legacy component labs (legacy/*-lab.html).
 // Lesson modules export define(E): E carries the helpers below, bound to engine state.
-import { scoped, lang } from '../../core/i18n.js';
+import { scoped, lang } from '../../core/i18n.ts';
 import { ico } from '../shared/markup.js';
 import { num } from '../shared/format.js';
 import { createLabKit } from './kit.js';
 
-import { mountLessonShell } from '../shared/shell.js';
 const tx = scoped('ui:');
 
 /**
@@ -44,7 +43,6 @@ export function mount(root, opts) {
     };
   const narrow = matchMedia('(max-width:620px)');
 
-  const allTopics = mountLessonShell(root, opts, define.slugs.length, 'lab');
   const unit = opts.unit;
   const E = createLabKit({ mod, unit, lessons, narrow, binders, isPlaying: () => !!timer });
   const { more } = E;
@@ -93,28 +91,15 @@ export function mount(root, opts) {
     states = lessons.map((_, i) => fresh(i));
   }
   function updateNav() {
-    const mark = i =>
-      done.includes(i)
-        ? `<span class="nav-done" aria-label="${tx('lab.resheno')}">${ico('check', 16)}</span>`
-        : '';
-    let prev = '';
-    $('#nav').innerHTML =
-      lessons
-        .map(({ group, name }, i) => {
-          const title = prev === group ? '' : `<div class="group">${group}</div>`;
-          prev = group;
-          return (
-            title +
-            `<button class="nav-btn" data-go="${i}" ${i === id ? 'aria-current="page"' : ''}><span class="nav-num">${num(i + 1)}</span>${name}${mark(i)}</button>`
-          );
-        })
-        .join('') +
-      `<button data-go="${count}" class="nav-btn" ${id === count ? 'aria-current="page"' : ''}><span class="nav-num">${ico('check', 16)}</span>${tx('lab.rezultati')}</button>`;
-    $('#score').textContent = done.length + ' / ' + count;
-    $('#bar').style.width = (done.length / count) * 100 + '%';
-    $('.progress').setAttribute('aria-valuenow', done.length);
-    $('#mobile').innerHTML =
-      `${allTopics}<button class="utility" data-act="menu" aria-controls="nav">${ico('menu')} ${tx('lab.menyu', { p0: done.length, count })}</button>`;
+    opts.onNavigation({
+      active: id,
+      items: lessons.map(({ name, group }, i) => ({
+        name,
+        group,
+        label: num(i + 1),
+        done: done.includes(i),
+      })),
+    });
   }
   function buildCheck() {
     const [question, choices, answer, reasons] = lessons[id].q,
@@ -302,7 +287,7 @@ export function mount(root, opts) {
     updateNav();
     onRoute(id >= count ? 'review' : lessons[id].slug);
     for (const x of ['#intro', '#notes', '#check', '#lab', '#feedback', '#bottom']) $(x).innerHTML = '';
-    opts.study?.($('#study'), lessons[id]?.slug, lessons[id]?.study);
+    opts.study?.(lessons[id]?.slug, lessons[id]?.study);
     if (id === count) review();
     else {
       const l = lessons[id];
@@ -438,8 +423,6 @@ export function mount(root, opts) {
   });
 
   $('#topic').innerHTML = course.topic ?? '';
-  $('#guideBtn').innerHTML = ico('book', 17) + tx('lab.spravochnik');
-  $('#close').innerHTML = ico('cross');
   $('#guideBody').innerHTML = guideHTML;
   restore();
   go(id, true);
@@ -460,7 +443,6 @@ export function mount(root, opts) {
       stop();
       ac.abort();
       document.body.classList.remove('menu-open');
-      root.innerHTML = '';
     },
   };
 }

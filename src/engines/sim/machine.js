@@ -1,5 +1,5 @@
 // 8-bit instruction encoding, arithmetic and execution trace. No DOM state.
-import { scoped } from '../../core/i18n.js';
+import { scoped } from '../../core/i18n.ts';
 import { hex, bits } from './kit.js';
 const tx = scoped('ui:');
 const opnames = ['HALT', 'LOAD', 'ADD', 'STORE', 'SUB', 'AND', 'XOR', 'READ', 'JMP', 'JZ', 'OR'];

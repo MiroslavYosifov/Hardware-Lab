@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { mountFresh } from './helpers.js';
 import { loadLessons } from '../src/lessons/registry.js';
 import { arenaTrace, coverageTrace, flashTrace, frameTrace, pipelineTrace } from '../src/lessons/project-traces.js';
-import { missingKeys } from '../src/core/i18n.js';
+import { missingKeys } from '../src/core/i18n.ts';
 
 test('capstone traces reproduce the acceptance cases', () => {
   expect(pipelineTrace(false).rows.map(r=>r[1])).toEqual([1,2,3,5]);

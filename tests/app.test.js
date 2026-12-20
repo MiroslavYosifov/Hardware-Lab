@@ -1,4 +1,4 @@
-// Smoke test of the app shell (src/main.js): routing, landing page,
+// Smoke test of the app shell (src/main.tsx): routing, landing page,
 // language switch, URL sync and the untranslated notice.
 import { describe, it, expect, beforeAll } from 'vitest';
 
@@ -19,9 +19,9 @@ describe('app shell', () => {
   beforeAll(async () => {
     localStorage.clear();
     document.head.replaceChildren();
-    document.body.innerHTML = '<div id="app"></div><div id="notice" hidden></div>';
+    document.body.innerHTML = '<div id="app"></div>';
     history.replaceState(null, '', '#/en');
-    await import('../src/main.js');
+    await import('../src/main.tsx');
   });
 
   it('renders the landing page with path and deep dives', async () => {
@@ -56,6 +56,7 @@ describe('app shell', () => {
       await until(() => !notice().hidden);
       expect(notice().textContent).toContain('Bulgarian');
       notice().querySelector('button').click();
+      await until(() => notice().hidden);
       expect(notice().hidden).toBe(true);
     } finally {
       en.lessons[first] = original;

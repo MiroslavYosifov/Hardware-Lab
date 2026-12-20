@@ -1,4 +1,4 @@
-import { scoped } from '../core/i18n.js';
+import { scoped } from '../core/i18n.ts';
 const ui = scoped('ui:experiment.');
 
 // Reference traces for the five capstone specifications. They are independent

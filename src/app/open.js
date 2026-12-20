@@ -1,12 +1,11 @@
 // Opens one module: loads its code + content, prepares lessons for the
-// module's engine and mounts it. Shared by the app (main.js) and the tests.
-import { lang, other, t } from '../core/i18n.js';
+// module's engine and returns its attachment function.
+import { lang, other, t } from '../core/i18n.ts';
 import { loadUi, loadModule, lessonText, moduleField } from '../core/content.js';
 import { moduleBySlug, nextModule, loadLessons, DEEP_DIVES } from '../lessons/registry.js';
 import { out, end, num, esc } from '../engines/sim/kit.js';
 import { linksOf } from '../lessons/links.js';
 import { href } from './router.js';
-import { loadStudy } from './study.js';
 
 const fallbackFor = m => (lang() === m.source ? other() : m.source);
 
@@ -124,52 +123,60 @@ export async function prepareModule(slug) {
   return { m, defs, content, lessons: m.engine === 'sim' ? prepareSim(defs, content, m) : null };
 }
 
-/**
- * Mount module `slug` into `root`.
- * opts: { store, start (lesson slug), onRoute, onModule, onLang, home, langLabel }
- */
-export async function openModule(root, slug, opts) {
+// Prepare everything asynchronously before attaching to a committed React layout.
+export async function prepareEngine(slug) {
   const { m, defs, content, lessons } = await prepareModule(slug);
   const fb = fallbackFor(m);
   const links = await seeAlsoFor(m, Object.keys(content[m.source]?.lessons ?? {}));
   const seeAlso = s => links[s] ?? '';
   const readMore = readMoreFor(content, fb);
-  const study = await loadStudy(slug, lang());
+
   const nm = nextModule(slug);
   const next = nm && { slug: nm.slug, title: moduleTitle(nm.slug) };
   if (m.engine === 'sim') {
     const { mount } = await import('../engines/sim/engine.js');
-    const engine = mount(root, {
-      ...opts,
-      mod: slug,
-      lessons,
-      next,
-      part: m.num,
-      title: moduleTitle(slug),
-      seeAlso,
-      readMore,
-      study,
-      sources: moduleField(content, 'sources', lang(), fb) ?? [],
-    });
-    // sim text fields bypass t(), so report their fallback use separately
-    engine.untranslated = s => lessons.find(l => l.slug === s)?.untranslated ?? [];
-    return engine;
+    return {
+      layout: {
+        mode: 'sim',
+        part: m.num,
+        heading: moduleTitle(slug),
+        series: t('ui:shell.part') + ' ' + m.num,
+        total: lessons.length,
+      },
+      attach(root, opts) {
+        const engine = mount(root, {
+          ...opts,
+          mod: slug,
+          lessons,
+          next,
+          part: m.num,
+          title: moduleTitle(slug),
+          seeAlso,
+          readMore,
+
+          sources: moduleField(content, 'sources', lang(), fb) ?? [],
+        });
+        // sim text fields bypass t(), so report their fallback use separately
+        engine.untranslated = s => lessons.find(l => l.slug === s)?.untranslated ?? [];
+        return engine;
+      },
+    };
   }
   const { mount } = await import('../engines/lab/engine.js');
   const k = DEEP_DIVES.indexOf(m);
-  return mount(root, {
-    ...opts,
-    mod: slug,
-    module: m,
-    defs,
-    next,
-    seeAlso,
-    readMore,
-    study,
-    unit: m.deep ? m.num : t('ui:lab.unit_lesson'),
-    heading: m.deep ? m.num : moduleTitle(slug),
-    series: m.deep
-      ? `${t('ui:lab.seriya')} · ${num(k + 1)} / ${num(DEEP_DIVES.length)}`
-      : `${t('ui:shell.part')} ${m.num}`,
-  });
+  const unit = m.deep ? m.num : t('ui:lab.unit_lesson');
+  const series = m.deep
+    ? t('ui:lab.seriya') + ' · ' + num(k + 1) + ' / ' + num(DEEP_DIVES.length)
+    : t('ui:shell.part') + ' ' + m.num;
+  return {
+    layout: {
+      mode: 'lab',
+      heading: m.deep ? m.num : moduleTitle(slug),
+      series,
+      total: defs.slugs.length,
+    },
+    attach(root, opts) {
+      return mount(root, { ...opts, mod: slug, module: m, defs, next, seeAlso, readMore, unit });
+    },
+  };
 }

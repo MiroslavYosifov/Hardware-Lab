@@ -6,12 +6,12 @@
 | --- | --- |
 | Цветове, шрифтове, размери и форма | [theme.css](../src/styles/theme.css) |
 | Ред на общите стилове | [styles/index.css](../src/styles/index.css) |
-| Каталог и списък с уроци | [home.js](../src/app/home.js), [home.html](../src/templates/home.html), [topic-card.html](../src/templates/topic-card.html), [lesson-link.html](../src/templates/lesson-link.html) |
-| Навигация в урок, прогрес, справочник | [lesson.html](../src/templates/lesson.html), [shell.js](../src/engines/shared/shell.js), [layout](../src/styles/layout/) |
-| Разгъваема теория | [study.html](../src/templates/study.html), [study.js](../src/app/study.js), [study.css](../src/styles/components/study.css) |
-| Подредба и адреси на модулите | [registry.js](../src/lessons/registry.js), [router.js](../src/app/router.js) |
+| Каталог и списък с уроци | [Home.tsx](../src/features/catalog/Home.tsx), [TopicCard.tsx](../src/features/catalog/TopicCard.tsx), [catalog.ts](../src/features/catalog/catalog.ts) |
+| Навигация в урок, прогрес, справочник | [LessonLayout.tsx](../src/components/layout/LessonLayout.tsx), [LessonNav.tsx](../src/components/layout/LessonNav.tsx) |
+| Разгъваема теория | [StudyPanel.tsx](../src/features/study/StudyPanel.tsx), [study.css](../src/styles/components/study.css) |
+| Подредба и адреси на модулите | [registry.js](../src/lessons/registry.js), [router.ts](../src/app/router.ts) |
 | Преводи | [bg](../src/content/bg/) и [en](../src/content/en/) със същите ключове |
-| Запазване на напредък и бележки | [storage.js](../src/core/storage.js) |
+| Запазване на напредък и бележки | [progress.ts](../src/store/progress.ts) |
 
 ## Смяна на темата
 
@@ -50,9 +50,9 @@
 
 ## Как се отваря урок
 
-1. [main.js](../src/main.js) чете адреса, избира езика и унищожава предишния изглед при смяна на модул. В същия модул извиква `engine.go()`.
+1. [main.tsx](../src/main.tsx) създава React дървото, Zustand хранилището и HashRouter. [App.tsx](../src/app/App.tsx) избира езика и изгледа. Старите адреси и ключът hardware-lab.v1 остават валидни.
 2. [styles.js](../src/app/styles.js) избира допълненията към общия CSS. Общите стилове се зареждат веднъж. В края на `head` стои само един блок `#engine-css`. Базовите лаборатории го оставят празен. Подробните лаборатории добавят `engines/common.css` и `logic-board.css`. Симулациите и каталогът използват `engines/common.css` и [sim.css](../src/styles/sim.css).
-3. [open.js](../src/app/open.js) подготвя съдържанието и избира механизма за урока. Двата механизма използват общия шаблон `lesson.html`. Идентификаторите в него са връзката с функциите за обновяване на отделните секции.
+3. [open.js](../src/app/open.js) подготвя съдържанието и избира механизма за урока. [LessonPage.tsx](../src/features/lesson/LessonPage.tsx) и [useLessonEngine.ts](../src/hooks/useLessonEngine.ts) свързват механизма със страницата. При преход между уроци в модула се извиква engine.go(). При смяна на език или модул engine.destroy() освобождава обработчиците и таймерите.
 4. [lab/engine.js](../src/engines/lab/engine.js) управлява интерактивни сцени със стъпки, таймер и въпроси. [lab/kit.js](../src/engines/lab/kit.js) предоставя контролите и регистрира уроците. `kit.bind` подава актуалното състояние при смяна или нулиране на урок.
 5. [sim/engine.js](../src/engines/sim/engine.js) управлява моделите с параметри, прогноза и задача. [machine.js](../src/engines/sim/machine.js) изпълнява програмите на 8-битовия компютър и връща поредица от състояния без пряк достъп до DOM.
 
@@ -62,12 +62,23 @@
 
 CPU, RAM, SSD, GPU и дисплей имат по пет индивидуални файла с интерактивни сцени. Допълнителните експерименти използват `models.js` за съответния модул и [experiments.js](../src/lessons/experiments.js) за общия изглед. Другите модули пазят определенията си в собствен `index.js`.
 
-Vite зарежда HTML шаблоните с `?raw`. [renderTemplate](../src/app/template.js) екранира стойностите в `{{name}}`. Използвай двойни кавички за HTML атрибутите. `{{{html}}}` е само за вече подготвена маркировка от компоненти. Не подавай директно потребителски текст или бележки там.
+## Граници между React и симулациите
+
+Компонентите на React 19 са на TypeScript със строга проверка. React управлява каталога, менюто, напредъка, страницата и теорията. Уроците на JavaScript продължават да рисуват в отделни контейнери като #lab, #intro, #notes и #check. Не добавяй React деца в контейнер, който двигателят обновява чрез innerHTML.
+
+За нов симулатор следвай примера на [CacheLab.tsx](../src/features/cpu/CacheLab.tsx). Моделът [cache.ts](../src/models/cache.ts) приема числа и връща данни. Компонентът пази входовете локално и показва резултатите с JSX. Запазвай споделения напредък през [progress.ts](../src/store/progress.ts). [i18n.ts](../src/core/i18n.ts) използва ресурсите на i18next и запазва формата на полетата в двата речника.
+
+[Tailwind CSS 4](../src/styles/tailwind.css) генерира класове от папките components, features и app. Използвай например flex, gap-1.5, bg-surface и rounded-card. Те следват общите настройки в theme.css. За локални правила виж [Home.module.css](../src/features/catalog/Home.module.css). Preflight е изключен, за да останат размерите на схемите предвидими.
 
 ## Проверки
 
+Използвай Node.js 22.18 или по-нова версия. Скриптът за съдържание зарежда и TypeScript източници директно.
+
+- npm run typecheck проверява TypeScript без запис на файлове.
+- npm run test:e2e компилира и пуска Playwright при ширини 390 и 1280 px. Инсталирай Chromium с npx playwright install chromium или задай BROWSER_CHANNEL=chrome за локален Chrome.
+
 - `npm run dev` стартира локална разработка.
-- `npm run format` форматира HTML, CSS и JavaScript в приложението. `npm run format:check` проверява без запис.
+- `npm run format` форматира HTML, CSS, TypeScript, TSX и JavaScript в приложението. `npm run format:check` проверява без запис.
 - `npm run check -- --strict` проверява съдържанието и ключовете и в двата езика.
 - `npm test` проверява навигацията, шаблоните, стиловете, моделите и генерирания HTML на уроците.
 - `npm run build` създава версията за публикуване в `dist`.

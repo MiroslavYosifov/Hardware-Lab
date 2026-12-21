@@ -15,6 +15,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { runnerImport } from 'vite';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const SRC = join(ROOT, 'src');
@@ -48,12 +49,12 @@ const values = (obj, prefix = '', out = []) => {
 };
 
 // ── registry ────────────────────────────────────────────────────────────────
-const registry = read(join(SRC, 'lessons', 'registry.js'));
+const registry = read(join(SRC, 'lessons', 'registry.ts'));
 const MODULES = [...registry.matchAll(/\{ slug: '([\w-]+)', num: '[^']*', engine: '(\w+)', source: '(\w+)'/g)]
   .map(([, slug, engine, source]) => ({ slug, engine, source }));
 if (MODULES.length === 0) err('registry: no modules found (did the PATH/DEEP_DIVES format change?)');
 
-// ── keys as the app registers them (see src/core/content.js) ────────────────
+// ── keys as the app registers them (see src/core/content.ts) ────────────────
 /** key → text, per language; `origin` remembers which source file/lang owns a key. */
 const defined = { bg: new Map(), en: new Map() };
 const noSources = []; // "module/lesson" without its own sources
@@ -122,9 +123,10 @@ for (const m of MODULES) {
     if (!content[m.source].lessons?.[lesson]) err(`${tr}/${m.slug}: lesson "${lesson}" does not exist in ${m.source}`);
 
   // slugs: code vs content
-  const code = join(SRC, 'lessons', m.slug, 'index.js');
-  if (!existsSync(code)) { err(`${m.slug}: no src/lessons/${m.slug}/index.js`); continue; }
-  const def = (await import(pathToFileURL(code))).default;
+  const code = ['index.ts', 'index.tsx'].map(f => join(SRC, 'lessons', m.slug, f)).find(existsSync);
+  if (!code) { err(`${m.slug}: no src/lessons/${m.slug}/index.ts(x)`); continue; }
+  // Lesson models contain JSX and TypeScript helpers: load them through Vite.
+  const def = (await runnerImport(code, { configFile: false, logLevel: 'error' })).module.default;
   const slugs = m.engine === 'sim' ? def.map(x => x.slug) : def.slugs;
   const have = Object.keys(content[m.source].lessons ?? {});
   for (const slug of Object.keys(def.experiments ?? {})) {
@@ -173,7 +175,7 @@ for (const key of new Set([...defined.bg.keys(), ...defined.en.keys()])) {
 const files = dir => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter(d => d.isFile() && /\.[jt]sx?$/.test(d.name)).map(d => join(d.parentPath ?? d.path, d.name));
 const used = new Set();
-const labTemplate = ['experiments.js','project-traces.js'].map(file=>read(join(SRC,'lessons',file))).join('\n');
+const labTemplate = ['experiments.tsx','project-traces.ts'].map(file=>read(join(SRC,'lessons',file))).join('\n');
 for (const [,key] of labTemplate.matchAll(/'([a-zA-Z0-9]+)'/g)) {
   if (defined.bg.has('ui:experiment.'+key)) used.add('ui:experiment.'+key);
 }
@@ -197,14 +199,14 @@ for (const l of LANGS) used.add(`ui:shell.language_${l}`);
 
 for (const key of used) if (!defined.bg.has(key) && !defined.en.has(key)) err(`"${key}" is used in code but defined in no language`);
 
-// sim lesson fields are read structurally by src/app/open.js, not through t()
+// sim lesson fields are read structurally by src/app/open.ts, not through t()
 const simField = key => {
   const m = MODULES.find(x => x.engine === 'sim' && key.startsWith(`mod:${x.slug}:`));
   if (!m) return false;
   const [lesson, field] = key.slice(`mod:${m.slug}:`.length).split('.');
   return json(m.source, m.slug)?.lessons?.[lesson]?.[field] !== undefined && field !== 'strings';
 };
-// every engine: lesson sources are rendered by src/app/open.js
+// every engine: lesson sources are rendered by src/app/open.ts
 const sourcesField = key => /^mod:[\w-]+:[\w-]+\.sources\./.test(key);
 for (const key of templateKeys) used.add(key);
 const unused = [...new Set([...defined.bg.keys(), ...defined.en.keys()])]

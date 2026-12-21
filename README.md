@@ -83,11 +83,13 @@ src/
   store/                    Zustand and localStorage
   features/lesson/          React lesson page, labs, quizzes, guides and personal notes
   features/simulation/      interactive React models, playback panels and CPU editor
-  engines/sim/              CPU interpreter and SVG helpers
-  engines/lab/              lab definitions and scene helpers
-  lessons/registry.js       module order, engine and source language
-  lessons/links.js          "see also" links between lessons
-  lessons/<module>/index.js lesson logic: models, diagrams, challenge answers
+  engines/shared/           typed markup: cat(), rich(), icons, SVG primitives (TSX)
+  engines/sim/              CPU interpreter and diagram helpers (TSX)
+  engines/lab/              lab kit, guide and scene helpers (TSX)
+  lessons/registry.ts       module order, engine and source language
+  lessons/links.ts          "see also" links between lessons
+  lessons/<module>/index.ts lesson logic: models, diagrams, challenge answers (.tsx with JSX)
+  lessons/types.ts          contracts between lessons and engines
   content/<lang>/ui.json    interface text, module titles
   content/<lang>/<module>.json   all lesson text for one module
   features/                 catalog, lesson, theory and cache simulator
@@ -109,12 +111,12 @@ legacy/                     the original generated HTML files (kept for referenc
 Lesson code never contains sentences. It refers to text by key, and the text lives in `src/content/<lang>/<module>.json`:
 
 ```js
-// src/lessons/systems/index.js
+// src/lessons/systems/index.ts
 tx("virtual-memory.tlb_dava_ramkata")
 tx("virtual-memory.izvazhdame_i_anulirame", { ev })   // "{ev}" placeholder
 ```
 
-The same JSON shape exists for each language, and `registry.js` records which language a module was written in. When a key is missing in one language, the other language is shown instead.
+The same JSON shape exists for each language, and `registry.ts` records which language a module was written in. When a key is missing in one language, the other language is shown instead.
 
 A lesson in the simulation modules has these text fields:
 

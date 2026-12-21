@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { loadUi } from '../core/content.js';
+import { loadUi } from '../core/content';
 import { clearMissing, has, missingKeys, other, setLang, t } from '../core/i18n';
-import { moduleBySlug } from '../lessons/registry.js';
-import { moduleTitle } from './open.js';
-import { applyViewStyles } from './styles.js';
+import { moduleBySlug } from '../lessons/registry';
+import { moduleTitle } from './open';
+import { applyViewStyles } from './styles';
 import { loadCatalog, type Catalog } from '../features/catalog/catalog';
 import { Home } from '../features/catalog/Home';
 import { LessonPage, loadLesson } from '../features/lesson/LessonPage';

@@ -1,9 +1,9 @@
 import { fireEvent } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { ripple, fullAdder, signed, trace } from '../src/lessons/arithmetic/model.ts';
-import { mountFresh } from './helpers.js';
-import { missingKeys, clearMissing } from '../src/core/i18n.ts';
-import define from '../src/lessons/arithmetic/index.js';
+import { ripple, fullAdder, signed, trace } from '../src/lessons/arithmetic/model';
+import { mountFresh } from './helpers';
+import { missingKeys, clearMissing } from '../src/core/i18n';
+import define from '../src/lessons/arithmetic/index';
 
 test('all one-bit sums and carries', () => {
   for (const a of [0, 1])

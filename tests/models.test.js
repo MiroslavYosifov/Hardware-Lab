@@ -6,9 +6,9 @@ import { describe, test, expect, afterAll } from 'vitest';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hash } from './driver.mjs';
-import { prepareModule } from '../src/app/open.js';
-import { setLang, setKeyMode } from '../src/core/i18n.ts';
-import { MODULES } from '../src/lessons/registry.js';
+import { prepareModule } from '../src/app/open';
+import { setLang, setKeyMode } from '../src/core/i18n';
+import { MODULES } from '../src/lessons/registry';
 
 const FILE = resolve('tests/golden/models.json');
 const UPDATE = import.meta.env.MODE === 'golden' || !!process.env.UPDATE_GOLDEN;

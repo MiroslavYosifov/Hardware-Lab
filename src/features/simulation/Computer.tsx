@@ -1,9 +1,8 @@
 import { useState, type MouseEvent } from 'react';
 import { scoped } from '../../core/i18n';
-import { Content } from '../../components/ui/Content';
 import { Icon } from '../../components/ui/Icon';
-import { execute } from '../../engines/sim/machine.js';
-import { bits, hex, list, seqBits, txtrow } from '../../engines/sim/kit.js';
+import { execute, type Frame, type Program } from '../../engines/sim/machine';
+import { bits, hex, ico, list, seqBits, txtrow } from '../../engines/sim/kit';
 import { usePlayback } from '../../hooks/usePlayback';
 import { defaultProgram, examples, machineLabels } from './programs';
 import { AssemblyTasks, initialStep, type SimulationProps } from './Simulation';
@@ -11,36 +10,6 @@ import { Action, Challenge, Compare, Playback, Prediction, Trade, type StepState
 import type { ProgressStore } from '../../store/progress';
 
 const tx = scoped('ui:');
-interface Instruction {
-  s: string;
-  w: number;
-  i: number;
-}
-interface Frame {
-  label: string;
-  reason: string;
-  phase: number;
-  pc: number;
-  ip: number;
-  ir: Instruction | null;
-  r: number[];
-  z: number;
-  c: number;
-  k: number;
-  addr: number;
-  ram: Uint8Array;
-  chain: string;
-}
-interface Program {
-  rows: Frame[];
-  rom: Instruction[];
-  wire: number;
-  ans: string;
-  halt: boolean;
-  ok: boolean;
-  error: string;
-  cost: number[];
-}
 export interface ComputerState extends StepState {
   source: string;
   draft: string;
@@ -85,7 +54,7 @@ export function Computer({
     () => memory.get(lesson.slug) ?? start(store.get().code ?? defaultProgram),
   );
   const { step, run, baseline, draft, source, whole, guess, address } = state;
-  const { wiring, faults, instructions } = machineLabels();
+  const { wiring, faults } = machineLabels();
   const last = run.rows.length - 1,
     ended = step === last;
   const frame = run.rows[step],
@@ -245,10 +214,10 @@ export function Computer({
                 <div role="alert" id="asmError" className="fail">
                   {state.error || run.error}
                 </div>
-                <Content html={instructions} />
+                <Instructions />
               </div>
               <div>
-                <Content html={txtrow(tx('machine.dekoder'), decoder)} />
+                {txtrow(tx('machine.dekoder'), decoder)}
                 <div className="asmline">
                   <b>{instruction?.s ?? '—'}</b>
                   <span>
@@ -257,31 +226,21 @@ export function Computer({
                       : tx('machine.ir_prazen')}
                   </span>
                 </div>
-                <Content
-                  html={list([
-                    ['PC ' + frame.pc, tx('machine.adres_2'), 'on'],
-                    ['Z ' + frame.z, tx('machine.nula'), frame.z ? 'on' : ''],
-                    ['C ' + frame.c, tx('machine.prenos_2'), frame.c ? 'warn' : ''],
-                  ])}
-                />
-                <Content
-                  html={list(
-                    frame.r.map((v, i) => [
-                      v,
-                      'R' + i,
-                      v !== prior.r[i] ? 'on now' : i === register ? 'on' : '',
-                    ]),
-                  )}
-                />
-                <Content
-                  html={
-                    txtrow('R' + register + tx('machine.bitove'), hex(frame.r[register])) +
-                    seqBits(frame.r[register])
-                  }
-                />
-                {frame.chain && (
-                  <Content html={txtrow(tx('machine.prenosi_ot_b7_do_b0'), frame.chain)} />
+                {list([
+                  ['PC ' + frame.pc, tx('machine.adres_2'), 'on'],
+                  ['Z ' + frame.z, tx('machine.nula'), frame.z ? 'on' : ''],
+                  ['C ' + frame.c, tx('machine.prenos_2'), frame.c ? 'warn' : ''],
+                ])}
+                {list(
+                  frame.r.map((v, i) => [
+                    v,
+                    'R' + i,
+                    v !== prior.r[i] ? 'on now' : i === register ? 'on' : '',
+                  ]),
                 )}
+                {txtrow('R' + register + tx('machine.bitove'), hex(frame.r[register]))}
+                {seqBits(frame.r[register])}
+                {frame.chain && txtrow(tx('machine.prenosi_ot_b7_do_b0'), frame.chain)}
                 <div className="ramwatch">
                   <label htmlFor="watch">{tx('machine.ram_adres')}</label>
                   <input
@@ -300,7 +259,7 @@ export function Computer({
                     {tx('machine.sledi_shinata')}
                   </button>
                 </div>
-                <Content html={txtrow('RAM[255]', frame.ram[255] + ' · ' + hex(frame.ram[255]))} />
+                {txtrow('RAM[255]', frame.ram[255] + ' · ' + hex(frame.ram[255]))}
               </div>
             </div>
             <div className="path">
@@ -402,5 +361,39 @@ export function Computer({
         <AssemblyTasks lessons={lessons} lesson={lesson} done={done} />
       </div>
     </>
+  );
+}
+
+// Spelled out so the content check sees every key.
+const opcodes = () => [
+  tx('machine.halt_stop'),
+  tx('machine.load_r1_10_konstanta'),
+  tx('machine.add_r3_r1_r2_suma'),
+  tx('machine.store_r3_255_zapis'),
+  tx('machine.sub_r3_r1_r2_razlika'),
+  tx('machine.and_r3_r1_r2_bitovo_i'),
+  tx('machine.xor_r3_r1_r2_izklyuchvashto'),
+  tx('machine.read_r1_255_chetene'),
+  tx('machine.jmp_2_prehod'),
+  tx('machine.jz_7_prehod_pri_z_1'),
+  tx('machine.or_r3_r1_r2_bitovo_ili'),
+];
+/** Reference card of the instruction set. */
+function Instructions() {
+  return (
+    <details className="instructions">
+      <summary>
+        {tx('machine.instruktsii_i_kodirane')} {ico('down', 15)}
+      </summary>
+      <p>{tx('machine.registri_r0_r3_chisla_ot_0')}</p>
+      <div>
+        {opcodes().map((name, i) => (
+          <p key={i}>
+            <b>{bits(i, 4)}</b> · {name}
+          </p>
+        ))}
+      </div>
+      <p>{tx('machine.16_bitova_duma_kod_15_12_d')}</p>
+    </details>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Guide, Course, Term } from './course';
 import { scoped } from '../../core/i18n';
-import { Content } from '../../components/ui/Content';
+import { child } from '../../engines/shared/markup';
 import { Icon } from '../../components/ui/Icon';
 import { ExportNotes } from './PersonalNotes';
 import type { ProgressStore } from '../../store/progress';
@@ -11,9 +11,9 @@ function Definition({ term }: { term: Term }) {
     <>
       <dt>{term.name}</dt>
       <dd>
-        <Content html={term.def} />
+        {child(term.def)}
         <p className="example">
-          <strong>{tx('sim.primer')}</strong> · <Content html={term.ex} />
+          <strong>{tx('sim.primer')}</strong> · {child(term.ex)}
         </p>
       </dd>
     </>
@@ -35,16 +35,7 @@ export function GuideBody({
   const [query, setQuery] = useState('');
   if (course.mode === 'lab') {
     const status = store.ok() ? tx('lab.brauzarat_pazi_poslednata') : tx('lab.mozhesh_da_izpolzvash');
-    return (
-      <Content
-        html={course.guide
-          .replace('id="storageText"></p>', 'id="storageText">' + status + '</p>')
-          .replace(
-            'id="clearConfirm" hidden',
-            confirm ? 'id="clearConfirm"' : 'id="clearConfirm" hidden',
-          )}
-      />
-    );
+    return course.guide({ status, confirm });
   }
   const { lessons, terms, sources } = course;
   if (guide.mode === 'term')

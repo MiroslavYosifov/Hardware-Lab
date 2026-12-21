@@ -1,15 +1,15 @@
 import { fireEvent } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { mountFresh } from './helpers.js';
-import { loadLessons } from '../src/lessons/registry.js';
+import { mountFresh } from './helpers';
+import { loadLessons } from '../src/lessons/registry';
 import {
   arenaTrace,
   coverageTrace,
   flashTrace,
   frameTrace,
   pipelineTrace,
-} from '../src/lessons/project-traces.js';
-import { missingKeys } from '../src/core/i18n.ts';
+} from '../src/lessons/project-traces';
+import { missingKeys } from '../src/core/i18n';
 
 test('capstone traces reproduce the acceptance cases', () => {
   expect(pipelineTrace(false).rows.map(r => r[1])).toEqual([1, 2, 3, 5]);

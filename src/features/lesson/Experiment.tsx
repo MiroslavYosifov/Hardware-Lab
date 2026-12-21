@@ -1,6 +1,6 @@
 import { scoped } from '../../core/i18n';
-import { fmt } from '../../engines/shared/format.js';
-import { projectTrace } from '../../lessons/project-traces.js';
+import { fmt } from '../../engines/shared/format';
+import { projectTrace } from '../../lessons/project-traces';
 import { Icon } from '../../components/ui/Icon';
 import type { Experiment as Model } from './course';
 const tx = scoped('ui:');

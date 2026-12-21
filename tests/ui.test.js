@@ -10,9 +10,9 @@ import { flushSync } from 'react-dom';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sweepSim, sweepLab, hash } from './driver.mjs';
-import { mountFresh, diffKeys } from './helpers.js';
-import { prepareModule } from '../src/app/open.js';
-import { MODULES } from '../src/lessons/registry.js';
+import { mountFresh, diffKeys } from './helpers';
+import { prepareModule } from '../src/app/open';
+import { MODULES } from '../src/lessons/registry';
 
 const FILE = resolve('tests/golden/ui.json'); // jsdom's URL is not a file: URL
 const UPDATE = import.meta.env.MODE === 'golden' || !!process.env.UPDATE_GOLDEN;

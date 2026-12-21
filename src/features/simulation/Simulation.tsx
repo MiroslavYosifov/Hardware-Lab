@@ -1,10 +1,10 @@
 import { useState, type MouseEvent } from 'react';
 import { scoped } from '../../core/i18n';
 import { Icon } from '../../components/ui/Icon';
-import { Content } from '../../components/ui/Content';
-import { num, out, defaultDiagram } from '../../engines/sim/kit.js';
+import { child } from '../../engines/shared/markup';
+import { num, out, defaultDiagram } from '../../engines/sim/kit';
 import { usePlayback } from '../../hooks/usePlayback';
-import type { SimTopic } from '../lesson/course';
+import type { Row, SimTopic } from '../lesson/course';
 import { Action, Challenge, Compare, Playback, Prediction, Trade, type StepState } from './Panels';
 
 const tx = scoped('ui:');
@@ -52,6 +52,9 @@ export const initialStep: StepState = {
 export interface SimState extends StepState {
   base: number[];
 }
+/** Measured fields of a row (after the step name and its explanation). */
+const values = (row: Row) => row.slice(2);
+
 export function Simulation({
   lesson,
   lessons,
@@ -150,9 +153,7 @@ export function Simulation({
                 </div>
               ))}
             </div>
-            <div className="draw">
-              <Content html={diagram} />
-            </div>
+            <div className="draw">{child(diagram)}</div>
             <div className="path">
               {rows.map(([name], i) => (
                 <button
@@ -170,9 +171,7 @@ export function Simulation({
           <div className="stepbody">
             <div className="msg" aria-live={playing ? 'off' : 'polite'}>
               <h3>{item[0]}</h3>
-              <p>
-                <Content html={item[1]} />
-              </p>
+              <p>{child(item[1])}</p>
             </div>
             <div className="row spread">
               <span className="tiny">{step ? tx('sim.predi_sled') : tx('sim.nachalno_sastoyanie')}</span>
@@ -182,9 +181,9 @@ export function Simulation({
             </div>
             <Compare
               fields={lesson.fields}
-              previous={rows[Math.max(0, step - 1)].slice(2)}
-              current={item.slice(2)}
-              initial={rows[0].slice(2)}
+              previous={values(rows[Math.max(0, step - 1)])}
+              current={values(item)}
+              initial={values(rows[0])}
               whole={whole}
               step={step}
             />

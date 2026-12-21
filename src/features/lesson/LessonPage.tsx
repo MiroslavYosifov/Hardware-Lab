@@ -1,10 +1,10 @@
 import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useStore } from 'zustand';
 import { LessonLayout } from '../../components/layout/LessonLayout';
-import { Content } from '../../components/ui/Content';
+import { child } from '../../engines/shared/markup';
 import { scoped } from '../../core/i18n';
-import { num } from '../../engines/shared/format.js';
-import { prepareCourse } from '../../app/open.js';
+import { num } from '../../engines/shared/format';
+import { prepareCourse } from '../../app/open';
 import type { ProgressStore } from '../../store/progress';
 import type { Language, StudyData, LessonNavigation } from '../../types/course';
 import { useLessonDialogs } from '../../hooks/useLessonDialogs';
@@ -192,11 +192,7 @@ export function LessonPage(props: Props) {
     />
   );
   const description =
-    course.mode === 'lab' ? (
-      <Content html={course.topic} />
-    ) : (
-      tx('sim.interaktivni_temi', { n: lessons.length })
-    );
+    course.mode === 'lab' ? child(course.topic) : tx('sim.interaktivni_temi', { n: lessons.length });
   const simProps =
     course.mode === 'sim'
       ? { lesson: course.lessons[active], lessons: course.lessons, done, finish }

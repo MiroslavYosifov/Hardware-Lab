@@ -41,7 +41,5 @@ export function machineLabels() {
     tx('machine.adresat_i_dannite_sa'),
     tx('machine.pri_load_read_i_operatsii_na'),
   ];
-  const instructions = `<details class="instructions"><summary>${tx('machine.instruktsii_i_kodirane')} ${ico('down', 15)}</summary><p>${tx('machine.registri_r0_r3_chisla_ot_0')}</p><div>${[tx('machine.halt_stop'), tx('machine.load_r1_10_konstanta'), tx('machine.add_r3_r1_r2_suma'), tx('machine.store_r3_255_zapis'), tx('machine.sub_r3_r1_r2_razlika'), tx('machine.and_r3_r1_r2_bitovo_i'), tx('machine.xor_r3_r1_r2_izklyuchvashto'), tx('machine.read_r1_255_chetene'), tx('machine.jmp_2_prehod'), tx('machine.jz_7_prehod_pri_z_1'), tx('machine.or_r3_r1_r2_bitovo_ili')].map((m, i) => `<p><b>${bits(i, 4)}</b> · ${m}</p>`).join('')}</div><p>${tx('machine.16_bitova_duma_kod_15_12_d')}</p></details>`;
-  return { wiring, faults, instructions };
+  return { wiring, faults };
 }
-import { ico, bits } from '../../engines/sim/kit.js';

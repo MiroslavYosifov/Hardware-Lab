@@ -1,6 +1,6 @@
 import { fireEvent } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { mountFresh } from './helpers.js';
+import { mountFresh } from './helpers';
 import { simulate, amat } from '../src/models/cache';
 import bg from '../src/content/bg/study.json';
 import en from '../src/content/en/study.json';

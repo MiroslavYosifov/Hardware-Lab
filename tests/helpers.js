@@ -1,9 +1,9 @@
-import { setLang } from '../src/core/i18n.ts';
+import { setLang } from '../src/core/i18n';
 import { LessonPage, loadLesson } from '../src/features/lesson/LessonPage';
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';
 import { flushSync } from 'react-dom';
-import { createLocalStore } from '../src/store/progress.ts';
+import { createLocalStore } from '../src/store/progress';
 
 /** Fresh document + storage, module mounted in Bulgarian (the legacy language). */
 export async function mountFresh(slug, lang = 'bg') {

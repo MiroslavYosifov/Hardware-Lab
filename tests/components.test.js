@@ -1,14 +1,14 @@
 import { fireEvent } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { mountFresh } from './helpers.js';
+import { mountFresh } from './helpers';
 import { Home } from '../src/features/catalog/Home';
 import { loadCatalog } from '../src/features/catalog/catalog';
-import { loadUi } from '../src/core/content.js';
+import { loadUi } from '../src/core/content';
 import { createElement } from 'react';
 import { render } from '@testing-library/react';
-import { setLang } from '../src/core/i18n.ts';
-import { loadModule } from '../src/core/content.js';
-import { createLocalStore } from '../src/store/progress.ts';
+import { setLang } from '../src/core/i18n';
+import { loadModule } from '../src/core/content';
+import { createLocalStore } from '../src/store/progress';
 import bg from '../src/content/bg/study.json';
 import en from '../src/content/en/study.json';
 

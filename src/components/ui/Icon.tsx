@@ -1,16 +1,7 @@
-import { icons } from '../../engines/shared/markup.js';
-import parse from 'html-react-parser';
-import type { ReactElement, ReactNode } from 'react';
-
-const paths = Object.fromEntries(
-  Object.entries(icons).map(([name, markup]) => {
-    const svg = parse(`<svg>${markup}</svg>`) as ReactElement<{ children: ReactNode }>;
-    return [name, svg.props.children];
-  }),
-);
+import { icons, type IconName } from '../../engines/shared/markup';
 
 // Only the fixed SVG paths bundled with the course can enter this component.
-export function Icon({ name, size = 16 }: { name: keyof typeof icons; size?: number }) {
+export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
     <svg
       aria-hidden="true"
@@ -23,7 +14,7 @@ export function Icon({ name, size = 16 }: { name: keyof typeof icons; size?: num
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {paths[name]}
+      {icons[name]}
     </svg>
   );
 }

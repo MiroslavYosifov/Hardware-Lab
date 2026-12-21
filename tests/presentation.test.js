@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { createElement } from 'react';
 import { TopicCard } from '../src/features/catalog/TopicCard';
-import { applyViewStyles } from '../src/app/styles.js';
+import { applyViewStyles } from '../src/app/styles';
 import base from '../src/styles/index.css?inline';
 
 it('renders lesson names as text, not markup', () => {

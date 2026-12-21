@@ -1,10 +1,13 @@
 import { useState, useLayoutEffect, useReducer } from 'react';
-import { Content } from '../../components/ui/Content';
+import { child } from '../../engines/shared/markup';
 import { Experiment } from './Experiment';
 import { usePlayback } from '../../hooks/usePlayback';
 import type { LabCourse, LabTopic } from './course';
 
+// Controls and steps are numbers. The few non-numeric values a lesson keeps
+// (a log, the last action) are read only by that lesson.
 type State = Record<string, number>;
+const initial = (lesson: LabTopic) => structuredClone(lesson.init) as State;
 export function LabBoard({
   course,
   lesson,
@@ -14,7 +17,7 @@ export function LabBoard({
   lesson: LabTopic;
   memory: Map<string, State>;
 }) {
-  const [state, setState] = useState(() => memory.get(lesson.slug) ?? structuredClone(lesson.init));
+  const [state, setState] = useState(() => memory.get(lesson.slug) ?? initial(lesson));
   const [, resize] = useReducer(n => n + 1, 0);
   useLayoutEffect(() => {
     const media = matchMedia('(max-width:620px)');
@@ -70,7 +73,7 @@ export function LabBoard({
       case 'end':
         return go(last);
       case 'reset':
-        return commit(structuredClone(lesson.init));
+        return commit(initial(lesson));
       default:
         if (act) change(() => lesson.action?.(act));
     }
@@ -95,7 +98,7 @@ export function LabBoard({
           project={lesson.project ? lesson.slug : undefined}
         />
       ) : (
-        <Content html={lesson.render!()} />
+        child(lesson.render!())
       )}
     </div>
   );

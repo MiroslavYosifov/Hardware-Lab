@@ -1,5 +1,5 @@
 import type { AdderStage } from '../../lessons/arithmetic/model';
-import { M, B, W, G, N } from '../../engines/shared/drawing.js';
+import { M, B, W, G, N } from '../../engines/shared/drawing';
 
 type Point = { x: number; y: number };
 const color = (value: number) => (value ? M : B);

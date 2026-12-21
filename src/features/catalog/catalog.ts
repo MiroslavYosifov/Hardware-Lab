@@ -1,5 +1,5 @@
-import { loadModule } from '../../core/content.js';
-import { MODULES, PATH } from '../../lessons/registry.js';
+import { loadModule } from '../../core/content';
+import { MODULES, PATH } from '../../lessons/registry';
 import { href } from '../../app/router';
 import type { Language, Topic } from '../../types/course';
 import type { ProgressStore } from '../../store/progress';

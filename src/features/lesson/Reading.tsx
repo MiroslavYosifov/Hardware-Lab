@@ -1,9 +1,9 @@
 import { scoped } from '../../core/i18n';
 import { Icon } from '../../components/ui/Icon';
-import { Content } from '../../components/ui/Content';
-import { num } from '../../engines/shared/format.js';
+import { child } from '../../engines/shared/markup';
+import { num } from '../../engines/shared/format';
 import { Quiz } from './Quiz';
-import type { Course, LabCourse, LabTopic, SimCourse } from './course';
+import type { Course, LabCourse, LabTopic, RelatedLink, SimCourse, Source } from './course';
 const tx = scoped('ui:');
 interface Props {
   course: Course;
@@ -13,17 +13,45 @@ export function Intro({ course, active }: Props) {
   const lesson = course.lessons[active];
   return (
     <div id="intro">
-      <h1 tabIndex={-1}>
-        <Content html={lesson.title} />
-      </h1>
+      <h1 tabIndex={-1}>{child(lesson.title)}</h1>
       {course.mode === 'lab' ? (
-        <p className="lead">
-          <Content html={course.lessons[active].lead} />
-        </p>
+        <p className="lead">{child(course.lessons[active].lead)}</p>
       ) : (
         <Theory course={course} active={active} />
       )}
-      <Content html={course.seeAlso(lesson.slug)} />
+      <SeeAlso links={course.seeAlso(lesson.slug)} />
+    </div>
+  );
+}
+/** Lessons that teach the same idea at another depth. */
+function SeeAlso({ links }: { links: RelatedLink[] }) {
+  if (!links.length) return null;
+  return (
+    <nav className="seealso" aria-label={tx('links.title')}>
+      {links.map(link => (
+        <a key={link.href} href={link.href}>
+          <span className="kind">{link.kind}</span>
+          {link.module} › {link.lesson}
+        </a>
+      ))}
+    </nav>
+  );
+}
+/** A lesson's further reading. */
+function Sources({ list }: { list: Source[] }) {
+  if (!list.length) return null;
+  return (
+    <div className="sources">
+      <h3>{tx('lesson.sources')}</h3>
+      <ul>
+        {list.map(s => (
+          <li key={s.url}>
+            <a href={s.url} rel="noopener noreferrer" target="_blank">
+              {child(s.label)}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -39,12 +67,10 @@ function Theory({ course, active }: { course: SimCourse; active: number }) {
               <Icon name="down" />
             </span>
           </summary>
-          <p>
-            <Content html={topic.core || topic.theory} />
-          </p>
+          <p>{child(topic.core || topic.theory)}</p>
           {topic.core && topic.assume && (
             <p className="assume">
-              <strong>{tx('lesson.assume')}</strong> <Content html={topic.assume} />
+              <strong>{tx('lesson.assume')}</strong> {child(topic.assume)}
             </p>
           )}
         </details>
@@ -68,15 +94,13 @@ function Theory({ course, active }: { course: SimCourse; active: number }) {
     </>
   );
 }
-export function Explanation({ lesson, more }: { lesson: LabTopic; more: string }) {
+export function Explanation({ lesson, more }: { lesson: LabTopic; more: Source[] }) {
   return (
     <div id="notes">
       <section className="learn">
         <div>
           <h2>{lesson.why[0]}</h2>
-          <p>
-            <Content html={lesson.why[1]} />
-          </p>
+          <p>{child(lesson.why[1])}</p>
         </div>
         <div className="try">
           <div className="tag">
@@ -88,9 +112,7 @@ export function Explanation({ lesson, more }: { lesson: LabTopic; more: string }
               </>
             )}
           </div>
-          <p>
-            <Content html={lesson.try} />
-          </p>
+          <p>{child(lesson.try)}</p>
         </div>
       </section>
       <details className="more">
@@ -101,11 +123,9 @@ export function Explanation({ lesson, more }: { lesson: LabTopic; more: string }
             <Icon name="down" size={18} />
           </span>
         </summary>
-        <div className="body">
-          <Content html={lesson.extra[1]} />
-        </div>
+        <div className="body">{child(lesson.extra[1])}</div>
       </details>
-      <Content html={more} />
+      <Sources list={more} />
     </div>
   );
 }
@@ -134,26 +154,24 @@ export function Assessment({
   const more = course.readMore(slug);
   return (
     <div id="recap">
-      {(takeaways || where || quiz || more) && (
+      {(takeaways || where || quiz || more.length > 0) && (
         <section className="recap">
           {takeaways && (
             <>
               <h2>{tx('lesson.takeaways')}</h2>
               <ul className="takeaways">
                 {takeaways.map((item, i) => (
-                  <li key={i}>
-                    <Content html={item} />
-                  </li>
+                  <li key={i}>{child(item)}</li>
                 ))}
               </ul>
             </>
           )}
           {where && (
             <p className="where">
-              <strong>{tx('lesson.where')}</strong> <Content html={where} />
+              <strong>{tx('lesson.where')}</strong> {child(where)}
             </p>
           )}
-          <Content html={more} />
+          <Sources list={more} />
         </section>
       )}
       {quiz && <Quiz quiz={quiz} chosen={chosen} choose={choose} />}
@@ -199,14 +217,10 @@ export function reviewPage(course: LabCourse, done: number[]) {
       trail: custom.trail,
       body: (
         <>
-          <div id="intro">
-            <Content html={custom.intro} />
-          </div>
-          <div id="notes">
-            <Content html={custom.notes} />
-          </div>
+          <div id="intro">{child(custom.intro)}</div>
+          <div id="notes">{child(custom.notes)}</div>
           <div id="bottom" className="bottom">
-            <Content html={custom.bottom} />
+            {child(custom.bottom)}
           </div>
         </>
       ),

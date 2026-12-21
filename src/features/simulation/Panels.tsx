@@ -1,7 +1,7 @@
 import { scoped, collator } from '../../core/i18n';
 import { Icon } from '../../components/ui/Icon';
-import { Content } from '../../components/ui/Content';
-import { out } from '../../engines/sim/kit.js';
+import { child } from '../../engines/shared/markup';
+import { out } from '../../engines/sim/kit';
 import type { SimTopic } from '../lesson/course';
 const tx = scoped('ui:');
 
@@ -194,9 +194,7 @@ export function Trade({
           </div>
         ))}
       </div>
-      <p>
-        <Content html={info[2]} />
-      </p>
+      <p>{child(info[2])}</p>
       <div className="mini">{tx('sim.sravnenieto_e_za_tseliya')}</div>
     </section>
   );
@@ -241,9 +239,7 @@ export function Challenge({
         </div>
         {solved && <span className="good">{tx('sim.reshena')}</span>}
       </div>
-      <p>
-        <Content html={lesson.target} />
-      </p>
+      <p>{child(lesson.target)}</p>
       <div className="row">
         <button className="primary" data-act="verify">
           {done ? tx('sim.proveri_reshenieto') : tx('sim.izpalni_i_proveri')}
@@ -252,11 +248,7 @@ export function Challenge({
           {state.open ? tx('sim.skriy_podskazkata') : tx('sim.podskazka')}
         </button>
       </div>
-      {state.open && (
-        <p className="example">
-          <Content html={lesson.hint} />
-        </p>
-      )}
+      {state.open && <p className="example">{child(lesson.hint)}</p>}
       <div role="status">
         {state.checked &&
           (state.passed ? (

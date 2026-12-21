@@ -65,7 +65,7 @@ describe('app shell', () => {
 
   it('shows a notice when a module is not translated yet', async () => {
     // Simulate an incomplete translation without relying on a gap in the course.
-    const { loadModule } = await import('../src/core/content.js');
+    const { loadModule } = await import('../src/core/content');
     const { en } = await loadModule('runtime');
     const first = Object.keys(en.lessons)[0];
     const original = en.lessons[first];

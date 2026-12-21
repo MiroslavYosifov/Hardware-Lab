@@ -1,6 +1,6 @@
 import { scoped } from '../../core/i18n';
 import { Icon } from '../../components/ui/Icon';
-import { Content } from '../../components/ui/Content';
+import { child } from '../../engines/shared/markup';
 import type { Quiz as Question } from './course';
 const tx = scoped('ui:');
 
@@ -27,9 +27,7 @@ export function Quiz({ quiz, chosen, passed, lab, choose }: Props) {
           </button>
         )}
       </div>
-      <div className="question">
-        <Content html={quiz.question} />
-      </div>
+      <div className="question">{child(quiz.question)}</div>
       <div className="options">
         {quiz.options.map((option, i) => (
           <button
@@ -42,16 +40,14 @@ export function Quiz({ quiz, chosen, passed, lab, choose }: Props) {
             <span className="letter">
               {chosen === i ? <Icon name={correct ? 'tick' : 'cross'} size={15} /> : 'ABCD'[i]}
             </span>
-            <span>
-              <Content html={option} />
-            </span>
+            <span>{child(option)}</span>
           </button>
         ))}
       </div>
       <div aria-live="polite">
         {chosen !== undefined && (
           <div className={(lab ? 'feedback ' : 'qfeedback ') + (correct ? '' : 'again')}>
-            <strong>{correct ? right : retry}</strong> <Content html={quiz.feedback[chosen]} />
+            <strong>{correct ? right : retry}</strong> {child(quiz.feedback[chosen])}
           </div>
         )}
       </div>
